@@ -81,6 +81,10 @@
     if (applied.some(function (a) { return !a.hits; })) console.warn('Overrides not applied:', applied.filter(function (a) { return !a.hits; }));
   }
 
+  /* A stop inside one person's party block that the planner tags for both ("Nic + Elly") is shared:
+     every lane shows it, and the day view lifts it out of the block. */
+  P.shared = function (stop) { return (stop.meta || []).some(function (m) { return m.who && /\bNic\b/.test(m.text) && /\bElly\b/.test(m.text); }); };
+
   /* ---------------- index stops & times ---------------- */
   function index() {
     var TRIP = P.trip;
@@ -95,7 +99,7 @@
           if (!it._day) Object.defineProperty(it, '_day', { value: d.day, enumerable: false, writable: true });
           if (it.kind !== 'stop') return;
           var mins = T.parseClock(it.time);
-          list.push({ uid: it._uid, stop: it, party: party || '', ob: !!ob, day: d.day, t: (mins == null || it.optional || it.moved || ob) ? null : T.jstAt(d.day, mins) });
+          list.push({ uid: it._uid, stop: it, party: (party && !P.shared(it)) ? party : '', ob: !!ob, day: d.day, t: (mins == null || it.optional || it.moved || ob) ? null : T.jstAt(d.day, mins) });
         });
       }
       d.blocks.forEach(function (b) { rec(b.items, '', b.optional); });

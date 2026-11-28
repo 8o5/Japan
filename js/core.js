@@ -36,7 +36,7 @@
     return h + ':' + String(j.mi).padStart(2, '0') + ' ' + (j.h < 12 ? 'AM' : 'PM');
   };
   T.parseClock = function (s) {
-    if (!s || /^by\b/i.test(s)) return null;
+    if (!s || /^(by|until)\b/i.test(s)) return null; // "By 7:00 PM" / "Until 7:45 PM" are limits, not start times
     var m = /(\d{1,2}):(\d{2})\s*(?:[–-]\s*\d{1,2}:\d{2}\s*)?(AM|PM)/.exec(s);
     if (!m) return null;
     var h = (+m[1]) % 12 + (m[3] === 'PM' ? 12 : 0);

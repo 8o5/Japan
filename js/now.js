@@ -32,6 +32,8 @@
 
   /* Planner soft times ("Morning", "Afternoon"…) — drop them from "Later today" once that part of the day is over. */
   var SOFT_END = [[/^morning$/i, 12], [/^late morning$/i, 13], [/^(midday|lunch)$/i, 15], [/^afternoon$/i, 18], [/^(late afternoon|dusk)$/i, 19]];
+  /* "By 7:00 PM" / "Until 7:45 PM" — a limit, not a start time: gone from "Later today" once it has passed. */
+  function limitOver(label, day, t) { var m = /^(?:by|until)\s+(.+)$/i.exec((label || '').trim()), mins = m ? T.parseClock(m[1]) : null; return mins != null && t >= T.jstAt(day, mins); }
   function softOver(label, hr) { for (var i = 0; i < SOFT_END.length; i++) if (SOFT_END[i][0].test((label || '').trim())) return hr >= SOFT_END[i][1]; return false; }
 
   /* phase: pre (before the flight) · trip (flight out → flight home) · post.
@@ -46,7 +48,7 @@
     if (!next) { var k = DAYS.indexOf(td) + 1; if (k < DAYS.length) { nextDay = DAYS[k]; next = timed(nextDay)[0] || null; } }
     var ord = mine(td), from = last ? ord.indexOf(last) + 1 : 0, to = next && nextDay === td ? ord.indexOf(next) : ord.length;
     var hr = jst(t).h + jst(t).mi / 60;
-    var later = hr >= 22 ? [] : ord.slice(from, to < 0 ? ord.length : to).filter(function (s) { return s.t == null && !s.stop.optional && !s.stop.moved && !s.ob && !softOver(s.stop.time, hr) && !R.isBag(s.stop); }).slice(0, 8);
+    var later = hr >= 22 ? [] : ord.slice(from, to < 0 ? ord.length : to).filter(function (s) { return s.t == null && !s.stop.optional && !s.stop.moved && !s.ob && !softOver(s.stop.time, hr) && !limitOver(s.stop.time, s.day, t) && !R.isBag(s.stop); }).slice(0, 8);
     return { phase: 'trip', t: t, day: td, cur: cn.cur, next: next, nextDay: nextDay, later: later,
       flying: td === DAYS[0] && !last, home: !next && td === DAYS[DAYS.length - 1] ? end : null };
   };

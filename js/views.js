@@ -121,8 +121,16 @@
       case 'nearby':
         return '<div class="it full"><p class="nearby"><b>' + esc(it.label) + '</b>' + it.html + '</p></div>';
       case 'party':
+        // shared stops ("Nic + Elly") leave the lane for a block no filter hides; the walk chip that led into one is dropped (it was one person's walk)
+        var own = [], both = [];
+        it.items.forEach(function (x, i) {
+          var nx = it.items[i + 1];
+          if (x.kind === 'stop' && P.shared(x)) both.push(x);
+          else if (!(x.kind === 'walk' && nx && nx.kind === 'stop' && P.shared(nx))) own.push(x);
+        });
         return '<div class="party p-' + esc(it.party) + '" data-party="' + esc(it.party) + '"><p class="party-h"><span class="who w-' + esc(it.party) + '">' + esc(it.who) + '</span>' + esc(it.heading) + '</p>' +
-          it.items.map(itemHTML).join('') + '</div>';
+          own.map(itemHTML).join('') + '</div>' +
+          (both.length ? '<div class="party p-both"><p class="party-h"><span class="who">Nic + Elly</span>Together</p>' + both.map(itemHTML).join('') + '</div>' : ''); // GEN: "Together" label
       default:
         return '<div class="it full prose">' + (it.html || '') + '</div>';
     }

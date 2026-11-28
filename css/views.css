@@ -142,6 +142,7 @@ mark.upd-t{background:var(--upd-bg);color:inherit;border-radius:4px;padding:0 2p
 /* party groups */
 .party{border-left:3px solid var(--nic);padding-left:14px;margin-top:8px;display:grid;gap:12px}
 .party.p-elly{border-left-color:var(--elly)}
+.party.p-both{border-left-color:var(--line-2)}
 .party-h{margin:4px 0 0;font-size:0.882rem;font-weight:600;color:var(--ink-2)}
 .party-h .who{font-size:0.941rem;margin-right:6px}
 
