@@ -22,6 +22,8 @@
 <link rel="stylesheet" href="css/views.css">
 <link rel="stylesheet" href="css/now.css">
 <link rel="stylesheet" href="css/system.css">
+<link rel="stylesheet" href="css/maplibre-gl.css">
+<link rel="stylesheet" href="css/map.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -35,6 +37,7 @@
     <nav class="views" aria-label="Views">
       <a href="#today" data-view="today">Today</a>
       <a href="#trip" data-view="trip">Days</a>
+      <a href="#map" data-view="map">Map</a>
       <a href="#bookings" data-view="bookings">Bookings</a>
       <a href="#watch" data-view="watch">Watch list</a>
       <a href="#prep" data-view="prep">Prep</a>
@@ -69,6 +72,7 @@
 <nav class="tabbar" id="tabbar" aria-label="Views">
   <a href="#today" data-view="today"><svg class="tb-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/></svg>Today</a>
   <a href="#trip" data-view="trip"><svg class="tb-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17.2h2"/></svg>Days</a>
+  <a href="#map" data-view="map"><svg class="tb-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.2-5.1 6.2-10a6.2 6.2 0 0 0-12.4 0C5.8 15.9 12 21 12 21z"/><circle cx="12" cy="11" r="2.1"/></svg>Map</a>
   <a href="#bookings" data-view="bookings"><svg class="tb-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v2.2a2.3 2.3 0 0 0 0 4.6v2.2a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-2.2a2.3 2.3 0 0 0 0-4.6z"/><path d="M14.5 6v12" stroke-dasharray="2 2.2"/></svg>Bookings</a>
   <a href="#watch" data-view="watch"><svg class="tb-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.8 12S5.5 5.5 12 5.5 22.2 12 22.2 12 18.5 18.5 12 18.5 1.8 12 1.8 12z"/><circle cx="12" cy="12" r="3.2"/></svg>Watch</a>
   <a href="#prep" data-view="prep"><svg class="tb-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6.5h10M10 12h10M10 17.5h10"/><path d="M3.5 6.5l1.5 1.5 2.5-3M3.5 12l1.5 1.5 2.5-3M3.5 17.5l1.5 1.5 2.5-3"/></svg>Prep</a>
@@ -110,6 +114,8 @@
 <script src="js/weather.js" defer></script>
 <script src="js/views.js" defer></script>
 <script src="js/nowcard.js" defer></script>
+<script src="js/maproute.js" defer></script>
+<script src="js/mapview.js" defer></script>
 <script src="js/app.js" defer></script>
 </body>
 </html>

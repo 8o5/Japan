@@ -115,7 +115,7 @@ main{min-width:0;outline:none;overflow-x:clip}
 .now-m{max-width:760px;margin:16px auto 0}
 
 /* bottom tab bar (phone) */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);padding:4px max(6px,env(safe-area-inset-left,0px)) calc(4px + env(safe-area-inset-bottom,0px));padding-top:6px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--line);padding:4px max(6px,env(safe-area-inset-left,0px)) calc(4px + env(safe-area-inset-bottom,0px));padding-top:6px}
 .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink-2);text-decoration:none;border-radius:12px}
 .tabbar .tb-i{font-size:1.059rem;line-height:1.1}
 .tabbar a[aria-current="page"]{color:var(--accent)}

@@ -19,15 +19,21 @@
         rail += '<a href="#' + x.id + '" data-day="' + n + '" class="' + (n === td ? 'is-today' : '') + '"><span class="r-d">' + n + '</span><span class="r-l" title="' + esc(d.title) + '">' + esc(parts[0] + ' · ' + d.title) + '</span>' + (n === td ? '<span class="r-today">Today</span>' : '') + '</a>';
       });
     });
-    rail += '<h3>Planning</h3><a href="#trip" data-view="trip"><span class="r-l">The trip at a glance</span></a>' + P.trip.panels.map(function (p) { return '<a href="#' + p.id + '" data-view="' + p.id + '"><span class="r-l">' + esc(p.title) + '</span></a>'; }).join('');
+    rail += '<h3>Planning</h3><a href="#map" data-view="map"><span class="r-l">Route map</span></a><a href="#trip" data-view="trip"><span class="r-l">The trip at a glance</span></a>' + P.trip.panels.map(function (p) { return '<a href="#' + p.id + '" data-view="' + p.id + '"><span class="r-l">' + esc(p.title) + '</span></a>'; }).join('');
     $('#strip').innerHTML = strip; $('#rail').innerHTML = rail;
   };
 
-  /* ---------------- routing: #d9…#d21 · #today · #trip · #bookings · #watch · #prep · #sources ---------------- */
+  /* ---------------- routing: #d9…#d21 · #map · #map-14 · #today · #trip · #bookings · #watch · #prep · #sources ---------------- */
   function defaultDay() { var st = N.state(); return st.phase === 'trip' ? st.day : (st.phase === 'post' ? P.days[P.days.length - 1] : P.days[0]); }
   function parseHash() {
     var h = location.hash.replace(/^#/, ''), m = /^d(\d{1,2})$/.exec(h);
     if (m && P.days.indexOf(+m[1]) >= 0) return { view: 'day', day: +m[1] };
+    var mm = /^map(?:-(\d{1,2}))?$/.exec(h);
+    if (mm) {
+      var md = mm[1] ? +mm[1] : (RT.lastDay || defaultDay());
+      if (P.days.indexOf(md) < 0) md = defaultDay();
+      return { view: 'map', day: md };
+    }
     if (/^(bookings|watch|prep|sources|trip)$/.test(h)) return { view: h };
     if (h === 'today') return { view: 'day', day: defaultDay(), today: true };
     return { view: 'day', day: RT.lastDay || defaultDay() };
@@ -39,7 +45,7 @@
   function slideDir(prev, next) { return (prev.view === 'day' && next.view === 'day' && prev.day !== next.day) ? (next.day > prev.day ? 'r' : 'l') : ''; }
   function render() {
     var prev = RT.route; RT.route = parseHash();
-    var animate = !reduceMotion && RT.rendered && !RT.quiet;
+    var animate = !reduceMotion && RT.rendered && !RT.quiet && prev.view !== 'map' && RT.route.view !== 'map';
     if (curVT) { try { curVT.skipTransition(); } catch (e) {} curVT = null; }
     if (animate && hasVT) {
       document.documentElement.setAttribute('data-vt', slideDir(prev, RT.route) || 'fade');
@@ -53,13 +59,20 @@
   function paint(prev, animate) {
     var v = $('#view'), ROUTE = RT.route, title = CFG.title || 'Japan 2027';
     if (swipeHold) { swipeHold = false; v.style.transition = 'none'; v.style.transform = ''; void v.offsetWidth; v.style.transition = ''; }
-    document.body.classList.toggle('v-panel', ROUTE.view !== 'day');
+    document.body.classList.toggle('v-panel', ROUTE.view !== 'day' && ROUTE.view !== 'map');
+    document.body.classList.toggle('v-map', ROUTE.view === 'map');
+    if (ROUTE.view !== 'map' && T.mapview) T.mapview.hide();
     if (ROUTE.view === 'day') {
       RT.lastDay = ROUTE.day;
       var d = P.day(ROUTE.day);
       v.innerHTML = V.dayHTML(d);
       document.title = P.dayLabel(d) + ' · ' + title;
       V.applyParty();
+    } else if (ROUTE.view === 'map') {
+      RT.lastDay = ROUTE.day;
+      if (!v.querySelector('[data-rmap]')) v.innerHTML = T.mapview.shell();
+      document.title = 'Map · ' + P.dayLabel(P.day(ROUTE.day)) + ' · ' + title;
+      T.mapview.show(ROUTE.day);
     } else if (ROUTE.view === 'trip') {
       v.innerHTML = V.tripHTML();
       document.title = 'The trip · ' + title;
@@ -94,14 +107,19 @@
       var k = a.getAttribute('data-view');
       cur(a, k === 'today' ? isToday : k === 'trip' ? (ROUTE.view === 'trip' || (ROUTE.view === 'day' && !isToday)) : k === ROUTE.view);
     });
-    $$('#strip a, #rail a[data-day]').forEach(function (a) { cur(a, ROUTE.view === 'day' && +a.getAttribute('data-day') === ROUTE.day); });
+    $$('#strip a, #rail a[data-day]').forEach(function (a) {
+      var n = a.getAttribute('data-day');
+      a.setAttribute('href', ROUTE.view === 'map' ? '#map-' + n : '#d' + n);
+      cur(a, (ROUTE.view === 'day' || ROUTE.view === 'map') && +n === ROUTE.day);
+    });
     var sc = $('#strip a[aria-current]');
     if (sc) { var s = $('#strip'); s.scrollTo({ left: sc.offsetLeft - s.clientWidth / 2 + sc.clientWidth / 2, behavior: reduceMotion ? 'auto' : 'smooth' }); }
   }
   function go(delta) {
-    if (RT.route.view !== 'day') return;
+    var view = RT.route.view;
+    if (view !== 'day' && view !== 'map') return;
     var i = P.days.indexOf(RT.route.day) + delta;
-    if (i >= 0 && i < P.days.length) location.hash = '#d' + P.days[i];
+    if (i >= 0 && i < P.days.length) location.hash = (view === 'map' ? '#map-' : '#d') + P.days[i];
   }
   /* brand / Today tab / ⌘K "Today": today's view, scrolled to the current or next stop */
   function goToday() {
@@ -250,7 +268,8 @@
     diet: function (a, e) { e.preventDefault(); $('#dietbtn').click(); },
     wxsheet: function () { openInfo('wx'); },
     geo: function (a) { C.askLocation(a); },
-    wx: function () { W.load(true); }
+    wx: function () { W.load(true); },
+    mapfit: function () { if (T.mapview) T.mapview.fit(); }
   };
   function onClick(e) {
     var a = e.target.closest('[data-act],[data-jump],[data-show],[data-close]');
@@ -260,7 +279,7 @@
       if (location.hash === a.getAttribute('href')) { e.preventDefault(); render(); }
       return;
     }
-    if (a.hasAttribute('data-show')) { LS.set('party', a.getAttribute('data-show')); V.applyParty(); C.renderLive(); return; }
+    if (a.hasAttribute('data-show')) { LS.set('party', a.getAttribute('data-show')); V.applyParty(); C.renderLive(); if (RT.route.view === 'map' && T.mapview) T.mapview.show(RT.route.day); return; }
     if (a.hasAttribute('data-close')) { closeSheet(a.closest('dialog')); return; }
     var f = ACTIONS[a.getAttribute('data-act')]; if (f) f(a, e);
   }
@@ -317,7 +336,7 @@
 
   /* ---------------- command menu (desktop, Cmd/Ctrl+K): jump to a view or a day; no search beyond this list ---------------- */
   function cmdItems() {
-    var out = [['', 'Today', '#today'], ['', 'Days · the trip at a glance', '#trip']];
+    var out = [['', 'Today', '#today'], ['', 'Days · the trip at a glance', '#trip'], ['', 'Route map', '#map']];
     P.trip.panels.forEach(function (p) { out.push(['', p.title, '#' + p.id]); });
     P.days.forEach(function (n) { var d = P.day(n); out.push([P.dayLabel(d), d.title, '#d' + n]); });
     return out;
