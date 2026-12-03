@@ -269,7 +269,9 @@
     wxsheet: function () { openInfo('wx'); },
     geo: function (a) { C.askLocation(a); },
     wx: function () { W.load(true); },
-    mapfit: function () { if (T.mapview) T.mapview.fit(); }
+    mapfit: function () { if (T.mapview) T.mapview.fit(); },
+    mapzin: function () { if (T.mapview && T.mapview.zoom) T.mapview.zoom(1); },
+    mapzout: function () { if (T.mapview && T.mapview.zoom) T.mapview.zoom(-1); }
   };
   function onClick(e) {
     var a = e.target.closest('[data-act],[data-jump],[data-show],[data-close]');
