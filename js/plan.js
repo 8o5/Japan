@@ -5,7 +5,7 @@
   'use strict';
   var P = T.plan = {
     trip: null, days: [], stops: {}, flat: {}, // stops[day] = [{uid, stop, party, ob, day, t(ms|null)}]; flat[day] = stops + routes in planner order
-    places: {}, cities: {}, overrides: [], confs: null, optionalStops: []
+    places: {}, cities: {}, overrides: [], confs: null, optionalStops: [], moveStops: []
   };
 
   /* Accepts the whole overrides.json / places.json objects (static files or backend.loadTrip()), {} or a legacy
@@ -15,6 +15,7 @@
     P.overrides = Array.isArray(overrides) ? overrides : ((overrides && overrides.overrides) || []);
     P.confs = (overrides && !Array.isArray(overrides) && overrides.confirmations) || null;
     P.optionalStops = (overrides && !Array.isArray(overrides) && overrides.optionalStops && overrides.optionalStops.items) || [];
+    P.moveStops = (overrides && !Array.isArray(overrides) && overrides.moveStops && overrides.moveStops.items) || [];
     if (places && places.places) { P.places = places.places; P.cities = places.cities || P.cities || {}; }
     else { P.places = places || P.places || {}; }
     applyOverrides(); index();
@@ -81,6 +82,7 @@
     TRIP._overrideReport = applied;
     if (applied.some(function (a) { return !a.hits; })) console.warn('Overrides not applied:', applied.filter(function (a) { return !a.hits; }));
     applyOptional();
+    applyMoves();
   }
 
   /* Stops Nic marked optional (overrides.json "optionalStops": [{day, stop}]): the stop object gets optional = true,
@@ -106,6 +108,40 @@
     });
     TRIP._optionalReport = report;
     if (report.some(function (r) { return !r.hits; })) console.warn('Optional marks not applied:', report.filter(function (r) { return !r.hits; }));
+  }
+
+  /* Structural moves (overrides.json "moveStops": [{day, stop, after, walk, time}]): lift the stop, and the walk line
+     right before it, out of its place in the planner's order and put it straight after the `after` stop, with a
+     walk line in front. Matches by day + exact name, exactly one of each; otherwise nothing moves and it is reported. */
+  function applyMoves() {
+    var TRIP = P.trip, report = [];
+    P.moveStops.forEach(function (m) {
+      var day = TRIP.days.filter(function (d) { return d.day === m.day; })[0], lists = [], src = [], dst = [];
+      function collect(items) { lists.push(items); items.forEach(function (it) { if (it && it.kind === 'party' && it.items) collect(it.items); }); }
+      if (day) day.blocks.forEach(function (b) { collect(b.items); });
+      lists.forEach(function (arr) {
+        arr.forEach(function (it, i) {
+          if (!it || it.kind !== 'stop') return;
+          if (it.name === m.stop) src.push({ arr: arr, i: i });
+          if (it.name === m.after) dst.push({ arr: arr, i: i });
+        });
+      });
+      var ok = src.length === 1 && dst.length === 1 && !(src[0].arr[src[0].i].status && src[0].arr[src[0].i].status.kind === 'booked');
+      if (ok) {
+        var stop = src[0].arr[src[0].i], from = src[0].arr, at = src[0].i, n = 1;
+        if (at > 0 && from[at - 1].kind === 'walk') { at--; n = 2; }
+        from.splice(at, n);
+        var to = dst[0].arr, ai = to.indexOf(to.filter(function (x) { return x.kind === 'stop' && x.name === m.after; })[0]);
+        var ins = m.walk ? [{ kind: 'walk', time: '', text: m.walk }, stop] : [stop];
+        to.splice.apply(to, [ai + 1, 0].concat(ins));
+        if (m.time) stop.time = m.time;
+        if (!stop._upd) Object.defineProperty(stop, '_upd', { value: [], enumerable: false, writable: true });
+        stop._upd.push({ id: m.id, date: m.date, reason: m.reason });
+      }
+      report.push({ id: m.id, moved: ok, found: [src.length, dst.length] });
+    });
+    TRIP._moveReport = report;
+    if (report.some(function (r) { return !r.moved; })) console.warn('Stop moves not applied:', report.filter(function (r) { return !r.moved; }));
   }
 
   /* A stop inside one person's party block that the planner tags for both ("Nic + Elly") is shared:
