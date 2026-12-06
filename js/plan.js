@@ -52,7 +52,7 @@
         })(roots);
         roots = found;
       }
-      var hits = 0, info = { id: ov.id, date: ov.date, reason: ov.reason };
+      var hits = 0, seen = 0, info = { id: ov.id, date: ov.date, reason: ov.reason };
       var repHtml = markDiff(ov.find, String(ov.replace).replace(/&(?![a-z#0-9]+;)/gi, '&amp;'));
       function tag(o) {
         if (!o._upd) Object.defineProperty(o, '_upd', { value: [], enumerable: false, writable: true });
@@ -66,7 +66,7 @@
           if (typeof k === 'string' && k[0] === '_') return;
           var v = o[k], h = Array.isArray(o) ? isHtml : !!HTML_KEYS[k];
           if (typeof v === 'string') {
-            if (v.indexOf(ov.find) >= 0) {
+            if (v.indexOf(ov.find) >= 0 && (!ov.occurrence || ++seen === ov.occurrence)) {
               o[k] = v.split(ov.find).join(h ? repHtml : ov.replace);
               hits++; tag(owner); if (row) tag(row);
             }
