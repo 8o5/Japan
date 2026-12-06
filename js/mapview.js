@@ -7,8 +7,8 @@
   var M = T.mapview = {};
   var LIGHT = 'https://tiles.openfreemap.org/styles/liberty';
   var DARK = 'https://tiles.openfreemap.org/styles/dark';
-  var map = null, markers = [], model = null, GEOM = null, geomP = null, libP = null;
-  var wired = false, booting = false, styled = '';
+  var map = null, markers = [], pinEls = [], model = null, GEOM = null, geomP = null, libP = null;
+  var wired = false, booting = false, styled = '', restyling = false, away = 0;
 
   function isDark() {
     var t = document.documentElement.getAttribute('data-theme');
@@ -33,8 +33,9 @@
       '</div>' +
       '<div class="rmap-controls">' +
         '<div class="rmap-zoom glass"><button type="button" data-act="mapzin" aria-label="Zoom in">+</button><button type="button" data-act="mapzout" aria-label="Zoom out">−</button></div>' +
-        '<button type="button" class="rmap-fit glass" data-act="mapfit">Fit day</button>' +
+        '<button type="button" class="rmap-fit glass" data-act="mapfit" aria-label="Fit the whole day on the map">Fit day</button>' +
       '</div>' +
+      '<button type="button" class="rmap-away glass" data-act="mapfit" data-away hidden></button>' +
       '<p class="rmap-off glass" data-off hidden>You’re offline. Streets load when you’re back online.</p>' +
       '<p class="rmap-fail glass" data-fail hidden></p>' +
       '<p class="rmap-miss glass" data-miss></p>' +
@@ -120,14 +121,24 @@
       try {
       map = new window.maplibregl.Map({
         container: canvas, style: styled, attributionControl: false,
-        dragRotate: false, pitchWithRotate: false, touchPitch: false,
+        dragRotate: false, pitchWithRotate: false, touchPitch: false, doubleClickZoom: true,
+        /* the map tab is a full-screen view (body.v-map doesn't scroll), so one finger pans the map and nothing is trapped */
+        cooperativeGestures: false,
         maxZoom: 20, minZoom: 3, fadeDuration: 0, refreshExpiredTiles: false
       });
-      map.addControl(new window.maplibregl.AttributionControl({ compact: true }), 'bottom-right');
+      map.addControl(new window.maplibregl.AttributionControl({ compact: true }), 'bottom-left');
+      /* start collapsed to the small (i) button so it never sits under the zoom and Fit buttons */
+      map.once('load', function () { T.$$('.maplibregl-ctrl-attrib').forEach(function (a) { a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); }); });
       map.touchZoomRotate.disableRotation();
-      map.on('style.load', function () { tuneStyle(); ensureLayers(); draw(M._day); });
+      /* A new style (theme switch, back online) starts with none of our layers. Re-add them from whichever event arrives
+         first, and keep the camera and the open card where they were. */
+      map.on('style.load', onStyleReady);
+      map.on('styledata', function () { if (map && !map.getSource('route') && map.isStyleLoaded()) onStyleReady(); });
       map.on('click', onMapClick);
       map.on('moveend', layoutBadges);
+      map.on('move', schedulePins);
+      map.on('zoomend', layoutPins);
+      if (window.ResizeObserver) { new ResizeObserver(function () { if (map) map.resize(); }).observe(canvas); }
       map.on('error', function () {});
       requestAnimationFrame(function () { if (map) map.resize(); });
       net();
@@ -142,7 +153,16 @@
     var u = styleUrl();
     if (!force && u === styled) return;
     styled = u;
-    map.setStyle(u);
+    restyling = true;
+    /* diff:false → a full style swap, so 'style.load' fires again and the route layers are rebuilt. With the default diff
+       MapLibre only patches the old style, silently drops our route source and layers, and never fires style.load. */
+    map.setStyle(u, { diff: false });
+  }
+  function onStyleReady() {
+    if (!map) return;
+    tuneStyle(); ensureLayers();
+    if (restyling && model) { restyling = false; draw(M._day, true); }
+    else { restyling = false; draw(M._day); }
   }
   function tuneStyle() {
     if (!map || !map.isStyleLoaded()) return;
@@ -170,20 +190,20 @@
     var casing = isDark() ? '#16120e' : '#ffffff';
     if (!map.getLayer('route-casing')) map.addLayer({
       id: 'route-casing', type: 'line', source: 'route',
-      paint: { 'line-color': casing, 'line-width': ['+', ['get', 'w'], 3.5], 'line-opacity': 0.92 },
+      paint: { 'line-color': casing, 'line-width': ['+', ['get', 'w'], 3.5], 'line-opacity': ['*', 0.92, ['coalesce', ['get', 'o'], 1]] },
       layout: { 'line-cap': 'round', 'line-join': 'round' }
     });
     else map.setPaintProperty('route-casing', 'line-color', casing);
     if (!map.getLayer('route-solid')) map.addLayer({
       id: 'route-solid', type: 'line', source: 'route',
       filter: ['!=', ['get', 'mode'], 'walk'],
-      paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'w'] },
+      paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'w'], 'line-opacity': ['coalesce', ['get', 'o'], 1] },
       layout: { 'line-cap': 'round', 'line-join': 'round' }
     });
     if (!map.getLayer('route-dash')) map.addLayer({
       id: 'route-dash', type: 'line', source: 'route',
       filter: ['==', ['get', 'mode'], 'walk'],
-      paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'w'], 'line-dasharray': [0.15, 1.55] },
+      paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'w'], 'line-dasharray': [0.15, 1.55], 'line-opacity': ['coalesce', ['get', 'o'], 1] },
       layout: { 'line-cap': 'round', 'line-join': 'round' }
     });
     if (!map.getLayer('route-hit')) map.addLayer({
@@ -273,14 +293,34 @@
     return 'Direct line';
   }
 
-  function clearMarkers() { markers.forEach(function (m) { m.remove(); }); markers = []; }
+  function clearMarkers() { markers.forEach(function (m) { m.remove(); }); markers = []; pinEls = []; }
   function addMarker(el, lng, lat, anchor) {
     var mk = new window.maplibregl.Marker({ element: el, anchor: anchor || 'center' }).setLngLat([lng, lat]).addTo(map);
     markers.push(mk);
     return mk;
   }
-  function draw(day) {
+  function routeFeature(leg, coords) {
+    var opt = [leg.from, leg.to].some(function (id) { var n = byId(id); return n && n.optional; });
+    return {
+      type: 'Feature',
+      properties: { id: leg.id, mode: leg.mode, color: legColor(leg), w: legWidth(leg), o: opt ? 0.45 : 1 },
+      geometry: { type: 'LineString', coordinates: coords }
+    };
+  }
+  /* keep = a restyle (theme switch): same model, same pins and card, same camera; only the route layer and the
+     theme-dependent colours are rebuilt. */
+  function draw(day, keep) {
     if (!map || !map.getSource('route') || day == null) return;
+    if (keep && model) {
+      var kf = [];
+      model.legs.forEach(function (leg) { if (leg._coords) kf.push(routeFeature(leg, leg._coords)); });
+      map.getSource('route').setData({ type: 'FeatureCollection', features: kf });
+      model.legs.forEach(function (leg) {
+        var b = document.querySelector('.rmap-badge[data-leg="' + leg.id + '"]');
+        if (b) b.style.setProperty('--c', legColor(leg));
+      });
+      return;
+    }
     model = MR.build(day, N.partyPick());
     if (!model) return;
     paintChrome();
@@ -291,11 +331,7 @@
       var coords = lineFor(leg);
       if (!coords) return;
       leg._coords = coords;
-      feats.push({
-        type: 'Feature',
-        properties: { id: leg.id, mode: leg.mode, color: legColor(leg), w: legWidth(leg) },
-        geometry: { type: 'LineString', coordinates: coords }
-      });
+      feats.push(routeFeature(leg, coords));
       if (kmOf(leg.a, leg.b) < 0.05 && !leg.phrase) return;
       var mid = along(coords);
       var pt = map.project(mid), n = 0;
@@ -308,6 +344,7 @@
       b.type = 'button';
       b.className = 'rmap-badge is-' + leg.mode;
       b.setAttribute('data-km', String(Math.round(kmOf(leg.a, leg.b) * 10) / 10));
+      b.setAttribute('data-leg', leg.id);
       b.style.setProperty('--c', legColor(leg));
       b.innerHTML = '<i></i><span>' + esc(badgeText(leg)) + '</span>';
       b.setAttribute('aria-label', modeWord(leg) + (leg.phrase ? ', ' + leg.phrase : '') + ', ' + leg.fromName + ' to ' + leg.toName);
@@ -318,7 +355,7 @@
     model.placed.forEach(function (s) { addMarker(pinEl(s), s.plotLng, s.plotLat, 'center'); });
     map.resize();
     fit(false);
-    requestAnimationFrame(layoutBadges);
+    requestAnimationFrame(function () { layoutBadges(); layoutPins(); });
     var c = map.getCanvas();
     if (c) c.setAttribute('aria-label', 'Map of ' + model.label + ', ' + model.title);
   }
@@ -355,11 +392,75 @@
     b.type = 'button';
     var kind = s.stay ? 'stay' : (s.statusKind || 'stop');
     b.className = 'rmap-pin is-' + kind + (s.optional ? ' is-opt' : '') + (s.party ? ' is-' + s.party : '') + (s.stacked ? ' is-stack' : '');
-    b.innerHTML = '<i>' + (s.stay ? 'H' : (s.n ? String(s.n) : '·')) + '</i>';
-    var label = (s.n ? s.n + '. ' : '') + (s.short || s.name) + (s.time ? ', ' + s.time : '');
+    var num = s.stay ? 'H' : (s.n ? String(s.n) : '·');
+    b.innerHTML = '<i>' + num + '</i>';
+    var label = (s.n ? s.n + '. ' : '') + (s.short || s.name) + (s.optional ? ', optional' : '') + (s.time ? ', ' + s.time : '');
     b.setAttribute('aria-label', label);
-    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); openStop(s.id); });
+    b.setAttribute('data-pid', s.id);
+    var rec = { el: b, s: s, num: num, cluster: null };
+    pinEls.push(rec);
+    b.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (rec.cluster && rec.cluster.length > 1) { zoomToPins(rec.cluster); return; }
+      openStop(s.id);
+    });
     return b;
+  }
+
+  /* Pins that would sit on top of each other at this zoom fold into one capsule ("5 stops"), so a phone never shows an
+     unreadable blob. Tap the capsule to zoom in on exactly those stops. The open stop always stays a single pin. */
+  var pinRaf = 0;
+  function schedulePins() { if (!pinRaf) pinRaf = requestAnimationFrame(function () { pinRaf = 0; layoutPins(); }); }
+  function layoutPins() {
+    if (!map || !pinEls.length) return;
+    var open = (document.querySelector('.rmap-pin.is-on') || {}).getAttribute && document.querySelector('.rmap-pin.is-on').getAttribute('data-pid');
+    var fold = map.getZoom() < 16.6, groups = [];
+    pinEls.forEach(function (r) {
+      r.cluster = null; r.lead = false;
+      var s = r.s;
+      if (!fold || s.stay || s.id === open) { r.pt = null; return; }
+      r.pt = map.project([s.plotLng, s.plotLat]);
+      var g = null;
+      for (var i = 0; i < groups.length && !g; i++) {
+        var q = groups[i].at;
+        if (Math.abs(q.x - r.pt.x) < 30 && Math.abs(q.y - r.pt.y) < 30) g = groups[i];
+      }
+      if (g) g.list.push(r); else groups.push({ at: r.pt, list: [r] });
+    });
+    /* capsules are wider than pins: merge groups whose capsules would touch, until none do */
+    var merged = true;
+    while (merged) {
+      merged = false;
+      for (var a = 0; a < groups.length && !merged; a++) for (var b = a + 1; b < groups.length && !merged; b++) {
+        var ga = groups[a], gb = groups[b];
+        if (ga.list.length < 2 && gb.list.length < 2) continue;
+        if (Math.abs(ga.at.x - gb.at.x) < 78 && Math.abs(ga.at.y - gb.at.y) < 36) {
+          ga.list = ga.list.concat(gb.list).sort(function (x, y) { return (x.s.n || 0) - (y.s.n || 0); });
+          ga.at = ga.list[0].pt; groups.splice(b, 1); merged = true;
+        }
+      }
+    }
+    groups.forEach(function (g) {
+      if (g.list.length > 1) g.list.forEach(function (r, i) { r.cluster = g.list; r.lead = i === 0; });
+    });
+    pinEls.forEach(function (r) {
+      var folded = !!r.cluster, el = r.el, lbl = r.el.firstChild;
+      el.classList.toggle('is-folded', folded && !r.lead);
+      el.classList.toggle('is-cluster', folded && r.lead);
+      el.classList.toggle('is-opt', !!r.s.optional && !(folded && r.lead));
+      if (folded && r.lead) {
+        lbl.textContent = r.cluster.length + ' stops';
+        el.setAttribute('aria-label', r.cluster.length + ' stops close together. Tap to zoom in.');
+      } else if (lbl.textContent !== r.num) {
+        lbl.textContent = r.num;
+        el.setAttribute('aria-label', (r.s.n ? r.s.n + '. ' : '') + (r.s.short || r.s.name) + (r.s.optional ? ', optional' : '') + (r.s.time ? ', ' + r.s.time : ''));
+      }
+    });
+  }
+  function zoomToPins(list) {
+    var b = new window.maplibregl.LngLatBounds();
+    list.forEach(function (r) { b.extend([r.s.plotLng, r.s.plotLat]); });
+    map.fitBounds(b, { padding: pad(), maxZoom: 17.5, duration: T.reduceMotion ? 0 : 450 });
   }
   function paintChrome() {
     var el = root(); if (!el || !model) return;
@@ -368,7 +469,10 @@
     var party = el.querySelector('[data-party]');
     if (party) party.innerHTML = model.split ? (V.partyFilterHTML(P.day(model.day)) || '') : '';
     var meta = el.querySelector('[data-meta]');
-    if (meta) meta.textContent = model.label + (model.city ? ' · ' + model.city.split(' · ')[0] : '');
+    if (meta) {
+      var nOpt = model.placed.filter(function (x) { return x.optional; }).length;
+      meta.textContent = model.label + (model.city ? ' · ' + model.city.split(' · ')[0] : '') + (nOpt ? ' · ' + nOpt + ' optional' : '');
+    }
     var miss = el.querySelector('[data-miss]');
     if (miss) miss.textContent = model.unplaced.length ? 'Not on the map: ' + model.unplaced.join(', ') : '';
     T.$$('[data-mapday]', el).forEach(function (a) {
@@ -392,7 +496,7 @@
     var card = document.querySelector('[data-card]');
     if (card) { card.hidden = true; card.innerHTML = ''; }
     T.$$('.rmap-pin.is-on, .rmap-badge.is-on').forEach(function (el) { el.classList.remove('is-on'); });
-    if (!silent) { /* selection cleared */ }
+    if (!silent) layoutPins();
   }
   function showCard(html) {
     var card = document.querySelector('[data-card]');
@@ -402,14 +506,14 @@
     card.scrollTop = 0;
   }
   function focusOn(lng, lat) {
-    if (!map || lng == null || T.reduceMotion) return;
+    if (!map || lng == null) return;
     var narrow = window.innerWidth < 760;
     var z = map.getZoom();
     map.easeTo({
       center: [lng, lat],
-      zoom: Math.min(16.5, Math.max(z, narrow ? 14 : 13.4)),
-      padding: narrow ? { top: 150, bottom: 320, left: 28, right: 28 } : { top: 90, bottom: 48, left: 420, right: 70 },
-      duration: 520,
+      zoom: Math.min(16.5, Math.max(z, narrow ? 14.5 : 13.4)),
+      padding: pad(),
+      duration: T.reduceMotion ? 0 : 520,
       essential: true
     });
   }
@@ -438,7 +542,8 @@
   function openStop(id) {
     var s = byId(id); if (!s) return;
     T.$$('.rmap-pin.is-on, .rmap-badge.is-on').forEach(function (el) { el.classList.remove('is-on'); });
-    T.$$('.rmap-pin').forEach(function (el) { if (el.getAttribute('aria-label').indexOf((s.n ? s.n + '. ' : '') + (s.short || s.name)) === 0) el.classList.add('is-on'); });
+    T.$$('.rmap-pin').forEach(function (el) { if (el.getAttribute('data-pid') === s.id) el.classList.add('is-on'); });
+    layoutPins();
     var stay = '';
     if (!s.stay && s.stayMin) {
       var bits = MR.fmtMin(s.stayMin);
@@ -454,7 +559,7 @@
     var prev = ix > 0 ? seq[ix - 1] : null, next = ix >= 0 && ix < seq.length - 1 ? seq[ix + 1] : null;
     var notes = (s.notes || []).slice(0, 4);
     showCard(
-      '<div class="rm-h"><p class="rm-k">' + (s.stay ? 'Start' : (s.n ? 'Stop ' + s.n : 'Stop')) + (s.optional ? ' · optional' : '') + '</p>' +
+      '<div class="rm-h"><p class="rm-k">' + (s.stay ? 'Start' : (s.n ? 'Stop ' + s.n : 'Stop')) + '</p>' + (s.optional ? V.optPill : '') +
       '<button type="button" class="rm-step" data-sid="' + (prev ? esc(prev.id) : '') + '" aria-label="Previous stop"' + (prev ? '' : ' disabled') + '>‹</button>' +
       '<button type="button" class="rm-step" data-sid="' + (next ? esc(next.id) : '') + '" aria-label="Next stop"' + (next ? '' : ' disabled') + '>›</button>' +
       '<button type="button" class="rm-x" data-cardx aria-label="Close">×</button></div>' +
@@ -502,22 +607,77 @@
     if (hits && hits.length) { openLeg(hits[0].properties.id); return; }
     closeCard();
   }
+  /* Padding that keeps pins clear of what floats over the map: the day strip and title at the top, the tab bar,
+     the zoom/fit buttons, and the stop card. Measured, not guessed, so it fits any phone width. */
   function pad() {
-    var card = document.querySelector('[data-card]');
-    var open = card && !card.hidden;
+    var el = root(), cv = document.querySelector('[data-canvas]');
+    if (!el || !cv) return { top: 60, bottom: 60, left: 30, right: 60 };
+    var cr = cv.getBoundingClientRect(), topEl = el.querySelector('.rmap-top');
+    var top = topEl ? Math.max(0, topEl.getBoundingClientRect().bottom - cr.top) + 18 : 64;
+    var tab = parseFloat(el.style.getPropertyValue('--tab')) || 0;
+    var card = el.querySelector('[data-card]'), open = card && !card.hidden;
     var narrow = window.innerWidth < 760;
-    if (open && narrow) return { top: 64, bottom: 230, left: 28, right: 36 };
-    if (open) return { top: 56, bottom: 40, left: 390, right: 56 };
-    return { top: 52, bottom: 40, left: 32, right: 52 };
+    if (narrow) {
+      var bottom = open ? tab + 8 + card.offsetHeight + 18 : tab + 28;
+      if (!open) {
+        /* clear the pills that float at the bottom-left ("Not on the map", "N stops are off-screen") */
+        ['[data-miss]', '[data-away]'].forEach(function (q) {
+          var f = el.querySelector(q);
+          if (f && !f.hidden && f.textContent && getComputedStyle(f).display !== 'none') bottom = Math.max(bottom, cr.bottom - f.getBoundingClientRect().top + 14);
+        });
+      }
+      return { top: top, bottom: bottom, left: 30, right: open ? 30 : 66 };
+    }
+    return { top: top, bottom: tab + 40, left: open ? 400 : 40, right: 70 };
   }
-  function fit(animated) {
+  /* components of stops that chain together within 15 km */
+  function components(list) {
+    var seen = [], out = [];
+    list.forEach(function (_, i) {
+      if (seen[i]) return;
+      var comp = [], todo = [i]; seen[i] = true;
+      while (todo.length) {
+        var k = todo.pop(); comp.push(list[k]);
+        list.forEach(function (o, j) { if (!seen[j] && kmOf(list[k], o) < 15) { seen[j] = true; todo.push(j); } });
+      }
+      out.push(comp);
+    });
+    return out.sort(function (a, b) { return b.length - a.length; });
+  }
+  function setAway(n) {
+    away = n;
+    var b = document.querySelector('[data-away]');
+    if (!b) return;
+    b.hidden = !n;
+    b.textContent = n ? n + (n === 1 ? ' stop is' : ' stops are') + ' off-screen · Show all' : '';
+  }
+  /* mode 'all' = every stop and leg. Default view: all of it, unless a minority (≤ 40 %) is so far away
+     (e.g. the one Odawara stop before a day in Kyoto) that the rest would shrink to a speck, and none of those far
+     stops is booked. Then frame the main cluster and say how many stops are off-screen. */
+  function fit(animated, mode) {
     if (!map || !model) return;
-    var b = new window.maplibregl.LngLatBounds(), any = false;
-    model.placed.forEach(function (s) { if (s.lng != null) { b.extend([s.lng, s.lat]); any = true; } });
-    model.legs.forEach(function (leg) { (leg._coords || []).forEach(function (c) { b.extend(c); any = true; }); });
     var dur = animated && !T.reduceMotion ? 650 : 0;
-    if (!map.getContainer() || map.getContainer().clientHeight < 30) return;
-    if (!any) { map.jumpTo({ center: [model.center.lng, model.center.lat], zoom: 12 }); return; }
+    var c = map.getContainer();
+    if (!c || c.clientHeight < 30) return;
+    var placed = model.placed.filter(function (s) { return s.lng != null; });
+    if (!placed.length) { setAway(0); map.jumpTo({ center: [model.center.lng, model.center.lat], zoom: 12 }); return; }
+    var use = placed, P0 = pad();
+    if (mode !== 'all' && placed.length > 3) {
+      var main = components(placed)[0];
+      if (main.length < placed.length && placed.length - main.length <= placed.length * 0.4) {
+        var whole = new window.maplibregl.LngLatBounds();
+        placed.forEach(function (s) { whole.extend([s.lng, s.lat]); });
+        var cam = map.cameraForBounds(whole, { padding: P0, maxZoom: 15 });
+        /* never leave a booked stop off-screen: only optional or unbooked far stops may be left out of the default view */
+        var inMain = {}; main.forEach(function (m) { inMain[m.id] = 1; });
+        var bookedAway = placed.some(function (m) { return !inMain[m.id] && m.statusKind === 'booked'; });
+        if (cam && cam.zoom < 10.5 && !bookedAway) use = main;
+      }
+    }
+    var ids = {}, b = new window.maplibregl.LngLatBounds();
+    use.forEach(function (s) { ids[s.id] = 1; b.extend([s.lng, s.lat]); });
+    model.legs.forEach(function (leg) { if (ids[leg.from] && ids[leg.to]) (leg._coords || []).forEach(function (cc) { b.extend(cc); }); });
+    setAway(placed.length - use.length);
     map.fitBounds(b, { padding: pad(), maxZoom: 15, duration: dur });
   }
 
@@ -531,8 +691,10 @@
     paintChrome();
     if (!map) { boot(); return; }
     if (map.isStyleLoaded() && map.getSource('route')) draw(day);
+    else restyling = false; /* a style swap is still loading: its style.load will draw this day in full */
   };
-  M.fit = function () { fit(true); };
+  M._map = function () { return map; }; /* read-only handle for QA scripts (Playwright) */
+  M.fit = function () { fit(true, 'all'); };
   M.zoom = function (d) { if (map) map.easeTo({ zoom: map.getZoom() + d, duration: T.reduceMotion ? 0 : 220 }); };
   M.hide = function () {
     closeCard(true);

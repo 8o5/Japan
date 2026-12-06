@@ -343,3 +343,17 @@ mark.upd-t{background:var(--upd-bg);color:inherit;border-radius:4px;padding:0 2p
 }
 .nowcard.compact .w-act{margin-top:8px}
 .nt-k .upd{text-transform:none;letter-spacing:.02em;margin-left:8px}
+
+/* Optional stops (planner-tagged or marked in overrides.json "optionalStops"): dashed card, muted name, "Optional" pill,
+   and a dashed "optional" label under the time. Colours come from tokens, so light, dark and auto all read. */
+.opt-pill{display:inline-flex;align-items:center;gap:5px;flex:none;vertical-align:middle;font-size:0.706rem;font-weight:700;line-height:1;letter-spacing:.02em;white-space:nowrap;
+  color:var(--ink-2);background:transparent;border:1.5px dashed var(--ink-3);border-radius:999px;padding:4px 9px 4px 7px}
+.opt-pill::before{content:"";width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor;flex:none}
+.s-pills{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;flex:none;max-width:100%}
+.stop.opt{border:1.5px dashed var(--ink-3);background:transparent;box-shadow:none}
+.stop.opt .s-name{color:var(--ink-2)}
+.it.is-opt .it-t{color:var(--ink-3)}
+.it.is-opt .it-t::after{content:"optional";display:block;margin-top:4px;font-size:0.588rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.blk-h .opt-pill{margin-left:6px;font-size:0.647rem;transform:translateY(-2px)}
+.d-opt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 2px 0;font-size:0.824rem;line-height:1.45;color:var(--ink-2);max-width:44em}
+.d-opt>span:last-child{flex:1 1 14em;min-width:0}

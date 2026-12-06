@@ -15,6 +15,9 @@
     var lbl = 'updated ' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
     return '<span class="upd" title="' + esc(o._upd.map(function (x) { return x.reason; }).join(' · ')) + '">' + esc(lbl) + '</span>';
   };
+  /* "Optional" pill: dashed outline, readable in light and dark. Used on stop cards, block headings, the day summary and the map card. */
+  var OPT_PILL = '<span class="opt-pill" title="Optional: skip it freely, nothing is booked around it">Optional</span>';
+  V.optPill = OPT_PILL;
   var codeHTML = function (code) { return '<span class="ref-c">' + R.chunkCode(code).map(function (c) { return '<span class="cc">' + esc(c) + '</span>'; }).join('') + '</span>'; };
   var COPY_I = '<svg class="ref-ic" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>' +
     '<svg class="ref-ok-i" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -68,6 +71,7 @@
   function stopHTML(s) {
     var cls = 'stop ' + s.variant + (s.optional ? ' opt' : '') + (s.moved ? ' moved' : '');
     var st = s.status ? '<span class="st st-' + esc(s.status.kind) + '">' + (STATUS_IC[s.status.kind] ? ic(STATUS_IC[s.status.kind]) : '') + esc(s.status.text) + '</span>' : '';
+    if (s.optional) st = '<span class="s-pills">' + st + OPT_PILL + '</span>';
     var ti = R.typeIcon(s.typeLabel);
     var h = '<article class="' + cls + '"><div class="s-top"><div><h3 class="s-name">' + esc(s.name) + '</h3>' +
       (s.typeLabel || s._upd ? '<p class="s-what">' + (ti ? ic(ti) : '') + esc(s.typeLabel || '') + (s._upd ? ' ' + updTag(s) : '') + '</p>' : '') + '</div>' + st + '</div>';
@@ -108,7 +112,7 @@
   function itemHTML(it) {
     switch (it.kind) {
       case 'stop':
-        return '<div class="it rv" id="' + it._uid + '"><p class="it-t">' + esc(it.time) + '</p><div class="it-c">' + stopHTML(it) + '</div></div>';
+        return '<div class="it rv' + (it.optional ? ' is-opt' : '') + '" id="' + it._uid + '"><p class="it-t">' + esc(it.time) + '</p><div class="it-c">' + stopHTML(it) + '</div></div>';
       case 'route':
         return '<div class="it route-it rv" id="' + it._uid + '"><p class="it-t">' + ic('🚆') + esc(it.time) + '</p><div class="it-c route">' + (it.head ? '<p class="route-h">' + esc(it.head) + '</p>' : '') +
           it.legs.map(function (l) { return '<div class="leg">' + stepsHTML(l.html, 'leg') + (l.rail ? railHTML(l.rail) : '') + '</div>'; }).join('') + '</div></div>';
@@ -146,6 +150,20 @@
     });
     return '<ul class="glance" aria-label="At a glance">' + chips.join('') + '</ul>' + longs.map(function (g) { return '<p class="glance-n">' + g + '</p>'; }).join('');
   }
+  /* stops of a block, party groups flattened */
+  function blockStops(b) {
+    var out = [];
+    (function rec(items) { (items || []).forEach(function (it) { if (it.kind === 'party') rec(it.items); else if (it.kind === 'stop') out.push(it); }); })(b.items);
+    return out;
+  }
+  function allOptional(b) { var l = blockStops(b); return l.length > 0 && l.every(function (x) { return x.optional; }); }
+  /* The day's optional stops, named once under the summary line. Optional stops are not committed time. */
+  function optSummaryHTML(d) {
+    var names = [];
+    d.blocks.forEach(function (b) { if (!b.optional) blockStops(b).forEach(function (x) { var n = R.shortName(x.name); if (x.optional && !x.moved && names.indexOf(n) < 0) names.push(n); }); });
+    if (!names.length) return '';
+    return '<p class="d-opt">' + OPT_PILL + '<span>' + (names.length === 1 ? '1 stop' : names.length + ' stops') + ' you can skip: ' + names.map(esc).join(', ') + '</span></p>';
+  }
   V.dayHTML = function (d) {
     var i = P.days.indexOf(d.day), prev = P.days[i - 1], next = P.days[i + 1];
     var pf = V.partyFilterHTML(d), stT = N.state();
@@ -154,13 +172,13 @@
       '<p class="d-start"><span class="k">' + esc(d.start.label) + '</span>' + d.start.html + ' <span class="tz">' + esc(d.start.tz) + '</span></p>' +
       d.start2.map(function (s) { return '<p class="d-start2">' + s + '</p>'; }).join('');
     if (d.glance) h += glanceHTML(d.glance);
-    h += '</header>';
+    h += optSummaryHTML(d) + '</header>';
     if (d.first) h += '<section class="first rv"><h2>' + esc(d.first.heading) + '</h2><ul>' + d.first.items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
       (d.first.more ? '<details class="more"><summary>Details</summary><div class="more-b">' + d.first.more + '</div></details>' : '') + '</section>';
     d.blocks.forEach(function (b) {
       var inner = '<div class="tl">' + b.items.map(itemHTML).join('') + '</div>';
       if (b.optional) h += '<details class="blk opt"><summary><span class="ok">' + esc(b.optKey) + '</span><span>' + esc(b.heading) + '</span></summary>' + inner + '</details>';
-      else h += '<section class="blk"><h2 class="blk-h">' + esc(b.heading) + '</h2>' + inner + '</section>';
+      else h += '<section class="blk' + (allOptional(b) ? ' blk-allopt' : '') + '"><h2 class="blk-h">' + esc(b.heading) + (allOptional(b) ? ' ' + OPT_PILL : '') + '</h2>' + inner + '</section>';
     });
     if (d.notes) {
       h += '<details class="dnotes"><summary>' + esc(d.notes.summary) + (d._upd ? ' ' + updTag(d) : '') + '</summary><div class="more-b">' + rowsHTML(d.notes.rows) +
@@ -194,7 +212,7 @@
   var GLOSSARY = [ // GEN: app's own explanations of words the planner uses
     ['JST', 'Japan time'], ['N’EX', 'Narita Express — the airport train'], ['Shinkansen', 'bullet train'], ['Hikari · Nozomi', 'bullet-train services'],
     ['Romancecar', 'Odakyu’s express train to Hakone'], ['Ryokan', 'traditional Japanese inn'], ['Konbini', 'convenience store'],
-    ['Suica', 'tap-on transit card'], ['Kaiseki', 'multi-course Japanese dinner'], ['Ekiben', 'boxed lunch for the train']];
+    ['Suica', 'tap-on transit card'], ['Kaiseki', 'multi-course Japanese dinner'], ['Ekiben', 'boxed lunch for the train'], ['Optional', 'a dashed card with an Optional tag: skip it freely, nothing is booked around it']];
   function navDays(g) { return g.days.map(function (x) { return +x.id.slice(1); }); } // nav group "d14" ids → day numbers
   function moveIc(m) { return /shinkansen/i.test(m.sub) ? '🚄' : /\bbus\b/i.test(m.t + ' ' + m.sub) ? '🚌' : '🚆'; } // GEN: icon only
   V.tripHTML = function () {

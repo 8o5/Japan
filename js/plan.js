@@ -5,7 +5,7 @@
   'use strict';
   var P = T.plan = {
     trip: null, days: [], stops: {}, flat: {}, // stops[day] = [{uid, stop, party, ob, day, t(ms|null)}]; flat[day] = stops + routes in planner order
-    places: {}, cities: {}, overrides: [], confs: null
+    places: {}, cities: {}, overrides: [], confs: null, optionalStops: []
   };
 
   /* Accepts the whole overrides.json / places.json objects (static files or backend.loadTrip()), {} or a legacy
@@ -14,6 +14,7 @@
     P.trip = T.clone(trip);
     P.overrides = Array.isArray(overrides) ? overrides : ((overrides && overrides.overrides) || []);
     P.confs = (overrides && !Array.isArray(overrides) && overrides.confirmations) || null;
+    P.optionalStops = (overrides && !Array.isArray(overrides) && overrides.optionalStops && overrides.optionalStops.items) || [];
     if (places && places.places) { P.places = places.places; P.cities = places.cities || P.cities || {}; }
     else { P.places = places || P.places || {}; }
     applyOverrides(); index();
@@ -79,6 +80,32 @@
     });
     TRIP._overrideReport = applied;
     if (applied.some(function (a) { return !a.hits; })) console.warn('Overrides not applied:', applied.filter(function (a) { return !a.hits; }));
+    applyOptional();
+  }
+
+  /* Stops Nic marked optional (overrides.json "optionalStops": [{day, stop}]): the stop object gets optional = true,
+     exactly as if the planner had tagged it, so the Now model, the day view and the route map all treat it as optional.
+     Booked stops are never touched. Matches by day + exact stop name; anything that doesn't match is reported. */
+  function applyOptional() {
+    var TRIP = P.trip, report = [];
+    P.optionalStops.forEach(function (o) {
+      var hits = 0, skipped = 0;
+      TRIP.days.filter(function (d) { return d.day === o.day; }).forEach(function (d) {
+        (function rec(x) {
+          if (Array.isArray(x)) x.forEach(rec);
+          else if (x && typeof x === 'object') {
+            if (x.kind === 'stop' && x.name === o.stop) {
+              if (x.status && x.status.kind === 'booked') skipped++;
+              else { x.optional = true; Object.defineProperty(x, '_optBy', { value: { id: o.id, date: o.date, reason: o.reason }, enumerable: false, writable: true, configurable: true }); hits++; }
+            }
+            for (var k in x) if (k[0] !== '_') rec(x[k]);
+          }
+        })(d.blocks);
+      });
+      report.push({ id: o.id, hits: hits, skippedBooked: skipped });
+    });
+    TRIP._optionalReport = report;
+    if (report.some(function (r) { return !r.hits; })) console.warn('Optional marks not applied:', report.filter(function (r) { return !r.hits; }));
   }
 
   /* A stop inside one person's party block that the planner tags for both ("Nic + Elly") is shared:
