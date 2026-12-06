@@ -5,7 +5,7 @@
   'use strict';
   var P = T.plan = {
     trip: null, days: [], stops: {}, flat: {}, // stops[day] = [{uid, stop, party, ob, day, t(ms|null)}]; flat[day] = stops + routes in planner order
-    places: {}, cities: {}, overrides: [], confs: null, optionalStops: [], moveStops: []
+    places: {}, cities: {}, overrides: [], confs: null, optionalStops: [], moveStops: [], dropStops: []
   };
 
   /* Accepts the whole overrides.json / places.json objects (static files or backend.loadTrip()), {} or a legacy
@@ -16,6 +16,7 @@
     P.confs = (overrides && !Array.isArray(overrides) && overrides.confirmations) || null;
     P.optionalStops = (overrides && !Array.isArray(overrides) && overrides.optionalStops && overrides.optionalStops.items) || [];
     P.moveStops = (overrides && !Array.isArray(overrides) && overrides.moveStops && overrides.moveStops.items) || [];
+    P.dropStops = (overrides && !Array.isArray(overrides) && overrides.dropStops && overrides.dropStops.items) || [];
     if (places && places.places) { P.places = places.places; P.cities = places.cities || P.cities || {}; }
     else { P.places = places || P.places || {}; }
     applyOverrides(); index();
@@ -81,8 +82,37 @@
     });
     TRIP._overrideReport = applied;
     if (applied.some(function (a) { return !a.hits; })) console.warn('Overrides not applied:', applied.filter(function (a) { return !a.hits; }));
+    applyDrops();
     applyOptional();
     applyMoves();
+  }
+
+  /* Stops Nic cut (overrides.json "dropStops": [{day, stop}]): the stop, the walk line right before it and, if that
+     empties a block, the block itself are removed from the effective plan. trip.json stays verbatim. Matches by day +
+     exact name, exactly one stop, never a booked one; anything else is left alone and reported. */
+  function applyDrops() {
+    var TRIP = P.trip, report = [];
+    P.dropStops.forEach(function (m) {
+      var day = TRIP.days.filter(function (d) { return d.day === m.day; })[0], hits = [];
+      function scan(b, items) {
+        items.forEach(function (it, i) {
+          if (!it) return;
+          if (it.kind === 'party' && it.items) scan(b, it.items);
+          else if (it.kind === 'stop' && it.name === m.stop) hits.push({ b: b, arr: items, i: i, it: it });
+        });
+      }
+      if (day) day.blocks.forEach(function (b) { scan(b, b.items); });
+      var ok = hits.length === 1 && !(hits[0].it.status && hits[0].it.status.kind === 'booked');
+      if (ok) {
+        var h = hits[0], at = h.i, n = 1;
+        if (at > 0 && h.arr[at - 1].kind === 'walk') { at--; n = 2; }
+        h.arr.splice(at, n);
+        if (!h.b.items.some(function (x) { return x.kind === 'stop' || (x.kind === 'party' && x.items && x.items.length); })) day.blocks.splice(day.blocks.indexOf(h.b), 1);
+      }
+      report.push({ id: m.id, dropped: ok, found: hits.length });
+    });
+    TRIP._dropReport = report;
+    if (report.some(function (r) { return !r.dropped; })) console.warn('Stop drops not applied:', report.filter(function (r) { return !r.dropped; }));
   }
 
   /* Stops Nic marked optional (overrides.json "optionalStops": [{day, stop}]): the stop object gets optional = true,
