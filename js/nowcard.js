@@ -50,10 +50,12 @@
     if (bi && st.later) st = Object.assign({}, st, { later: st.later.filter(function (x) { return x.uid !== bi.s.uid; }) });
     if (!st.later || !st.later.length) return '';
     var head = N.nextToday(st) ? 'Before that' : 'Later today', more = st.later.length - 2;
-    return '<div class="nc-later"><p class="nc-k">' + head + '</p><ul>' + st.later.slice(0, 2).map(function (s) {
+    // collapsed by default: one line of names, tap for times and what to do (less to read on the move)
+    var names = st.later.slice(0, 2).map(function (s) { return esc(R.shortName(s.stop.name)); }).join(', ') + (more > 0 ? ' +' + more : '');
+    return '<details class="nc-later"' + (C.laterOpen ? ' open' : '') + '><summary data-act="later"><span class="nc-k">' + head + '</span><span class="nc-ls">' + names + '</span></summary><ul>' + st.later.slice(0, 2).map(function (s) {
       return '<li><a href="#d' + st.day + '" data-jump="' + s.uid + '"><span class="nc-lt">' + esc(s.stop.time) + '</span><span class="nc-ln">' + partyTag(s) + esc(s.stop.name) +
         (s.stop.action ? '<span class="nc-la">' + esc(s.stop.action) + '</span>' : '') + '</span></a>' + (R.isFood(s.stop) ? V.dietChip(s.stop, true) : '') + '</li>'; }).join('') + '</ul>' +
-      (more > 0 ? '<a class="nc-more" href="#d' + st.day + '" data-jump="' + st.later[2].uid + '">+' + more + ' more today</a>' : '') + '</div>';
+      (more > 0 ? '<a class="nc-more" href="#d' + st.day + '" data-jump="' + st.later[2].uid + '">+' + more + ' more today</a>' : '') + '</details>';
   }
   function navBtn(stop) {
     var t = stop && N.navTarget(stop); if (!t) return '';
@@ -108,6 +110,35 @@
   function postHTML() {
     return '<div class="nc-top"><p class="nc-clock">Trip complete</p></div><p class="now-big">おかえり</p><p class="now-sub">Japan 9–21 Jan 2027 is done. Everything stays here to look back on.</p>';
   }
+  /* Live time budget (js/budget.js): time left at this stop, time in hand, the next optional stop, and the Here/Leaving taps. */
+  function hm(m) { m = Math.abs(m); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) : ''); }
+  function budgetHTML(b) {
+    var r = b && b.here; if (!r) return '';
+    var nm = function (s) { return esc(R.shortName(s.stop.name)); }, ml = r.minLeft, h;
+    if (r.anchor) {
+      var ih = r.inHand, late = ml < 0 || ih < 0;
+      h = '<div class="leave bud' + (late ? ' go' : ml < 10 ? ' soon' : '') + '">' +
+        (ml < 0 ? ic('🚶') + 'Leave now · ' + hm(ml) + ' late' : ic('⏱') + 'Leave by ' + esc(fmtJST(r.leaveBy)) + ' · ' + hm(ml) + ' left') +
+        '<small>' + (r.anchor === r.next ? '' : nm(r.anchor) + ' ') + esc(fmtJST(r.anchor.t)) + (ih >= 5 ? ' · <b>+' + hm(ih) + ' spare</b>' : ih < 0 ? ' · <b>' + hm(ih) + ' behind</b>' : ' · on time') +
+        (r.nextTravel && r.nextTravel.min && r.nextTravel.mode ? ' · ' + r.nextTravel.min + ' min ' + esc(r.nextTravel.mode === 'transit' ? 'train' : r.nextTravel.mode) : '') + '</small></div>';
+    } else {
+      h = '<div class="leave bud' + (ml < 0 ? ' go' : ml < 10 ? ' soon' : '') + '">' + ic('⏱') + (ml >= 0 ? hm(ml) + ' left of ~' + hm(r.dwellMin) : hm(ml) + ' over ~' + hm(r.dwellMin)) + ' here</div>';
+    }
+    var o = r.optional;
+    if (o) {
+      h += '<a class="nc-bud nc-opt o-' + o.verdict + '" href="#d' + b.day + '" data-jump="' + o.s.uid + '"><span class="ob">Optional</span> ' +
+        (o.verdict === 'skip' ? '<b>Skip ' + nm(o.s) + '</b> · ' + esc(o.why)
+          : '<b>' + nm(o.s) + (o.verdict === 'go' ? ' fits' : ' is tight') + '</b> · +' + hm(o.extra) + (o.cutoff != null ? ' · go by ' + esc(fmtJST(o.cutoff)) : '')) + '</a>';
+    }
+    return h;
+  }
+  function budgetBtn(b) {
+    if (!b) return '';
+    var s = b.here && b.here.tapped ? b.here.stop : b.cand, leaving = !!(b.here && b.here.tapped);
+    if (!s) return '';
+    return '<button class="btn btn-ic" data-act="' + (leaving ? 'bleave' : 'bhere') + '" data-day="' + b.day + '" data-k="' + esc(s.stop.name) + '" aria-label="' +
+      (leaving ? 'Leaving ' : 'I’m at ') + esc(R.shortName(s.stop.name)) + '">' + svgI(leaving ? 'out' : 'pin') + '<span>' + (leaving ? 'Leaving' : 'I’m here') + '</span></button>';
+  }
   function leaveHTML(lb) {
     return '<div class="leave' + (lb.go ? ' go' : lb.soon ? ' soon' : '') + '">' + (lb.go ? ic('🚶') + 'Time to head out' : ic('⏰') + 'Leave by ~' + esc(fmtJST(lb.leaveAt))) +
       '<small>~' + lb.est + ' min ' + (lb.walk ? 'walk' : 'by transit') + ' · ' + lb.km.toFixed(1) + ' km from ' + esc(lb.from) + ' · app estimate</small></div>';
@@ -120,9 +151,11 @@
   }
   function tripHTML(st) {
     var lb = N.leaveBy(st), pick = N.navPick(st), tgt = pick ? pick.s.stop : null, today = N.nextToday(st), tomorrow = st.next && !today;
+    var bud = T.budget ? T.budget.live(st) : null, budLeave = !!(bud && bud.here && bud.here.anchor);
     var h = clockHead(st);
     if (st.flying) h += '<div class="nc-row nc-now"><span class="nc-k">Now</span><span class="nc-n">' + ic('✈️') + 'In the air</span><span class="nc-m">' + esc(CFG.departure.label) + '</span></div>';
     if (st.cur) h += ncRow('Now', st.cur, st.day, st);
+    h += budgetHTML(bud);
     h += bagHTML(st) + otherLaneHTML(st);
     if (tomorrow) h += laterHTML(st);
     if (st.next) h += ncRow('Next', st.next, st.nextDay, st);
@@ -133,13 +166,13 @@
     }
     if (!st.cur && !st.next && !st.home && !st.flying) h += '<p class="now-sub">Nothing timed left today.</p>';
     if (lb) {
-      h += leaveHTML(lb);
+      if (!budLeave) h += leaveHTML(lb); // the budget's leave-by replaces the straight-line one
       if (lb.go && st.next) notify('lb-' + st.next.uid, 'Start heading out', st.next.stop.name + ' at ' + st.next.stop.time);
     }
     if (!tomorrow) h += laterHTML(st);
     if (today && st.next.t - now() <= LS.get('leadMin', CFG.notifyLeadMin || 30) * 60000 && st.next.t > now()) notify('nx-' + st.next.uid, 'Next: ' + st.next.stop.name, st.next.stop.time + ' · ' + until(st.next.t));
     var showGeo = lb || (today && N.placeOf(st.next.stop) && st.next.t - now() <= 90 * 60000);
-    var acts = (st.flying ? '' : navBtn(tgt)) + (showGeo ? geoBtn() : '');
+    var acts = (st.flying ? '' : navBtn(tgt)) + budgetBtn(bud) + (showGeo ? geoBtn() : '');
     if (pick) h += wayHTML(pick.s);
     if (acts) h += '<div class="w-act nc-act">' + acts + '</div>';
     if (N.geoDenied() && showGeo) h += '<p class="fine warn">Location is off, so leave-by uses the current stop. Turn on: Settings → Privacy &amp; Security → Location Services → Safari Websites → While Using.</p>';

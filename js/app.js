@@ -268,6 +268,9 @@
     diet: function (a, e) { e.preventDefault(); $('#dietbtn').click(); },
     wxsheet: function () { openInfo('wx'); },
     geo: function (a) { C.askLocation(a); },
+    later: function (a) { C.laterOpen = !a.parentNode.open; }, // keeps "Before that" open across the 30 s redraw
+    bhere: function (a) { T.budget.checkIn(+a.getAttribute('data-day'), a.getAttribute('data-k'), 'arrive'); C.renderLive(); T.toast('Checked in · ' + T.reading.shortName(a.getAttribute('data-k'))); },
+    bleave: function (a) { T.budget.checkIn(+a.getAttribute('data-day'), a.getAttribute('data-k'), 'leave'); C.renderLive(); T.toast('Left · ' + T.reading.shortName(a.getAttribute('data-k'))); },
     wx: function () { W.load(true); },
     mapfit: function () { if (T.mapview) T.mapview.fit(); },
     mapzin: function () { if (T.mapview && T.mapview.zoom) T.mapview.zoom(1); },
