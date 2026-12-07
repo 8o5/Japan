@@ -149,9 +149,22 @@
     var denied = N.geoDenied();
     return '<button class="btn btn-ic" data-act="geo" aria-label="' + (denied ? 'Location is off — try again' : 'Use my location for the leave-by time') + '">' + svgI('loc') + '<span>' + (denied ? 'Location off' : N.geoFresh() ? 'Update' : 'My location') + '</span></button>';
   }
+  /* Navigate follows the budget: the next stop in this phone's chain (optional stops skipped) when it comes
+     before the timed stop N.navPick would choose. Falls back to N.navPick (N.state() itself is unchanged). */
+  function navPickB(st, bud) {
+    var pick = N.navPick(st);
+    if (!bud || st.flying) return pick;
+    var h = bud.here, s = h ? h.next : bud.cand;
+    if (!s || (h && s === h.stop) || !N.navTarget(s.stop)) return pick;
+    if (pick && pick.s === s) return pick;
+    var mine = N.mine(bud.day), si = mine.indexOf(s), pi = pick ? mine.indexOf(pick.s) : -1;
+    if (si < 0) return pick;
+    if (pick && pick.k !== 'Now' && pi >= 0 && pi < si) return pick;
+    return { s: s, k: s.t != null && s.t > now() ? 'Next · ' + T.until(s.t) : h && h.nextTravel ? 'Next · ~' + h.nextTravel.min + ' min' : 'Next stop' };
+  }
   function tripHTML(st) {
-    var lb = N.leaveBy(st), pick = N.navPick(st), tgt = pick ? pick.s.stop : null, today = N.nextToday(st), tomorrow = st.next && !today;
     var bud = T.budget ? T.budget.live(st) : null, budLeave = !!(bud && bud.here && bud.here.anchor);
+    var lb = N.leaveBy(st), pick = navPickB(st, bud), tgt = pick ? pick.s.stop : null, today = N.nextToday(st), tomorrow = st.next && !today;
     var h = clockHead(st);
     if (st.flying) h += '<div class="nc-row nc-now"><span class="nc-k">Now</span><span class="nc-n">' + ic('✈️') + 'In the air</span><span class="nc-m">' + esc(CFG.departure.label) + '</span></div>';
     if (st.cur) h += ncRow('Now', st.cur, st.day, st);
@@ -222,7 +235,7 @@
   C.nextBar = function (st) {
     var bar = $('#nextbar'); if (!bar) return;
     st = st || N.state();
-    var route = T.router.route, pick = st.phase === 'trip' && route.view === 'day' && route.day === st.day ? N.navPick(st) : null;
+    var route = T.router.route, pick = st.phase === 'trip' && route.view === 'day' && route.day === st.day ? navPickB(st, T.budget ? T.budget.live(st) : null) : null;
     document.body.classList.toggle('has-next', !!pick);
     if (!pick) { bar.innerHTML = ''; bar.classList.remove('show'); return; }
     var t = N.navTarget(pick.s.stop), nm = R.navName(pick.s.stop);
