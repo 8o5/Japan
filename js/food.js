@@ -145,6 +145,19 @@
     if (!BY_ID[id] || (who !== 'nic' && who !== 'elly')) return;
     var a = all(); if (v === null) delete a[who][id]; else a[who][id] = Math.max(0, Math.min(3, Math.round(v)));
     LS.set('foodRatings', a);
+    if (F.onLocal) try { F.onLocal(who, id, v === null ? null : a[who][id]); } catch (e) {}
+  };
+  /* sync (js/live.js through JP27.food): onLocal(who, id, v|null) hears this phone's edits; ratings(who) is a copy of
+     one person's map; replace(who, map) takes the linked phones' copy and returns the ids that changed. */
+  F.onLocal = null;
+  F.ratings = function (who) { var m = all()[who] || {}, o = {}; Object.keys(m).forEach(function (k) { if (BY_ID[k] && typeof m[k] === 'number') o[k] = m[k]; }); return o; };
+  F.replace = function (who, map) {
+    if (who !== 'nic' && who !== 'elly') return [];
+    var a = all(), before = a[who], next = {}, changed = [];
+    Object.keys(map || {}).forEach(function (k) { var v = map[k]; if (BY_ID[k] && typeof v === 'number' && v >= 0 && v <= 3) next[k] = Math.round(v); });
+    F.CATALOG.forEach(function (f) { if (before[f.id] !== next[f.id]) changed.push(f.id); });
+    if (changed.length) { a[who] = next; LS.set('foodRatings', a); }
+    return changed;
   };
   F.count = function (who) { var m = all()[who]; return F.CATALOG.filter(function (f) { return typeof m[f.id] === 'number'; }).length; };
 
@@ -215,7 +228,7 @@
   function rateHTML(who) {
     var n = F.count(who);
     return '<div class="fd-prog" aria-live="polite"><span class="fd-prog-t">' + F.progressText(who) + '</span><span class="fd-bar" aria-hidden="true"><span style="width:' + Math.round(100 * n / F.CATALOG.length) + '%"></span></span></div>' +
-      '<p class="fine">Drag the slider or tap a word. Photos from Wikimedia Commons (they need a connection; the emoji tile stands in offline). Notes are general guidance, not checks of any restaurant.</p>' +
+      '<p class="fine">' + (LS.get('foodSync', null) ? 'Ratings sync between your linked phones. ' : 'Ratings are saved on this phone; link it (You & alerts) to share them with the other phone. ') + 'Drag the slider or tap a word. Photos from Wikimedia Commons (they need a connection; the emoji tile stands in offline). Notes are general guidance, not checks of any restaurant.</p>' +
       '<div class="fd-list">' + F.CATALOG.map(function (f) { return cardHTML(f, who); }).join('') + '</div>';
   }
   function chipsHTML(foods) {

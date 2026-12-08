@@ -82,6 +82,7 @@ async function load() {
     S.loadErr = null;
   } catch (e) { S.loadErr = navigator.onLine ? 'unreachable' : 'offline'; if (SHELL_MODE) provideTrip(); rerender(); return; }
   if (pendingLink) handlePendingLink();
+  if (!S.who) LSs('foodSync', null);   // not linked: Food says ratings stay on this phone
   startWatches();
   if (SHELL_MODE) provideTrip();
   rerender();
@@ -97,6 +98,52 @@ function startWatches() {
   S.live.watchMessages(onMessages, { includeTest: includeTestMsgs });
   if (pendingMsg) showPendingMsg();
   if (SHELL_MODE) startTripWatch();
+  startFoodSync();
+}
+
+/* ---------------- food ratings: foodRatings/{nic|elly} = { ratings: {foodId: 0-3}, updatedAt } ----------------
+   Both linked phones read and write both people's ratings (the Food view's Elly | Nic switch rates either person).
+   This module reuses the Firebase app and Firestore instance backend.js already started (same vendored SDK URLs),
+   so backend/ stays untouched. First snapshot per person: anything rated on this phone that the server doesn't
+   have yet is uploaded (that recovers ratings made before sync existed); otherwise the server copy wins. */
+let foodSync = null;
+function startFoodSync() {
+  if (foodSync || !S.who) return;
+  const J = window.JP27 && window.JP27.food;
+  if (!J) { document.addEventListener('jp27:ready', startFoodSync, { once: true }); return; }
+  foodSync = (async () => {
+    const { SDK } = await import('../backend/firebase-config.js');
+    const [fa, fs] = await Promise.all([import(`${SDK}/firebase-app.js`), import(`${SDK}/firebase-firestore.js`)]);
+    const db = fs.getFirestore(fa.getApp());
+    const ref = who => fs.doc(db, 'foodRatings', who);
+    const pending = { nic: {}, elly: {} }, seen = { nic: false, elly: false }, timers = {};
+    const schedule = who => { clearTimeout(timers[who]); timers[who] = setTimeout(() => flush(who), 700); };
+    async function flush(who) {
+      const p = pending[who], ids = Object.keys(p);
+      if (!ids.length || !seen[who]) return;
+      const sent = {}, ratings = {};
+      ids.forEach(id => { sent[id] = p[id]; ratings[id] = p[id] === null ? fs.deleteField() : p[id]; });
+      try {
+        await fs.setDoc(ref(who), { ratings, updatedAt: fs.serverTimestamp() }, { merge: true });
+        ids.forEach(id => { if (id in p && p[id] === sent[id]) delete p[id]; });
+      } catch (e) { console.warn('food sync', e && e.code); setTimeout(() => flush(who), 15000); }
+    }
+    J.onLocal = (who, id, v) => { if (!pending[who]) return; pending[who][id] = v; schedule(who); };
+    ['nic', 'elly'].forEach(who => fs.onSnapshot(ref(who), s => {
+      const raw = (s.exists() && s.data().ratings) || {}, server = {};
+      Object.keys(raw).forEach(id => { if (typeof raw[id] === 'number') server[id] = raw[id]; });
+      if (!seen[who]) {
+        seen[who] = true;
+        const local = J.ratings(who);
+        Object.keys(local).forEach(id => { if (!(id in server) && !(id in pending[who])) pending[who][id] = local[id]; });
+      }
+      const merged = Object.assign({}, server);
+      Object.keys(pending[who]).forEach(id => { if (pending[who][id] === null) delete merged[id]; else merged[id] = pending[who][id]; });
+      J.applyRemote(who, merged);
+      if (Object.keys(pending[who]).length) schedule(who);
+    }, e => console.warn('food sync', e && e.code)));
+    if (!LSg('foodSync', null)) { LSs('foodSync', 1); if (J.synced) J.synced(); }
+  })().catch(e => { foodSync = null; console.warn('food sync', e && (e.code || e.message)); });
 }
 window.addEventListener('online', () => { S.online = true; if (!S.live || S.loadErr) load(); else { S.live.verify().catch(() => {}); rerender(); } });
 window.addEventListener('offline', () => { S.online = false; rerender(); });

@@ -520,6 +520,21 @@
      provideData(d, opts): d = {trip, overrides, places, …}. Before boot: parked in _pending. App-shell boot waiting for
      a plan: also hands it to the waiter. After boot: ingested (re-render, "Plan updated" toast when opts.updated). */
   var JP27 = window.JP27 = { renderLive: function () { if (P.trip) C.renderLive(); }, now: now, ls: LS, state: function () { return P.trip ? N.state() : null }, ready: false };
+  /* Food ratings sync (js/live.js): live.js sets JP27.food.onLocal to hear edits and calls applyRemote(who, map)
+     with the linked phones' copy; the Food view repaints only the cards that changed. */
+  JP27.food = {
+    ratings: function (who) { return T.food.ratings(who); },
+    set onLocal(cb) { T.food.onLocal = cb; },
+    synced: function () { repaintFood(); },
+    applyRemote: function (who, map) {
+      var changed = T.food.replace(who, map);
+      if (changed.length && RT.route.view === 'food') {
+        if (T.food.tab === 'picks') repaintFood();
+        else if (T.food.rater() === who) changed.forEach(function (id) { T.food.paintCard(id); });
+      }
+      return changed.length;
+    }
+  };
   var waiter = null;
   /* What's on screen, as a key-order-independent fingerprint of [trip, overrides, places]. A re-delivery of the
      same plan (the saved copy again, or the server answering with what we already have) is not re-rendered. */
