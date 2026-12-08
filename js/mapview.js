@@ -33,7 +33,7 @@
       '</div>' +
       '<div class="rmap-controls">' +
         '<div class="rmap-zoom glass"><button type="button" data-act="mapzin" aria-label="Zoom in">+</button><button type="button" data-act="mapzout" aria-label="Zoom out">−</button></div>' +
-        '<button type="button" class="rmap-fit glass" data-act="mapfit" aria-label="Fit the whole day on the map">Fit day</button>' +
+        '<button type="button" class="rmap-fit glass" data-act="mapfit" aria-label="Fit day: show the whole day on the map">Fit day</button>' +
       '</div>' +
       '<button type="button" class="rmap-away glass" data-act="mapfit" data-away hidden></button>' +
       '<p class="rmap-off glass" data-off hidden>You’re offline. Streets load when you’re back online.</p>' +

@@ -76,10 +76,10 @@ html[data-theme="dark"] .rmap {
 .rmap-controls { position: absolute; z-index: 4; right: max(10px, env(safe-area-inset-right)); bottom: calc(var(--tab, 0px) + 14px); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .rmap-zoom { display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; }
 .rmap-zoom button, .rmap-fit {
-  border: 0; background: transparent; color: var(--glass-ink); cursor: pointer;
+  border: 0; touch-action: manipulation; color: var(--glass-ink); cursor: pointer;
   font: 500 15px/1 -apple-system, BlinkMacSystemFont, var(--font);
 }
-.rmap-zoom button { width: 46px; height: 46px; font-size: 24px; font-weight: 400; }
+.rmap-zoom button { background: transparent; width: 46px; height: 46px; font-size: 24px; font-weight: 400; }
 .rmap-zoom button + button { border-top: 1px solid var(--glass-line); }
 .rmap-fit { min-height: 44px; padding: 0 16px; border-radius: 999px; font-weight: 650; font-size: .88rem; letter-spacing: -.01em; }
 .rmap-away { position: absolute; z-index: 4; left: max(10px, env(safe-area-inset-left)); bottom: calc(var(--tab, 0px) + 46px); min-height: 40px; padding: 0 14px; border-radius: 999px; font: 650 .8rem/1 -apple-system, BlinkMacSystemFont, var(--font); color: var(--glass-ink); cursor: pointer; max-width: calc(100% - 96px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -89,7 +89,7 @@ html[data-theme="dark"] .rmap {
 .rmap-miss { position: absolute; z-index: 4; left: max(10px, env(safe-area-inset-left)); bottom: calc(var(--tab, 0px) + 46px); margin: 0; max-width: min(420px, 70%); padding: 8px 12px; border-radius: 14px; font-size: .75rem; }
 .rmap-miss:empty { display: none; }
 .rmap-off, .rmap-fail { position: absolute; z-index: 5; left: 50%; top: calc(var(--chrome, 60px) + 78px); transform: translateX(-50%); margin: 0; padding: 8px 14px; border-radius: 999px; font-size: .78rem; white-space: nowrap; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; }
-.rmap-fail { background: rgba(255,59,48,.16); color: #b42318; }
+.rmap-fail { background: rgba(255,59,48,.16); color: var(--alert); }
 
 @media (max-width: 759px) {
   .rmap:has([data-card]:not([hidden])) .rmap-controls { opacity: 0; pointer-events: none; }
@@ -128,8 +128,8 @@ html[data-theme="dark"] .rmap {
 .rm-st.s-target { background: rgba(255,159,10,.2); color: var(--rm-target); }
 .rm-note b, .rm-rail b, .rm-leg span { font-weight: 650; }
 .rm-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
-.rm-go, .rm-alt, .rm-day { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; border-radius: 999px; text-decoration: none; font-weight: 650; font-size: .84rem; letter-spacing: -.01em; }
-.rm-go { background: #0A84FF; color: #fff; }
+.rm-go, .rm-alt, .rm-day { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-radius: 999px; text-decoration: none; font-weight: 650; font-size: .84rem; letter-spacing: -.01em; }
+.rm-go { background: #0066CC; color: #fff; }
 .rm-alt, .rm-day { background: rgba(120,120,128,.14); color: inherit; }
 .rm-refs { margin: 8px 0 0; }
 
@@ -176,4 +176,12 @@ html[data-theme="dark"] .rmap-pin.is-cluster i { box-shadow: 0 0 0 2.5px #1c1c1e
 
 @media (prefers-reduced-motion: reduce) {
   .rmap-pin i { transition: none; }
+}
+
+/* HIG: Reduce Transparency / Increase Contrast also reach the map */
+@media (prefers-reduced-transparency: reduce) {
+  body.v-map .top, .glass, .rmap-card { background: var(--card) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  .rmap-days .s-w, .rm-area, .rm-what, .rm-path, .rmap-sub [data-meta], .rm-k { opacity: 1; }
 }

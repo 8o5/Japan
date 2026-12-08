@@ -19,7 +19,7 @@
         rail += '<a href="#' + x.id + '" data-day="' + n + '" class="' + (n === td ? 'is-today' : '') + '"><span class="r-d">' + n + '</span><span class="r-l" title="' + esc(d.title) + '">' + esc(parts[0] + ' · ' + d.title) + '</span>' + (n === td ? '<span class="r-today">Today</span>' : '') + '</a>';
       });
     });
-    rail += '<h3>Planning</h3><a href="#map" data-view="map"><span class="r-l">Route map</span></a><a href="#trip" data-view="trip"><span class="r-l">The trip at a glance</span></a>' + P.trip.panels.map(function (p) { return '<a href="#' + p.id + '" data-view="' + p.id + '"><span class="r-l">' + esc(p.title) + '</span></a>'; }).join('');
+    rail += '<h3>Planning</h3><a href="#map" data-view="map"><span class="r-l">Route map</span></a><a href="#food" data-view="food"><span class="r-l">Food</span></a><a href="#trip" data-view="trip"><span class="r-l">The trip at a glance</span></a>' + P.trip.panels.map(function (p) { return '<a href="#' + p.id + '" data-view="' + p.id + '"><span class="r-l">' + esc(p.title) + '</span></a>'; }).join('');
     $('#strip').innerHTML = strip; $('#rail').innerHTML = rail;
   };
 
@@ -34,7 +34,7 @@
       if (P.days.indexOf(md) < 0) md = defaultDay();
       return { view: 'map', day: md };
     }
-    if (/^(bookings|watch|prep|sources|trip|food)$/.test(h)) return { view: h };
+    if (/^(bookings|watch|prep|sources|trip|food|more)$/.test(h)) return { view: h };
     if (h === 'today') return { view: 'day', day: defaultDay(), today: true };
     return { view: 'day', day: RT.lastDay || defaultDay() };
   }
@@ -79,6 +79,9 @@
     } else if (ROUTE.view === 'food') {
       v.innerHTML = T.food.html();
       document.title = 'Food · ' + title;
+    } else if (ROUTE.view === 'more') {
+      v.innerHTML = V.moreHTML();
+      document.title = 'More · ' + title;
     } else {
       var p = P.panel(ROUTE.view);
       v.innerHTML = V.panelHTML(p);
@@ -108,7 +111,8 @@
     function cur(a, on) { if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
     $$('[data-view]').forEach(function (a) {
       var k = a.getAttribute('data-view');
-      cur(a, k === 'today' ? isToday : k === 'trip' ? (ROUTE.view === 'trip' || (ROUTE.view === 'day' && !isToday)) : k === ROUTE.view);
+      cur(a, k === 'today' ? isToday : k === 'trip' ? (ROUTE.view === 'trip' || (ROUTE.view === 'day' && !isToday))
+        : k === 'more' ? /^(more|bookings|watch|prep|sources)$/.test(ROUTE.view) : k === ROUTE.view);
     });
     $$('#strip a, #rail a[data-day]').forEach(function (a) {
       var n = a.getAttribute('data-day');
@@ -172,6 +176,7 @@
     $('#info-h').textContent = s.name;
     $('#info-b').innerHTML = V.infoHTML(s);
     d.querySelector('.sheet-in').scrollTop = 0;
+    d.classList.add('is-mid'); // opens at the medium detent; scroll or pull up for the full card
     showSheet(d);
   }
   function openDiet() { $('#diet-b').innerHTML = V.dietHTML(); showSheet($('#dietsheet')); }
@@ -205,6 +210,7 @@
         if (my > 0 && Math.abs(my) > Math.abs(mx)) engage(t.clientY); else { d = null; return; }
       }
       e.preventDefault(); // the sheet moves, not the content behind/inside it
+      if (d.classList.contains('is-mid') && t.clientY - y0 < -24) { d.classList.remove('is-mid'); d.style.transform = ''; dy = 0; engaged = false; d = null; return; } // pull up: medium -> full
       dy = Math.max(0, base + t.clientY - y0);
       var now_ = Date.now(); if (now_ > lastT) { vel = (t.clientY - lastY) / (now_ - lastT); lastY = t.clientY; lastT = now_; }
       d.style.transform = 'translateY(' + dy + 'px)';
@@ -218,7 +224,9 @@
     document.addEventListener('touchend', end, { passive: true });
     document.addEventListener('touchcancel', end, { passive: true });
     // whichever way a sheet closes, the next open starts clean
-    document.addEventListener('close', function (e) { var t = e.target; if (t && t.matches && t.matches('dialog.sheet')) { t.style.animation = ''; t.style.transition = ''; t.style.transform = ''; t.classList.remove('closing'); } }, true);
+    document.addEventListener('close', function (e) { var t = e.target; if (t && t.matches && t.matches('dialog.sheet')) { t.style.animation = ''; t.style.transition = ''; t.style.transform = ''; t.classList.remove('closing', 'is-mid'); } }, true);
+    // medium detent -> full as soon as the card's content is scrolled (Apple Maps)
+    $$('dialog.sheet .sheet-in').forEach(function (sc) { sc.addEventListener('scroll', function () { var dl = sc.closest('dialog'); if (sc.scrollTop > 4 && dl.classList.contains('is-mid')) dl.classList.remove('is-mid'); }, { passive: true }); });
   }
 
   /* ---------------- swipe between days (phone): the page follows the finger a little, then springs to the next day ---------------- */
@@ -279,6 +287,7 @@
     diet: function (a, e) { e.preventDefault(); $('#dietbtn').click(); },
     wxsheet: function () { openInfo('wx'); },
     info: function (a, e) { e.preventDefault(); e.stopPropagation(); openStopInfo(a.getAttribute('data-k')); },
+    askbig: function (a) { var on = a.getAttribute('aria-pressed') !== 'true'; $$('.ask[aria-pressed="true"]').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); }); a.setAttribute('aria-pressed', on ? 'true' : 'false'); if (on) { var d = a.closest('dialog'); if (d) d.classList.remove('is-mid'); } },
     geo: function (a) { C.askLocation(a); },
     later: function (a) { C.laterOpen = !a.parentNode.open; }, // keeps "Before that" open across the 30 s redraw
     bhere: function (a) { T.budget.checkIn(+a.getAttribute('data-day'), a.getAttribute('data-k'), 'arrive'); C.renderLive(); T.toast('Checked in · ' + T.reading.shortName(a.getAttribute('data-k'))); },

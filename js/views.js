@@ -73,7 +73,7 @@
     var st = s.status ? '<span class="st st-' + esc(s.status.kind) + '">' + (STATUS_IC[s.status.kind] ? ic(STATUS_IC[s.status.kind]) : '') + esc(s.status.text) + '</span>' : '';
     if (s.optional) st = '<span class="s-pills">' + st + OPT_PILL + '</span>';
     var ti = R.typeIcon(s.typeLabel);
-    var h = '<article class="' + cls + '"><div class="s-top"><div><h3 class="s-name">' + esc(s.name) + V.infoBtn(s) + '</h3>' +
+    var h = '<article class="' + cls + '"><div class="s-top"><div><h3 class="s-name">' + V.nameBtn(s) + '</h3>' +
       (s.typeLabel || s._upd ? '<p class="s-what">' + (ti ? ic(ti) : '') + esc(s.typeLabel || '') + (s._upd ? ' ' + updTag(s) : '') + '</p>' : '') + '</div>' + st + '</div>';
     if (s.action) h += '<p class="s-act">' + esc(s.action) + '</p>';
     if (s.flags && s.flags.length) h += '<div class="fls">' + flagsHTML(s.flags) + '</div>';
@@ -91,7 +91,8 @@
     // The card keeps what you act on: Navigate and the primary (booking/ticket) link. Other planner links and the
     // Details rows live in the "?" sheet (V.infoHTML), with a print-only copy of the rows.
     var links = cardLinks(s, nav);
-    if (nav || links.length) h += '<div class="s-links">' + nav + links.map(linkHTML).join('') + '</div>';
+    var qb = V.infoBtn(s);
+    if (nav || links.length || qb) h += '<div class="s-links">' + nav + qb + links.map(linkHTML).join('') + '</div>';
     if (s.details && s.details.length) h += '<div class="more-b s-print">' + rowsHTML(s.details) + '</div>';
     return h + '</article>';
   }
@@ -104,10 +105,16 @@
   var BY_UID = {};
   V.infoBtn = function (s) {
     var inf = P.info && P.info[s.name];
-    if (!inf && !(s.details && s.details.length) && !sheetLinks(s).length) return '';
+    if (!V.hasInfo(s)) return '';
     if (s._uid) BY_UID[s._uid] = s;
-    return '<button type="button" class="s-q" data-act="info" data-k="' + esc(s._uid || s.name) + '" aria-haspopup="dialog" aria-label="About ' + esc(s.name) + '">?</button>';
+    return '<button type="button" class="s-q" data-act="info" data-k="' + esc(s._uid || s.name) + '" aria-haspopup="dialog" aria-label="Tips and info: ' + esc(s.name) + '"><span class="s-q-i" aria-hidden="true">?</span>Tips</button>';
   };
+  /* the stop name opens the same place card (Apple Maps: tap the place, get its card) */
+  V.nameBtn = function (s) {
+    if (!V.hasInfo(s)) return esc(s.name);
+    return '<button type="button" class="s-nb" data-act="info" data-k="' + esc(s._uid || s.name) + '" aria-haspopup="dialog">' + esc(s.name) + '<span class="s-nb-c" aria-hidden="true">›</span></button>';
+  };
+  V.hasInfo = function (s) { return !!((P.info && P.info[s.name]) || (s.details && s.details.length) || sheetLinks(s).length || (P.panelRefs && P.panelRefs[s.name])); };
   V.stopByKey = function (k) { return BY_UID[k] || null; };
   /* Google Maps search by the verified name + address (places.json). Its place page carries the photos and reviews;
      we link there rather than copy Google's photos into the app. */
@@ -120,9 +127,37 @@
   V.infoHTML = function (s) {
     if (!s) return '';
     var inf = (P.info || {})[s.name] || null, g = gmapsURL(s.name, inf), h = '<div class="inf">';
+    // Apple Maps place card: one big primary action first, then the glanceable facts, then the rest
+    var nav = navHTML(s), prim = cardLinks(s, nav).map(linkHTML).join('');
+    if (nav || prim) h += '<div class="inf-go">' + nav + prim + '</div>';
+    var meta = [s.time, s.typeLabel].filter(Boolean).map(esc).join(' · ');
+    if (meta || s.status) h += '<p class="inf-meta">' + (s.status ? '<span class="st st-' + esc(s.status.kind) + '">' + esc(s.status.text) + '</span>' : '') + meta + '</p>';
+    if (s.action) h += '<p class="inf-act">' + esc(s.action) + '</p>';
+    h += V.dietChip(s, true);
+    var refs = R.refsOf(s), pf = (s.flags || []).filter(function (f) { return !(f.kind === 'diet' && R.isFood(s)); }), // the diet line is the chip above
+      plan = (pf.length ? '<div class="fls">' + flagsHTML(pf) + '</div>' : '') + (refs.length ? '<p class="s-refs">' + refs.map(copyRefHTML).join('') + '</p>' : '');
     if (inf) {
-      h += '<p class="inf-w">' + esc(inf.what) + '</p>';
+      if (inf.do && inf.do.length) h += '<h3 class="inf-s">' + ic('✨') + 'Do here</h3><ul class="inf-do">' + inf.do.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+      if (inf.ask && inf.ask.length) h += '<h3 class="inf-s">' + ic('💬') + 'Ask</h3><p class="inf-hint">Tap one to show it big to staff.</p><ul class="inf-ask">' + inf.ask.map(function (a) {
+        return '<li><button type="button" class="ask" data-act="askbig" aria-pressed="false"><span class="ask-en">' + esc(a[0]) + '</span>' + (a[1] ? '<span class="ask-ja" lang="ja">' + esc(a[1]) + '</span>' : '') + '</button></li>'; }).join('') + '</ul>';
+      if (inf.tip) h += '<p class="inf-tip">' + ic('💡') + '<span>' + esc(inf.tip) + '</span></p>';
+    }
+    if (plan) h += '<h3 class="inf-s">' + ic('📌') + 'Plan notes</h3>' + plan;
+    if (inf) {
+      h += '<h3 class="inf-s">' + ic('📍') + 'About</h3><p class="inf-w">' + esc(inf.what) + '</p>';
       if (inf.known) h += '<p class="inf-k">' + esc(inf.known) + '</p>';
+    }
+    // the planner's own booking / desk notes for this stop (Bookings and Prep items, verbatim)
+    var pr = (P.panelRefs || {})[s.name] || [];
+    if (pr.length) {
+      h += '<h3 class="inf-s">' + ic('🎫') + 'Booking &amp; notes</h3>';
+      pr.forEach(function (r) {
+        var x = (P.panel(r[0]) || { parts: [] }).parts.filter(function (p) { return p.key === r[1] || (p.title || '').replace(/<[^>]+>/g, '') === r[1]; })[0];
+        if (!x) return;
+        if (x.kind === 'booking') h += '<div class="inf-bk' + (x.urgent ? ' urgent' : '') + '"><p class="bk-when">' + ic(x.urgent ? '⚠️' : '⏰') + esc(x.when) + '</p><p class="bk-what">' + esc(x.what) + '</p>' +
+          x.notes.map(function (n) { return '<p class="bk-n">' + n + '</p>'; }).join('') + '<div class="prose">' + x.more.join('') + '</div></div>';
+        else h += '<div class="inf-bk"><p class="bk-what">' + x.title + '</p><div class="prose">' + x.html + '</div></div>';
+      });
     }
     // links: the planner's own first, then researched ones on a host not already linked, then Google Maps
     var seen = {}, ls = [];
@@ -134,7 +169,7 @@
       h += '<div class="inf-l">' + ls.join('') + '</div>';
       if (navigator.onLine === false) h += '<p class="inf-off">You’re offline: the text here is saved on the phone, the links need a connection.</p>';
     }
-    if (inf) h += '<p class="inf-n">About this place: from its own site and travel guides, checked Dec 2026.</p>';
+    if (inf) h += '<p class="inf-n">About, Do here, Ask and the tip: from the place’s own site and travel guides, checked Dec 2026. Not planner text.</p>';
     if (s.details && s.details.length) h += '<h3 class="inf-h">From the plan</h3><div class="more-b inf-d">' + rowsHTML(s.details) + '</div>';
     return h + '</div>';
   };
@@ -142,7 +177,7 @@
     return '<div class="rail-d">' + r.map(function (l, i) {
       var c = '--c:' + esc(l.color || '#888');
       return (i ? '<div class="rl-x" aria-hidden="true">›</div>' : '') + '<div class="rl" style="' + c + '"><span class="rl-b"></span><span class="rl-n">' + esc(l.line) + '</span><span class="rl-s">' +
-        l.stations.map(function (s, k) { return (k ? '<span class="arr" aria-label="to">→</span>' : '') + '<span>' + (s.code ? '<span class="code">' + esc(s.code) + '</span> ' : '') + esc(s.name) + '</span>'; }).join('') + '</span></div>';
+        l.stations.map(function (s, k) { return (k ? '<span class="arr" aria-hidden="true">→</span><span class="sr"> to </span>' : '') + '<span>' + (s.code ? '<span class="code">' + esc(s.code) + '</span> ' : '') + esc(s.name) + '</span>'; }).join('') + '</span></div>';
     }).join('') + '</div>';
   }
   /* A " · "-joined planner sentence → a lead line plus one step per line (same words, same order). */
@@ -358,6 +393,23 @@
     });
     if (inList) h += '</div>';
     return h;
+  };
+
+  /* ---------------- More (#more): the planning pages, one short row each (tab bar has room for five) ---------------- */
+  V.moreHTML = function () {
+    function row(href, icon, t, sub, act) {
+      var inner = ic(icon) + '<span class="more-t">' + esc(t) + (sub ? '<span class="more-s">' + esc(sub) + '</span>' : '') + '</span><span class="chev" aria-hidden="true">›</span>';
+      return act ? '<button type="button" class="row-link more-r" data-act="' + act + '" aria-haspopup="dialog">' + inner + '</button>' : '<a class="row-link more-r" href="' + href + '">' + inner + '</a>';
+    }
+    return '<header class="p-hero"><h1 class="p-title">More</h1></header><nav class="more-l" aria-label="More pages">' +
+      row('#bookings', '🎫', 'Bookings', 'Booking refs, windows, to-dos') +
+      row('#trip', '🗓️', 'The trip at a glance', 'Hotels, cities, every day') +
+      row('#prep', '🧳', 'Prep', 'Bags, tax-free, allergy card') +
+      row('#watch', '👀', 'Watch list', 'Open questions, optional stops') +
+      row('#sources', '📚', 'Sources', 'Where the facts come from') +
+      row('', '⚠️', 'Elly’s diet card', 'Show it at restaurants', 'diet') +
+      row('', '🔔', 'You & alerts', 'Link this phone, location', 'me') +
+      '</nav><p class="fine">Booking notes, desk questions and phone calls also sit on each stop: tap a stop’s name or Tips.</p>';
   };
 
   /* ---------------- diet sheet: the planner's allergy card + the diet flags of the day on screen ---------------- */

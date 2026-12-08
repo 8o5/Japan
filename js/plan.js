@@ -5,7 +5,7 @@
   'use strict';
   var P = T.plan = {
     trip: null, days: [], stops: {}, flat: {}, // stops[day] = [{uid, stop, party, ob, day, t(ms|null)}]; flat[day] = stops + routes in planner order
-    places: {}, cities: {}, info: {}, overrides: [], confs: null, optionalStops: [], moveStops: [], dropStops: [], mealBlocks: {}
+    places: {}, cities: {}, info: {}, panelRefs: {}, overrides: [], confs: null, optionalStops: [], moveStops: [], dropStops: [], mealBlocks: {}
   };
 
   /* Accepts the whole overrides.json / places.json objects (static files or backend.loadTrip()), {} or a legacy
@@ -18,7 +18,7 @@
     P.moveStops = (overrides && !Array.isArray(overrides) && overrides.moveStops && overrides.moveStops.items) || [];
     P.dropStops = (overrides && !Array.isArray(overrides) && overrides.dropStops && overrides.dropStops.items) || [];
     P.mealBlocks = (overrides && !Array.isArray(overrides) && overrides.mealBlocks) || {};
-    if (places && places.places) { P.places = places.places; P.cities = places.cities || P.cities || {}; P.info = places.info || {}; }
+    if (places && places.places) { P.places = places.places; P.cities = places.cities || P.cities || {}; P.info = places.info || {}; P.panelRefs = places.panelRefs || {}; }
     else { P.places = places || P.places || {}; }
     applyOverrides(); index();
   };

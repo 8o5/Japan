@@ -44,7 +44,7 @@
 .fr-track.is-drag .fr-thumb,.fr-track.is-drag .fr-fill{transition:none}
 .fr-track:focus-visible .fr-thumb,.fr[data-v="-1"] .fr-track:focus-visible .fr-rail{outline:3px solid var(--indigo);outline-offset:3px}
 .fr-lbls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 2px}
-.fr-lbls button{font:inherit;font-size:.765rem;font-weight:600;line-height:1.2;color:var(--ink-2);background:none;border:0;min-height:36px;padding:2px 2px;cursor:pointer;text-align:center}
+.fr-lbls button{font:inherit;font-size:.765rem;font-weight:600;line-height:1.2;color:var(--ink-2);background:none;border:0;min-height:44px;padding:2px 2px;cursor:pointer;text-align:center}
 .fr-lbls button:first-child{text-align:left} .fr-lbls button:last-child{text-align:right}
 .fr-lbls button.on{color:var(--ink)}
 /* picks */

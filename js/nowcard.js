@@ -186,7 +186,7 @@
     if (!tomorrow) h += laterHTML(st);
     if (today && st.next.t - now() <= LS.get('leadMin', CFG.notifyLeadMin || 30) * 60000 && st.next.t > now()) notify('nx-' + st.next.uid, 'Next: ' + st.next.stop.name, st.next.stop.time + ' · ' + until(st.next.t));
     var showGeo = lb || (today && N.placeOf(st.next.stop) && st.next.t - now() <= 90 * 60000);
-    var acts = (st.flying ? '' : navBtn(tgt)) + budgetBtn(bud) + (showGeo ? geoBtn() : '');
+    var acts = (st.flying ? '' : navBtn(tgt)) + (tgt && !st.flying ? V.infoBtn(tgt) : '') + budgetBtn(bud) + (showGeo ? geoBtn() : '');
     if (pick) h += wayHTML(pick.s);
     if (acts) h += '<div class="w-act nc-act">' + acts + '</div>';
     if (N.geoDenied() && showGeo) h += '<p class="fine warn">Location is off, so leave-by uses the current stop. Turn on: Settings → Privacy &amp; Security → Location Services → Safari Websites → While Using.</p>';

@@ -200,7 +200,10 @@ mark.upd-t{background:var(--upd-bg);color:inherit;border-radius:4px;padding:0 2p
 .sheet{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:88vh;border-radius:26px 26px 0 0;background:var(--card);color:var(--ink);box-shadow:var(--shadow-lift);max-height:min(88vh,88dvh);overscroll-behavior:contain;transition:transform 280ms var(--ease-out)}
 .sheet::backdrop{background:rgba(20,12,6,.38);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 @media (min-width:760px){ .sheet{margin:auto;border-radius:26px} }
-.sheet-in{padding:18px 22px calc(26px + env(safe-area-inset-bottom,0px));overflow:auto;max-height:88vh;padding-top:8px;max-height:min(88vh,88dvh)}
+.sheet-in{padding:18px 22px calc(26px + env(safe-area-inset-bottom,0px));overflow:auto;max-height:88vh;padding-top:8px;max-height:min(88vh,88dvh);overscroll-behavior:contain;transition:max-height 280ms var(--ease-out)}
+html:has(dialog.sheet[open]){overflow:hidden}
+/* medium detent (Apple Maps): the place card opens at ~60% height; scroll or pull up for full */
+.sheet.is-mid .sheet-in{max-height:min(62dvh,620px)}
 .sheet-h{display:flex;align-items:center;justify-content:space-between;position:sticky;background:var(--card);z-index:1;top:-8px;padding:8px 0 12px}
 .sheet-h h2{margin:0;font-weight:700;letter-spacing:-.025em}
 .diet-card{background:var(--alert-bg);color:var(--ink);border-radius:var(--r-md);padding:16px 18px;font-size:0.941rem;line-height:1.5}
@@ -238,7 +241,7 @@ mark.upd-t{background:var(--upd-bg);color:inherit;border-radius:4px;padding:0 2p
 .lv-v{margin:2px 0 0;font-size:0.882rem;color:var(--ink);line-height:1.35}
 .lv-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .lead{display:inline-flex;align-items:center;gap:6px;font-size:0.765rem;color:var(--ink-2)}
-.lead select{min-height:44px;border-radius:999px;border:1px solid var(--line-2);background:var(--card);color:var(--ink);padding:0 12px;font:inherit;font-size:0.824rem}
+.lead select{min-height:44px;border-radius:999px;border:1px solid var(--line-2);background:var(--card);color:var(--ink);padding:0 12px;font:inherit;font-size:max(1rem,16px)}
 .ppl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 .ppl-i{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-sm);background:var(--canvas-2);min-height:44px}
 .ppl-n{font-weight:650}
@@ -251,7 +254,7 @@ mark.upd-t{background:var(--upd-bg);color:inherit;border-radius:4px;padding:0 2p
 .lk-code{display:flex;align-items:center;gap:10px;margin:10px 0}
 .lk-code code{font-family:var(--mono);background:var(--canvas-2);padding:6px 10px;border-radius:8px}
 .lk-l{display:block;font-weight:600;margin:14px 0 6px}
-#lk-in{width:100%;border:1px solid var(--line-2);border-radius:var(--r-sm);padding:10px 12px;font:0.882rem/1.4 var(--mono);background:var(--canvas);color:var(--ink);resize:vertical}
+#lk-in{width:100%;border:1px solid var(--line-2);border-radius:var(--r-sm);padding:10px 12px;font:max(1rem,16px)/1.4 var(--mono);background:var(--canvas);color:var(--ink);resize:vertical}
 .lk-ok{font-size:1.176rem;margin:6px 0}
 .shell-wait{text-align:center;max-width:520px;margin:0 auto;padding:10vh 8px 40px}
 .shell-wait .live-slot{text-align:left}
@@ -359,9 +362,13 @@ mark.upd-t{background:var(--upd-bg);color:inherit;border-radius:4px;padding:0 2p
 .d-opt>span:last-child{flex:1 1 14em;min-width:0}
 
 /* "?" on a stop → #infosheet (what the place is, links). Small mark, 44px hit area. */
-.s-q{position:relative;display:inline-grid;place-items:center;width:20px;height:20px;margin:0 0 0 7px;padding:0;border:0;border-radius:50%;background:var(--canvas-2);color:var(--ink-2);font-family:inherit;font-size:0.706rem;font-weight:700;line-height:1;vertical-align:.12em;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.s-q::after{content:"";position:absolute;inset:-12px}
-.s-q:hover{background:var(--line-2);color:var(--ink)}
+.s-q{display:inline-flex;align-items:center;gap:8px;min-height:44px;min-width:44px;padding:0 16px 0 8px;border:0;border-radius:999px;background:var(--canvas-2);color:var(--ink);font-family:inherit;font-size:0.853rem;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.s-q-i{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--card);font-size:1rem;font-weight:800;line-height:1}
+.s-q:hover{background:var(--line-2)}
+/* the stop name opens the place card too */
+.s-nb{all:unset;cursor:pointer;display:inline;-webkit-tap-highlight-color:transparent;padding:11px 0;margin:-11px 0;touch-action:manipulation}
+.s-nb-c{display:inline-block;margin-left:6px;color:var(--ink-3);font-weight:600;transform:translateY(-1px)}
+.s-nb:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
 .s-q:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .inf p{margin:0 0 10px;overflow-wrap:anywhere}
 .inf-w{font-size:1rem;line-height:1.45}
@@ -373,3 +380,33 @@ mark.upd-t{background:var(--upd-bg);color:inherit;border-radius:4px;padding:0 2p
 .inf-h{font-size:0.941rem;font-weight:700;margin:20px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
 .s-print{display:none}
 @media print{ .s-print{display:grid!important} }
+
+/* ---- place card (#infosheet): primary action, glanceable facts, Do / Ask / tip, then about + planner notes ---- */
+.inf-go{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 14px}
+.inf-go .lk-nav{flex:1 1 100%;justify-content:center;min-height:52px;font-size:1rem}
+.inf .inf-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 6px;color:var(--ink-2);font-size:0.882rem}
+.inf .inf-act{margin:0 0 10px;font-weight:600;font-size:1rem;line-height:1.4}
+.inf .fls{margin:8px 0 12px}
+.inf .diet-chip{margin:4px 0 8px}
+.inf-s{display:flex;align-items:center;gap:6px;font-size:0.941rem;font-weight:700;margin:20px 0 8px}
+.inf-do{margin:0;padding-left:20px;line-height:1.45}
+.inf-do li{margin:0 0 6px}
+.inf .inf-hint{margin:-4px 0 8px;font-size:0.765rem;color:var(--ink-2)}
+.inf-ask{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ask{all:unset;box-sizing:border-box;display:grid;gap:2px;width:100%;min-height:48px;padding:10px 14px;border-radius:14px;background:var(--canvas-2);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ask:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ask-en{font-weight:600;font-size:0.912rem;line-height:1.35}
+.ask-ja{font-size:1rem;line-height:1.5;color:var(--ink-2)}
+.ask[aria-pressed="true"]{background:var(--card);box-shadow:inset 0 0 0 2px var(--ink);padding:16px}
+.ask[aria-pressed="true"] .ask-ja{font-size:1.65rem;line-height:1.45;color:var(--ink);font-weight:700}
+.inf .inf-tip{display:flex;gap:8px;margin:14px 0 0;padding:12px 14px;border-radius:14px;background:var(--info-bg);line-height:1.45;font-size:0.912rem}
+.inf-bk{margin:0 0 10px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);overflow-wrap:anywhere}
+.inf-bk.urgent{border-color:var(--accent)}
+.inf-bk .bk-when{margin:0 0 2px;font-size:0.824rem;color:var(--ink-2)}
+.inf-bk .bk-what{margin:0 0 6px;font-weight:700}
+.inf-bk .prose p{margin:0 0 8px}
+/* More (#more) */
+.more-l{display:grid;gap:8px}
+button.row-link{border:0;width:100%;font:inherit;font-weight:600;font-size:.941rem;text-align:left;cursor:pointer}
+.more-t{display:grid;gap:2px;flex:1}
+.more-s{font-weight:500;font-size:0.794rem;color:var(--ink-2)}
