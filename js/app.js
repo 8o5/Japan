@@ -163,6 +163,13 @@
     if (kind === 'wx' && !WX.data && !WX.loading) W.load(true);
     showSheet(d);
   }
+  /* "?" on a stop: what the place is, plus links (the stop name is the key into places.json "info") */
+  function openStopInfo(name) {
+    var d = $('#infosheet'); if (!d || !V.infoHTML(name)) return;
+    $('#info-h').textContent = name;
+    $('#info-b').innerHTML = V.infoHTML(name);
+    showSheet(d);
+  }
   function openDiet() { $('#diet-b').innerHTML = V.dietHTML(); showSheet($('#dietsheet')); }
   /* Swipe-to-dismiss: from the handle / header any time, or from the content when it is scrolled to the top and the
      first move is downward (an upward first move scrolls as usual). Grabbing a sheet mid-animation takes it from where
@@ -267,6 +274,7 @@
     me: function () { openInfo('me'); },
     diet: function (a, e) { e.preventDefault(); $('#dietbtn').click(); },
     wxsheet: function () { openInfo('wx'); },
+    info: function (a, e) { e.preventDefault(); e.stopPropagation(); openStopInfo(a.getAttribute('data-k')); },
     geo: function (a) { C.askLocation(a); },
     later: function (a) { C.laterOpen = !a.parentNode.open; }, // keeps "Before that" open across the 30 s redraw
     bhere: function (a) { T.budget.checkIn(+a.getAttribute('data-day'), a.getAttribute('data-k'), 'arrive'); C.renderLive(); T.toast('Checked in · ' + T.reading.shortName(a.getAttribute('data-k'))); },

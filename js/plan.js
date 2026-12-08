@@ -1,11 +1,11 @@
 /* plan: the loaded plan. Planner text (data/trip.json, verbatim) + dated overrides + places, indexed by day.
    Interface: Plan.set(trip, overrides, places) · Plan.day(n) · Plan.panel(id) · Plan.dayLabel(d)
-   and the read-only fields trip, days, stops, flat, places, cities, confs. No DOM. */
+   and the read-only fields trip, days, stops, flat, places, cities, info, confs. No DOM. */
 (function (T) {
   'use strict';
   var P = T.plan = {
     trip: null, days: [], stops: {}, flat: {}, // stops[day] = [{uid, stop, party, ob, day, t(ms|null)}]; flat[day] = stops + routes in planner order
-    places: {}, cities: {}, overrides: [], confs: null, optionalStops: [], moveStops: [], dropStops: []
+    places: {}, cities: {}, info: {}, overrides: [], confs: null, optionalStops: [], moveStops: [], dropStops: []
   };
 
   /* Accepts the whole overrides.json / places.json objects (static files or backend.loadTrip()), {} or a legacy
@@ -17,7 +17,7 @@
     P.optionalStops = (overrides && !Array.isArray(overrides) && overrides.optionalStops && overrides.optionalStops.items) || [];
     P.moveStops = (overrides && !Array.isArray(overrides) && overrides.moveStops && overrides.moveStops.items) || [];
     P.dropStops = (overrides && !Array.isArray(overrides) && overrides.dropStops && overrides.dropStops.items) || [];
-    if (places && places.places) { P.places = places.places; P.cities = places.cities || P.cities || {}; }
+    if (places && places.places) { P.places = places.places; P.cities = places.cities || P.cities || {}; P.info = places.info || {}; }
     else { P.places = places || P.places || {}; }
     applyOverrides(); index();
   };

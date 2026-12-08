@@ -73,7 +73,7 @@
     var st = s.status ? '<span class="st st-' + esc(s.status.kind) + '">' + (STATUS_IC[s.status.kind] ? ic(STATUS_IC[s.status.kind]) : '') + esc(s.status.text) + '</span>' : '';
     if (s.optional) st = '<span class="s-pills">' + st + OPT_PILL + '</span>';
     var ti = R.typeIcon(s.typeLabel);
-    var h = '<article class="' + cls + '"><div class="s-top"><div><h3 class="s-name">' + esc(s.name) + '</h3>' +
+    var h = '<article class="' + cls + '"><div class="s-top"><div><h3 class="s-name">' + esc(s.name) + V.infoBtn(s.name) + '</h3>' +
       (s.typeLabel || s._upd ? '<p class="s-what">' + (ti ? ic(ti) : '') + esc(s.typeLabel || '') + (s._upd ? ' ' + updTag(s) : '') + '</p>' : '') + '</div>' + st + '</div>';
     if (s.action) h += '<p class="s-act">' + esc(s.action) + '</p>';
     if (s.flags && s.flags.length) h += '<div class="fls">' + flagsHTML(s.flags) + '</div>';
@@ -94,6 +94,32 @@
     if (s.details && s.details.length) h += '<details class="more"><summary>Details</summary><div class="more-b">' + rowsHTML(s.details) + '</div></details>';
     return h + '</article>';
   }
+  /* ---------------- "?" explainers (places.json "info", written by tools/info.py; not planner text) ---------------- */
+  V.infoBtn = function (name) {
+    if (!P.info || !P.info[name]) return '';
+    return '<button type="button" class="s-q" data-act="info" data-k="' + esc(name) + '" aria-haspopup="dialog" aria-label="What is ' + esc(name) + '?">?</button>';
+  };
+  /* Google Maps search by the verified name + address (places.json), else the stop name. Its place page carries the
+     photos and reviews; we link there rather than copy Google's photos into the app. */
+  function gmapsURL(name, inf) {
+    if (inf.maps === false) return '';
+    var raw = P.places[name], q = (raw && raw[3]) || '';
+    if (!q) return '';
+    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+  }
+  V.infoHTML = function (name) {
+    var inf = (P.info || {})[name]; if (!inf) return '';
+    var links = (inf.links || []).slice(), g = gmapsURL(name, inf);
+    var h = '<div class="inf">';
+    if (inf.what) h += '<p class="inf-w">' + esc(inf.what) + '</p>';
+    if (inf.known) h += '<p class="inf-k">' + esc(inf.known) + '</p>';
+    if (g || links.length) {
+      h += '<div class="inf-l">' + (g ? '<a class="lk lk-t" href="' + esc(g) + '" target="_blank" rel="noopener">Photos &amp; reviews · Google Maps ↗</a>' : '') +
+        links.map(function (l) { return '<a class="lk" href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + ' ↗</a>'; }).join('') + '</div>';
+      if (navigator.onLine === false) h += '<p class="inf-off">You’re offline: the text above is saved on the phone, the links need a connection.</p>';
+    }
+    return h + '<p class="inf-n">Background from the place’s own site and travel guides, checked Dec 2026. Not part of the plan.</p></div>';
+  };
   function railHTML(r) {
     return '<div class="rail-d">' + r.map(function (l, i) {
       var c = '--c:' + esc(l.color || '#888');

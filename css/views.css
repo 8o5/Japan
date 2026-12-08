@@ -357,3 +357,16 @@ mark.upd-t{background:var(--upd-bg);color:inherit;border-radius:4px;padding:0 2p
 .blk-h .opt-pill{margin-left:6px;font-size:0.647rem;transform:translateY(-2px)}
 .d-opt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 2px 0;font-size:0.824rem;line-height:1.45;color:var(--ink-2);max-width:44em}
 .d-opt>span:last-child{flex:1 1 14em;min-width:0}
+
+/* "?" on a stop → #infosheet (what the place is, links). Small mark, 44px hit area. */
+.s-q{position:relative;display:inline-grid;place-items:center;width:20px;height:20px;margin:0 0 0 7px;padding:0;border:0;border-radius:50%;background:var(--canvas-2);color:var(--ink-2);font-family:inherit;font-size:0.706rem;font-weight:700;line-height:1;vertical-align:.12em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.s-q::after{content:"";position:absolute;inset:-12px}
+.s-q:hover{background:var(--line-2);color:var(--ink)}
+.s-q:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.inf p{margin:0 0 10px;overflow-wrap:anywhere}
+.inf-w{font-size:1rem;line-height:1.45}
+.inf-k{color:var(--ink-2);line-height:1.45}
+.inf-l{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 12px}
+.inf-l .lk{max-width:100%;overflow-wrap:anywhere;line-height:1.25;padding-top:6px;padding-bottom:6px}
+.inf-off{font-size:0.824rem;color:var(--ink-2)}
+.inf-n{font-size:0.765rem;color:var(--ink-3);margin-top:4px}
