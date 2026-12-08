@@ -5,7 +5,7 @@
   'use strict';
   var P = T.plan = {
     trip: null, days: [], stops: {}, flat: {}, // stops[day] = [{uid, stop, party, ob, day, t(ms|null)}]; flat[day] = stops + routes in planner order
-    places: {}, cities: {}, info: {}, overrides: [], confs: null, optionalStops: [], moveStops: [], dropStops: []
+    places: {}, cities: {}, info: {}, overrides: [], confs: null, optionalStops: [], moveStops: [], dropStops: [], mealBlocks: {}
   };
 
   /* Accepts the whole overrides.json / places.json objects (static files or backend.loadTrip()), {} or a legacy
@@ -17,6 +17,7 @@
     P.optionalStops = (overrides && !Array.isArray(overrides) && overrides.optionalStops && overrides.optionalStops.items) || [];
     P.moveStops = (overrides && !Array.isArray(overrides) && overrides.moveStops && overrides.moveStops.items) || [];
     P.dropStops = (overrides && !Array.isArray(overrides) && overrides.dropStops && overrides.dropStops.items) || [];
+    P.mealBlocks = (overrides && !Array.isArray(overrides) && overrides.mealBlocks) || {};
     if (places && places.places) { P.places = places.places; P.cities = places.cities || P.cities || {}; P.info = places.info || {}; }
     else { P.places = places || P.places || {}; }
     applyOverrides(); index();
@@ -85,6 +86,7 @@
     applyDrops();
     applyOptional();
     applyMoves();
+    applyMeals();
   }
 
   /* Stops Nic cut (overrides.json "dropStops": [{day, stop}]): the stop, the walk line right before it and, if that
@@ -172,6 +174,68 @@
     });
     TRIP._moveReport = report;
     if (report.some(function (r) { return !r.moved; })) console.warn('Stop moves not applied:', report.filter(function (r) { return !r.moved; }));
+  }
+
+  /* Protected sit-down meals (overrides.json "mealBlocks", Nic, Dec 8 2026). After drops, optional marks and moves.
+     protect: [{day, stop, minutes}] marks an existing stop (exactly one by day + exact name): a 'Meal' flag, the
+       "updated" tag and stop._meal = {minutes}, which js/budget.js uses as the stay (no minutes = the stop's own range).
+     add: [{id, day, after | before, time, name, typeLabel, minutes, …}] inserts a new stop straight after `after`
+       (or before `before` and the walk line in front of it), in the same list, so it joins that stop's party lane.
+       Its text is app text, escaped here; lat/lng go into P.places under the new name (places.json is never overwritten).
+     Anything that doesn't match exactly one stop is left alone and reported. */
+  function mealDur(m) { var h = Math.floor(m / 60), q = m % 60, f = { 0: '', 15: '¼', 30: '½', 45: '¾' }[q]; return f == null ? m + ' min' : h ? h + f + ' h' : m + ' min'; }
+  function mealFlag(text) { return { kind: 'ok', key: 'Meal', html: T.esc(text) }; }
+  function mealMark(stop, m, added) {
+    Object.defineProperty(stop, '_meal', { value: { minutes: m.minutes || null, id: m.id, added: !!added }, enumerable: false, writable: true, configurable: true });
+    if (!stop._upd) Object.defineProperty(stop, '_upd', { value: [], enumerable: false, writable: true });
+    stop._upd.push({ id: m.id, date: m.date || P.mealBlocks.date, reason: m.reason || 'Protected sit-down meal (Nic, Dec 8 2026)' });
+  }
+  function applyMeals() {
+    var TRIP = P.trip, M = P.mealBlocks || {}, report = [], esc = T.esc;
+    function find(dayN, name) {
+      var day = TRIP.days.filter(function (d) { return d.day === dayN; })[0], hits = [];
+      function scan(items) { items.forEach(function (it, i) { if (!it) return; if (it.kind === 'party' && it.items) scan(it.items); else if (it.kind === 'stop' && it.name === name) hits.push({ arr: items, i: i, it: it }); }); }
+      if (day) day.blocks.forEach(function (b) { scan(b.items); });
+      return hits;
+    }
+    (M.protect || []).forEach(function (m) {
+      var h = find(m.day, m.stop), ok = h.length === 1;
+      if (ok) {
+        var s = h[0].it;
+        s.flags = (s.flags || []).concat([mealFlag('Protected sit-down meal · ' + (m.minutes ? 'about ' + mealDur(m.minutes) : s.time))]);
+        mealMark(s, { id: m.id, minutes: m.minutes, date: m.date || '2026-12-08', reason: m.reason });
+      }
+      report.push({ id: m.id, protect: ok, found: h.length });
+    });
+    var places = null;
+    (M.add || []).forEach(function (a) {
+      var anchor = a.after || a.before, h = find(a.day, anchor), ok = h.length === 1 && !find(a.day, a.name).length;
+      if (ok) {
+        var st = { kind: 'stop', variant: 'card', time: a.time || '', optional: false, moved: false, name: a.name, typeLabel: a.typeLabel || 'Protected sit-down meal',
+          status: { text: 'Meal block', kind: 'plan' }, action: a.action || '', flags: [mealFlag('Protected sit-down meal · about ' + mealDur(a.minutes || 60))],
+          meta: [], links: [], id: a.id, details: [] };
+        if (a.who) st.meta.push({ text: a.who, who: a.whoKey || '' });
+        (a.meta || []).forEach(function (t) { st.meta.push({ text: t }); });
+        if (a.getThere) st.getThere = { label: 'Getting there', html: esc(a.getThere) };
+        if (a.address) st.links.push({ label: 'Map', href: 'https://maps.apple.com/?daddr=' + encodeURIComponent(a.address) + '&dirflg=r', primary: false });
+        (a.links || []).forEach(function (l, i) { st.links.push({ label: l[0], href: l[1], primary: i === 0 }); });
+        if (a.about) st.details.push({ key: 'About', html: esc(a.about), why: false });
+        if (a.notes) st.details.push({ key: 'Notes', html: esc(a.notes), why: false });
+        if (a.reason) st.details.push({ key: 'Why', html: esc(a.reason), why: true });
+        mealMark(st, a, true);
+        var arr = h[0].arr, at = h[0].i + 1;
+        if (!a.after) { at = h[0].i; if (at > 0 && arr[at - 1].kind === 'walk') at--; }
+        arr.splice.apply(arr, [at, 0].concat(a.after && a.walk ? [{ kind: 'walk', time: '', text: a.walk }, st] : [st]));
+        if (a.lat != null && a.lng != null && !P.places[a.name]) {
+          if (!places) { places = {}; for (var k in P.places) places[k] = P.places[k]; }
+          places[a.name] = [a.lat, a.lng, a.placeLabel || a.name, (a.placeLabel || a.name) + (a.address ? ', ' + a.address : ''), a.placeSource || 'mealBlocks'];
+        }
+      }
+      report.push({ id: a.id, added: ok, found: h.length });
+    });
+    if (places) P.places = places;
+    TRIP._mealReport = report;
+    if (report.some(function (r) { return !(r.added || r.protect); })) console.warn('Meal blocks not applied:', report.filter(function (r) { return !(r.added || r.protect); }));
   }
 
   /* A stop inside one person's party block that the planner tags for both ("Nic + Elly") is shared:

@@ -370,3 +370,6 @@ mark.upd-t{background:var(--upd-bg);color:inherit;border-radius:4px;padding:0 2p
 .inf-l .lk{max-width:100%;overflow-wrap:anywhere;line-height:1.25;padding-top:6px;padding-bottom:6px}
 .inf-off{font-size:0.824rem;color:var(--ink-2)}
 .inf-n{font-size:0.765rem;color:var(--ink-3);margin-top:4px}
+.inf-h{font-size:0.941rem;font-weight:700;margin:20px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
+.s-print{display:none}
+@media print{ .s-print{display:grid!important} }

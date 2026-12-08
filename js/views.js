@@ -73,7 +73,7 @@
     var st = s.status ? '<span class="st st-' + esc(s.status.kind) + '">' + (STATUS_IC[s.status.kind] ? ic(STATUS_IC[s.status.kind]) : '') + esc(s.status.text) + '</span>' : '';
     if (s.optional) st = '<span class="s-pills">' + st + OPT_PILL + '</span>';
     var ti = R.typeIcon(s.typeLabel);
-    var h = '<article class="' + cls + '"><div class="s-top"><div><h3 class="s-name">' + esc(s.name) + V.infoBtn(s.name) + '</h3>' +
+    var h = '<article class="' + cls + '"><div class="s-top"><div><h3 class="s-name">' + esc(s.name) + V.infoBtn(s) + '</h3>' +
       (s.typeLabel || s._upd ? '<p class="s-what">' + (ti ? ic(ti) : '') + esc(s.typeLabel || '') + (s._upd ? ' ' + updTag(s) : '') + '</p>' : '') + '</div>' + st + '</div>';
     if (s.action) h += '<p class="s-act">' + esc(s.action) + '</p>';
     if (s.flags && s.flags.length) h += '<div class="fls">' + flagsHTML(s.flags) + '</div>';
@@ -88,37 +88,55 @@
       return '<span' + (m.who ? ' class="who w-' + esc(m.who) + '"' : '') + '>' + (/^Open\b|^Always open/.test(m.text) ? ic('🕘') : '') + esc(m.text) + '</span>'; }).join('') + '</p>';
     var nav = navHTML(s);
     // Navigate replaces the planner's address-only "Map" link (same destination, but by verified coordinates).
-    var links = (s.links || []).filter(function (l) { return !(nav && N.isPlannerMapLink(l)); });
-    if (nav || links.length) h += '<div class="s-links">' + nav + links.map(function (l) {
-      return '<a class="lk' + (l.primary ? ' lk-t' : '') + '" href="' + esc(l.href) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>'; }).join('') + '</div>';
-    if (s.details && s.details.length) h += '<details class="more"><summary>Details</summary><div class="more-b">' + rowsHTML(s.details) + '</div></details>';
+    // The card keeps what you act on: Navigate and the primary (booking/ticket) link. Other planner links and the
+    // Details rows live in the "?" sheet (V.infoHTML), with a print-only copy of the rows.
+    var links = cardLinks(s, nav);
+    if (nav || links.length) h += '<div class="s-links">' + nav + links.map(linkHTML).join('') + '</div>';
+    if (s.details && s.details.length) h += '<div class="more-b s-print">' + rowsHTML(s.details) + '</div>';
     return h + '</article>';
   }
-  /* ---------------- "?" explainers (places.json "info", written by tools/info.py; not planner text) ---------------- */
-  V.infoBtn = function (name) {
-    if (!P.info || !P.info[name]) return '';
-    return '<button type="button" class="s-q" data-act="info" data-k="' + esc(name) + '" aria-haspopup="dialog" aria-label="What is ' + esc(name) + '?">?</button>';
+  function linkHTML(l) { return '<a class="lk' + (l.primary ? ' lk-t' : '') + '" href="' + esc(l.href) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>'; }
+  function cardLinks(s, nav) { return (s.links || []).filter(function (l) { return l.primary || (!nav && N.isPlannerMapLink(l)); }); }
+  function sheetLinks(s) { return (s.links || []).filter(function (l) { return !l.primary && !N.isPlannerMapLink(l); }); }
+
+  /* ---------------- "?" sheet: about the place (places.json "info", tools/info.py — not planner text) + the
+     planner's own details rows and secondary links for this stop (verbatim, moved off the card) ---------------- */
+  var BY_UID = {};
+  V.infoBtn = function (s) {
+    var inf = P.info && P.info[s.name];
+    if (!inf && !(s.details && s.details.length) && !sheetLinks(s).length) return '';
+    if (s._uid) BY_UID[s._uid] = s;
+    return '<button type="button" class="s-q" data-act="info" data-k="' + esc(s._uid || s.name) + '" aria-haspopup="dialog" aria-label="About ' + esc(s.name) + '">?</button>';
   };
-  /* Google Maps search by the verified name + address (places.json), else the stop name. Its place page carries the
-     photos and reviews; we link there rather than copy Google's photos into the app. */
+  V.stopByKey = function (k) { return BY_UID[k] || null; };
+  /* Google Maps search by the verified name + address (places.json). Its place page carries the photos and reviews;
+     we link there rather than copy Google's photos into the app. */
   function gmapsURL(name, inf) {
-    if (inf.maps === false) return '';
+    if (inf && inf.maps === false) return '';
     var raw = P.places[name], q = (raw && raw[3]) || '';
-    if (!q) return '';
-    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+    return q ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) : '';
   }
-  V.infoHTML = function (name) {
-    var inf = (P.info || {})[name]; if (!inf) return '';
-    var links = (inf.links || []).slice(), g = gmapsURL(name, inf);
-    var h = '<div class="inf">';
-    if (inf.what) h += '<p class="inf-w">' + esc(inf.what) + '</p>';
-    if (inf.known) h += '<p class="inf-k">' + esc(inf.known) + '</p>';
-    if (g || links.length) {
-      h += '<div class="inf-l">' + (g ? '<a class="lk lk-t" href="' + esc(g) + '" target="_blank" rel="noopener">Photos &amp; reviews · Google Maps ↗</a>' : '') +
-        links.map(function (l) { return '<a class="lk" href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + ' ↗</a>'; }).join('') + '</div>';
-      if (navigator.onLine === false) h += '<p class="inf-off">You’re offline: the text above is saved on the phone, the links need a connection.</p>';
+  function hostOf(u) { try { return new URL(u).host.replace(/^www\./, ''); } catch (e) { return u; } }
+  V.infoHTML = function (s) {
+    if (!s) return '';
+    var inf = (P.info || {})[s.name] || null, g = gmapsURL(s.name, inf), h = '<div class="inf">';
+    if (inf) {
+      h += '<p class="inf-w">' + esc(inf.what) + '</p>';
+      if (inf.known) h += '<p class="inf-k">' + esc(inf.known) + '</p>';
     }
-    return h + '<p class="inf-n">Background from the place’s own site and travel guides, checked Dec 2026. Not part of the plan.</p></div>';
+    // links: the planner's own first, then researched ones on a host not already linked, then Google Maps
+    var seen = {}, ls = [];
+    (s.links || []).forEach(function (l) { if (l.primary) seen[hostOf(l.href)] = 1; }); // already on the card
+    sheetLinks(s).forEach(function (l) { seen[hostOf(l.href)] = 1; ls.push(linkHTML(l)); });
+    ((inf && inf.links) || []).forEach(function (l) { var hs = hostOf(l[1]); if (seen[hs]) return; seen[hs] = 1; ls.push('<a class="lk" href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + ' ↗</a>'); });
+    if (g) ls.unshift('<a class="lk lk-t" href="' + esc(g) + '" target="_blank" rel="noopener">Photos &amp; reviews · Google Maps ↗</a>');
+    if (ls.length) {
+      h += '<div class="inf-l">' + ls.join('') + '</div>';
+      if (navigator.onLine === false) h += '<p class="inf-off">You’re offline: the text here is saved on the phone, the links need a connection.</p>';
+    }
+    if (inf) h += '<p class="inf-n">About this place: from its own site and travel guides, checked Dec 2026.</p>';
+    if (s.details && s.details.length) h += '<h3 class="inf-h">From the plan</h3><div class="more-b inf-d">' + rowsHTML(s.details) + '</div>';
+    return h + '</div>';
   };
   function railHTML(r) {
     return '<div class="rail-d">' + r.map(function (l, i) {
@@ -172,6 +190,8 @@
       var t = g.replace(/<[^>]+>/g, '');
       if (t.length > 48) { longs.push(g); return; }
       var e = /^[~≈]?[¥$]/.test(t) ? (money ? '' : (money = true, '💴')) : /\d(\.\d)?\s?(mi|km)$/.test(t) ? '📍' : /^(easy|moderate|hard|steady|light|busy)/i.test(t) ? '🚶' : /loose|free\b/i.test(t) ? '⏳' : '';
+      // the same cost in dollars right after the yen chip joins that chip instead of getting its own (same words)
+      if (/^[~≈]?\$/.test(t) && chips.length && chips[chips.length - 1].indexOf('💴') >= 0 && /[¥]/.test(chips[chips.length - 1])) { chips[chips.length - 1] = chips[chips.length - 1].replace(/<\/li>$/, ' · ' + g + '</li>'); return; }
       chips.push('<li>' + (e ? ic(e) : '') + g + '</li>');
     });
     return '<ul class="glance" aria-label="At a glance">' + chips.join('') + '</ul>' + longs.map(function (g) { return '<p class="glance-n">' + g + '</p>'; }).join('');
@@ -284,6 +304,7 @@
   };
   V.meLinks = function () {
     return '<div class="me-links"><a class="row-link" href="#trip">' + ic('🗺️') + 'The trip at a glance<span class="chev" aria-hidden="true">›</span></a>' +
+      '<a class="row-link" href="#food" data-close>' + ic('🍜') + 'Food: rate and picks<span class="chev" aria-hidden="true">›</span></a>' +
       '<a class="row-link" href="#sources">' + ic('📚') + 'Sources<span class="chev" aria-hidden="true">›</span></a></div>';
   };
 
@@ -347,6 +368,7 @@
     var route = T.router.route, day = route.view === 'day' ? route.day : (N.state().day || P.days[0]), d = P.day(day), rows = [];
     (P.stops[day] || []).forEach(function (s) { (s.stop.flags || []).forEach(function (f) { if (f.kind === 'diet') rows.push('<li><b>' + esc(s.stop.name) + '</b> — ' + f.html + '</li>'); }); });
     h += '<div class="diet-today"><h3>Diet notes · ' + esc(P.dayLabel(d)) + '</h3>' + (rows.length ? '<ul>' + rows.join('') + '</ul>' : '<p class="muted">No diet flags on this day’s stops.</p>') + '</div>';
+    h += '<div class="me-links"><a class="row-link" href="#food" data-close>' + ic('🍜') + 'Food: rate and picks<span class="chev" aria-hidden="true">›</span></a></div>';
     return h;
   };
 })(window.TripApp);

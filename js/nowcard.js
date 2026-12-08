@@ -114,15 +114,16 @@
   function hm(m) { m = Math.abs(m); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) : ''); }
   function budgetHTML(b) {
     var r = b && b.here; if (!r) return '';
-    var nm = function (s) { return esc(R.shortName(s.stop.name)); }, ml = r.minLeft, h;
+    var nm = function (s) { return esc(R.shortName(s.stop.name)); }, ml = r.minLeft, h, meal = !!r.stop.stop._meal;
     if (r.anchor) {
       var ih = r.inHand, late = ml < 0 || ih < 0;
       h = '<div class="leave bud' + (late ? ' go' : ml < 10 ? ' soon' : '') + '">' +
         (ml < 0 ? ic('🚶') + 'Leave now · ' + hm(ml) + ' late' : ic('⏱') + 'Leave by ' + esc(fmtJST(r.leaveBy)) + ' · ' + hm(ml) + ' left') +
         '<small>' + (r.anchor === r.next ? '' : nm(r.anchor) + ' ') + esc(fmtJST(r.anchor.t)) + (ih >= 5 ? ' · <b>+' + hm(ih) + ' spare</b>' : ih < 0 ? ' · <b>' + hm(ih) + ' behind</b>' : ' · on time') +
-        (r.nextTravel && r.nextTravel.min && r.nextTravel.mode ? ' · ' + r.nextTravel.min + ' min ' + esc(r.nextTravel.mode === 'transit' ? 'train' : r.nextTravel.mode) : '') + '</small></div>';
+        (r.nextTravel && r.nextTravel.min && r.nextTravel.mode ? ' · ' + r.nextTravel.min + ' min ' + esc(r.nextTravel.mode === 'transit' ? 'train' : r.nextTravel.mode) : '') +
+        (meal ? ' · protected meal ~' + hm(r.dwellMin) : '') + '</small></div>';
     } else {
-      h = '<div class="leave bud' + (ml < 0 ? ' go' : ml < 10 ? ' soon' : '') + '">' + ic('⏱') + (ml >= 0 ? hm(ml) + ' left of ~' + hm(r.dwellMin) : hm(ml) + ' over ~' + hm(r.dwellMin)) + ' here</div>';
+      h = '<div class="leave bud' + (ml < 0 ? ' go' : ml < 10 ? ' soon' : '') + '">' + ic('⏱') + (ml >= 0 ? hm(ml) + ' left of ~' + hm(r.dwellMin) : hm(ml) + ' over ~' + hm(r.dwellMin)) + ' here' + (meal ? '<small>Protected sit-down meal</small>' : '') + '</div>';
     }
     var o = r.optional;
     if (o) {

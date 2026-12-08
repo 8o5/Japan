@@ -1,6 +1,6 @@
 /* Japan 2027 · Nic & Elly — static trip app. No framework, no build step.
    Classic scripts sharing one namespace (window.TripApp), loaded with `defer` in this order:
-   core → plan → reading → now → weather → views → nowcard → maproute → budget → mapview → app (see CLAUDE.md, docs/adr/0004).
+   core → plan → reading → now → weather → views → nowcard → maproute → budget → mapview → food → app (see CLAUDE.md, docs/adr/0004).
    core: DOM + storage helpers, the Japan-time clock, icons, toast. */
 (function (T) {
   'use strict';

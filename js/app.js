@@ -23,7 +23,7 @@
     $('#strip').innerHTML = strip; $('#rail').innerHTML = rail;
   };
 
-  /* ---------------- routing: #d9…#d21 · #map · #map-14 · #today · #trip · #bookings · #watch · #prep · #sources ---------------- */
+  /* ---------------- routing: #d9…#d21 · #map · #map-14 · #today · #trip · #food · #bookings · #watch · #prep · #sources ---------------- */
   function defaultDay() { var st = N.state(); return st.phase === 'trip' ? st.day : (st.phase === 'post' ? P.days[P.days.length - 1] : P.days[0]); }
   function parseHash() {
     var h = location.hash.replace(/^#/, ''), m = /^d(\d{1,2})$/.exec(h);
@@ -34,7 +34,7 @@
       if (P.days.indexOf(md) < 0) md = defaultDay();
       return { view: 'map', day: md };
     }
-    if (/^(bookings|watch|prep|sources|trip)$/.test(h)) return { view: h };
+    if (/^(bookings|watch|prep|sources|trip|food)$/.test(h)) return { view: h };
     if (h === 'today') return { view: 'day', day: defaultDay(), today: true };
     return { view: 'day', day: RT.lastDay || defaultDay() };
   }
@@ -76,6 +76,9 @@
     } else if (ROUTE.view === 'trip') {
       v.innerHTML = V.tripHTML();
       document.title = 'The trip · ' + title;
+    } else if (ROUTE.view === 'food') {
+      v.innerHTML = T.food.html();
+      document.title = 'Food · ' + title;
     } else {
       var p = P.panel(ROUTE.view);
       v.innerHTML = V.panelHTML(p);
@@ -164,10 +167,11 @@
     showSheet(d);
   }
   /* "?" on a stop: what the place is, plus links (the stop name is the key into places.json "info") */
-  function openStopInfo(name) {
-    var d = $('#infosheet'); if (!d || !V.infoHTML(name)) return;
-    $('#info-h').textContent = name;
-    $('#info-b').innerHTML = V.infoHTML(name);
+  function openStopInfo(k) {
+    var d = $('#infosheet'), s = V.stopByKey(k); if (!d || !s) return;
+    $('#info-h').textContent = s.name;
+    $('#info-b').innerHTML = V.infoHTML(s);
+    d.querySelector('.sheet-in').scrollTop = 0;
     showSheet(d);
   }
   function openDiet() { $('#diet-b').innerHTML = V.dietHTML(); showSheet($('#dietsheet')); }
@@ -282,8 +286,47 @@
     wx: function () { W.load(true); },
     mapfit: function () { if (T.mapview) T.mapview.fit(); },
     mapzin: function () { if (T.mapview && T.mapview.zoom) T.mapview.zoom(1); },
-    mapzout: function () { if (T.mapview && T.mapview.zoom) T.mapview.zoom(-1); }
+    mapzout: function () { if (T.mapview && T.mapview.zoom) T.mapview.zoom(-1); },
+    foodtab: function (a) { T.food.tab = a.getAttribute('data-tab'); repaintFood(); },
+    foodwho: function (a) { T.food.setRater(a.getAttribute('data-who')); repaintFood(); },
+    foodset: function (a) { rateFood(a.getAttribute('data-food'), +a.getAttribute('data-v')); },
+    foodclear: function (a) { rateFood(a.getAttribute('data-food'), null); var t = $('#food-' + a.getAttribute('data-food') + ' .fr-track'); if (t) t.focus(); }
   };
+  /* ---------------- Food view (#food): re-draw in place (keeps the scroll), rate, drag the sliders ---------------- */
+  function repaintFood() { if (RT.route.view === 'food') { $('#view').innerHTML = T.food.html(); reveal(); } }
+  function rateFood(id, v) { T.food.set(T.food.rater(), id, v); T.food.paintCard(id); }
+  /* Slider: a tap jumps to the nearest stop; a sideways drag follows the finger. A vertical move is left to the
+     page (touch-action: pan-y), so scrolling past a card never rates it. Arrow keys / Home / End for keyboards. */
+  function foodSliders() {
+    var tr = null, id = null, x0 = 0, y0 = 0, dragging = false;
+    function stopAt(x) { var r = tr.getBoundingClientRect(), pad = 22, f = (x - r.left - pad) / Math.max(1, r.width - 2 * pad); return Math.max(0, Math.min(3, Math.round(f * 3))); }
+    function setFrom(x) { var v = stopAt(x); if (T.food.get(T.food.rater(), id) !== v) rateFood(id, v); }
+    document.addEventListener('pointerdown', function (e) {
+      var t = e.target.closest && e.target.closest('.fr-track'); if (!t || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      tr = t; id = t.getAttribute('data-food'); x0 = e.clientX; y0 = e.clientY; dragging = false;
+      if (e.pointerType === 'mouse') { dragging = true; t.classList.add('is-drag'); setFrom(e.clientX); }
+      try { t.setPointerCapture(e.pointerId); } catch (x) {}
+    });
+    document.addEventListener('pointermove', function (e) {
+      if (!tr) return;
+      if (!dragging) { var dx = e.clientX - x0, dy = e.clientY - y0; if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) { dragging = true; tr.classList.add('is-drag'); } else return; }
+      setFrom(e.clientX);
+    });
+    function end(e, cancel) {
+      if (!tr) return;
+      if (!cancel && !dragging && Math.abs(e.clientX - x0) < 10 && Math.abs(e.clientY - y0) < 10) setFrom(e.clientX); // tap
+      tr.classList.remove('is-drag'); tr = null; dragging = false;
+    }
+    document.addEventListener('pointerup', function (e) { end(e, false); });
+    document.addEventListener('pointercancel', function (e) { end(e, true); });
+    document.addEventListener('keydown', function (e) {
+      var t = e.target.closest && e.target.closest('.fr-track'); if (!t) return;
+      var fid = t.getAttribute('data-food'), v = T.food.get(T.food.rater(), fid), k = e.key;
+      var nv = k === 'ArrowLeft' || k === 'ArrowDown' ? (v === null ? 0 : Math.max(0, v - 1)) : k === 'ArrowRight' || k === 'ArrowUp' ? (v === null ? 0 : Math.min(3, v + 1)) : k === 'Home' ? 0 : k === 'End' ? 3 : k === 'Delete' || k === 'Backspace' ? null : undefined;
+      if (nv === undefined) return;
+      e.preventDefault(); e.stopPropagation(); rateFood(fid, nv);
+    }, true);
+  }
   function onClick(e) {
     var a = e.target.closest('[data-act],[data-jump],[data-show],[data-close]');
     if (!a) return;
@@ -328,6 +371,7 @@
     document.addEventListener('change', onChange);
     document.addEventListener('keydown', onKey);
     daySwipe();
+    foodSliders();
     $('#dietbtn').addEventListener('click', openDiet);
     $('#mebtn').addEventListener('click', function () { openInfo('me'); });
     document.addEventListener('click', onCopyClick);
@@ -349,7 +393,7 @@
 
   /* ---------------- command menu (desktop, Cmd/Ctrl+K): jump to a view or a day; no search beyond this list ---------------- */
   function cmdItems() {
-    var out = [['', 'Today', '#today'], ['', 'Days · the trip at a glance', '#trip'], ['', 'Route map', '#map']];
+    var out = [['', 'Today', '#today'], ['', 'Days · the trip at a glance', '#trip'], ['', 'Route map', '#map'], ['', 'Food · rate and picks', '#food']];
     P.trip.panels.forEach(function (p) { out.push(['', p.title, '#' + p.id]); });
     P.days.forEach(function (n) { var d = P.day(n); out.push([P.dayLabel(d), d.title, '#d' + n]); });
     return out;

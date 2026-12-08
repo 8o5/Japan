@@ -25,6 +25,7 @@
   };
 
   /* ---------------- how long a stop takes (minutes) ----------------
+     0. a protected sit-down meal's minutes (overrides.json mealBlocks, set on stop._meal by js/plan.js)
      1. CFG.budget.stay["day|name"] (Nic's number)  2. a planner time range ("5:10–6:40 PM")
      3. a duration in the planner's action ("About 2 hours inside", "35 min")  4. CFG.budget.stayByType  5. default */
   function rangeMin(time) {
@@ -42,6 +43,7 @@
   }
   B.dwell = function (day, stop) {
     var C = CFGB(), k = key(day, stop.name);
+    if (stop._meal && stop._meal.minutes) return { min: stop._meal.minutes, src: 'meal' };
     if (C.stay && C.stay[k] != null) return { min: C.stay[k], src: 'est' };
     var r = rangeMin(stop.time); if (r != null) return { min: r, src: 'plan' };
     var a = actionMin(stop.action); if (a != null) return { min: a, src: 'plan' };

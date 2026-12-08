@@ -20,7 +20,9 @@ window.APP_CONFIG = {
      stayByType — fallback by the stop's type label / name (first match wins); stayDefault when nothing matches.
      travel   — minutes INTO a stop from the stop before it, door to door, from Google Maps (7 Dec 2026, same weekday in
                 December, at the planned hour) with the mode picked in the transport report: [minutes, 'taxi'|'train'|'walk'].
-     optional — optional stops: extra = minutes added vs skipping it (detour + visit); skipAfter = don't start it after this. */
+     optional — optional stops: extra = minutes added vs skipping it (detour + visit); skipAfter = don't start it after this.
+     Protected sit-down meals (data/overrides.json mealBlocks, Nic, 8 Dec 2026) bring their own minutes; those win over
+     stay here. Travel marked "est." below is an app estimate (straight-line / planner walk), not a Google Maps figure. */
   budget: {
     bufferMin: 5,
     stayDefault: 30,
@@ -51,7 +53,10 @@ window.APP_CONFIG = {
     },
     travel: {
       '10|JINS Shinjuku': [13, 'train'], '10|Hiroki Kikuchi · bespoke workshop': [38, 'train'], '10|Nakano Broadway': [45, 'train'],
-      '10|Animate Ikebukuro': [29, 'train'], '11|SNOOPY TOWN Solamachi': [55, 'train'],
+      '10|Animate Ikebukuro': [29, 'train'],
+      '11|Sit-down lunch · Solamachi restaurant floors': [55, 'train'] /* the 7 Dec Harajuku → Solamachi figure, was SNOOPY TOWN's */,
+      '11|SNOOPY TOWN Solamachi': [3, 'walk'] /* est.: planner's 3 min walk, now from CAPPINESS */,
+      '12|Sit-down lunch · Aoyama (Elly + Madi)': [5, 'walk'] /* est.: a place near the salon */, '12|Brandy Melville': [10, 'walk'] /* est.: Aoyama → east Harajuku, ~0.5 km */,
       '12|HOUSEKIHIROBA': [11, 'train'], '12|LOOPWHEELER': [16, 'walk'], '12|Uniqlo Shinjuku West Exit': [17, 'train'], '12|Doroyama Shinjuku': [10, 'walk'],
       '13|Snoopy Museum Tokyo': [64, 'train'], '13|Shibuya Sky': [44, 'train'], '13|mipig cafe Harajuku': [9, 'train'],
       '14|Tsukiji Outer Market': [22, 'train'], '14|Pokémon Café': [22, 'train'], '14|Tokyo Tower': [21, 'taxi'],
@@ -59,6 +64,7 @@ window.APP_CONFIG = {
       '18|Nishiki Market': [27, 'train'], '18|glänta Ninenzaka': [110, 'taxi'] /* cab to Fufu, ~1 h 15 room break, cab on */, '18|Kaiseki at Fufu Kyoto': [18, 'taxi'],
       '19|Hotel GrandBach Tokyo Ginza': [14, 'taxi'],
       '20|Chiikawa Bakery': [25, 'train'], '20|Ginza Six': [33, 'train'], '20|HINOYA Honten · Ueno': [20, 'train'],
+      '20|Ramen Kamo to Negi · Okachimachi': [4, 'walk'] /* est.: ~200 m from HINOYA */,
       '21|OZEKI · AKARI gallery': [25, 'train']
     },
     optional: {
