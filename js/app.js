@@ -47,15 +47,26 @@
     var prev = RT.route; RT.route = parseHash();
     var animate = !reduceMotion && RT.rendered && !RT.quiet && prev.view !== 'map' && RT.route.view !== 'map';
     if (curVT) { try { curVT.skipTransition(); } catch (e) {} curVT = null; }
-    if (animate && hasVT) {
+    /* Only use a View Transition when the page is at the top and nothing will scroll during it. iOS WebKit
+       leaves the fixed tab bar / next bar stranded mid-screen when the page scrolls inside a transition
+       (paint() scrolls to the top, a jump scrolls to a stop). Otherwise the .enter fallback slides #view. */
+    var vtSafe = window.scrollY < 2 && !RT.pendingJump;
+    if (animate && hasVT && vtSafe) {
       document.documentElement.setAttribute('data-vt', slideDir(prev, RT.route) || 'fade');
       var vt = curVT = document.startViewTransition(function () { paint(prev, false); });
-      vt.finished.then(function () { if (curVT === vt) { curVT = null; document.documentElement.removeAttribute('data-vt'); } }, function () {});
+      vt.finished.then(function () { if (curVT === vt) { curVT = null; document.documentElement.removeAttribute('data-vt'); } refixChrome(); }, refixChrome);
       return;
     }
     paint(prev, animate);
   }
   A.render = render;
+  /* Belt and braces for the same WebKit bug: re-create the fixed bars' layers so they re-pin to the viewport. */
+  function refixChrome() {
+    ['tabbar', 'nextbar'].forEach(function (id) {
+      var el = document.getElementById(id); if (!el || el.style.display) return;
+      el.style.display = 'none'; void el.offsetHeight; el.style.display = '';
+    });
+  }
   function paint(prev, animate) {
     var v = $('#view'), ROUTE = RT.route, title = CFG.title || 'Japan 2027';
     if (swipeHold) { swipeHold = false; v.style.transition = 'none'; v.style.transform = ''; void v.offsetWidth; v.style.transition = ''; }

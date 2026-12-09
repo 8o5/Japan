@@ -60,9 +60,12 @@ window.APP_CONFIG = {
       '12|HOUSEKIHIROBA': [11, 'train'], '12|LOOPWHEELER': [16, 'walk'], '12|Uniqlo Shinjuku West Exit': [17, 'train'], '12|Doroyama Shinjuku': [10, 'walk'],
       '13|Snoopy Museum Tokyo': [64, 'train'], '13|Shibuya Sky': [44, 'train'], '13|mipig cafe Harajuku': [9, 'train'],
       '14|Tsukiji Outer Market': [22, 'train'], '14|Pokémon Café': [22, 'train'], '14|Tokyo Tower': [21, 'taxi'],
+      '16|Owakudani': [100, 'train'] /* est.: from Renoir at Hakone-Yumoto (breakfast, 8 Dec); planner 55–70 + 30–45 min with waits */,
+      '17|Odawara → Kyoto': [10, 'walk'] /* est.: Starbucks → through the Shinkansen gates (planner: allow 10+ min) */,
       '17|Ippodo Tea · Kyoto Main Store': [22, 'train'], '17|Fufu Kyoto': [14, 'taxi'],
       '18|Nishiki Market': [27, 'train'], '18|glänta Ninenzaka': [110, 'taxi'] /* cab to Fufu, ~1 h 15 room break, cab on */, '18|Kaiseki at Fufu Kyoto': [18, 'taxi'],
       '19|Hotel GrandBach Tokyo Ginza': [14, 'taxi'],
+      '20|GINZA RASIN · Chuo-dori': [5, 'walk'] /* est.: from Café Tricolore, ~360 m */,
       '20|Chiikawa Bakery': [25, 'train'], '20|Ginza Six': [33, 'train'], '20|HINOYA Honten · Ueno': [20, 'train'],
       '20|Ramen Kamo to Negi · Okachimachi': [4, 'walk'] /* est.: ~200 m from HINOYA */,
       '21|OZEKI · AKARI gallery': [25, 'train']

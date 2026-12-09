@@ -61,6 +61,29 @@
 .fd-verdict{flex:none;font-size:.735rem;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--canvas-2);color:var(--ink-2);white-space:nowrap}
 .tone-great .fd-verdict{background:var(--ok-bg);color:var(--ok)} .tone-good .fd-verdict{background:var(--amber-bg);color:var(--amber)} .tone-no .fd-verdict{background:var(--alert-bg);color:var(--alert)}
 .fd-idea{display:inline-block;font-size:.706rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--upd-bg);color:var(--upd);margin:0 0 4px}
+.fd-badges{display:flex;flex-wrap:wrap;gap:4px 6px}
+.fd-bib{display:inline-block;font-size:.706rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--alert-bg);color:var(--alert);margin:0 0 4px}
+.fd-pk{padding:12px 14px 4px}
+.fd-rl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 10px;margin:8px 0 0;font-size:.824rem}
+.fd-rf{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.fd-rg{display:inline-flex;align-items:center;gap:3px;font-size:.882rem;white-space:nowrap}
+.fd-rg b{display:inline-block;min-width:1.2em;margin-right:6px;text-align:center;color:var(--ink-3)}
+.fd-rg b:last-child{margin-right:0}
+.fd-rg b.g3,.fd-rg b.g2{color:var(--ok)} .fd-rg b.g1{color:var(--amber)} .fd-rg b.g0{color:var(--alert)}
+.fd-ask{margin:4px 0 0;font-size:.794rem;line-height:1.4;color:var(--amber)} .fd-ask.r2{color:var(--alert)}
+.fd-more{margin-top:6px;border-top:1px solid var(--line)}
+.fd-more>summary{display:flex;align-items:center;justify-content:space-between;min-height:40px;font-size:.824rem;font-weight:600;color:var(--ink-2);cursor:pointer;list-style:none}
+.fd-more>summary::-webkit-details-marker{display:none}
+.fd-more>summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-right:4px;transition:transform var(--dur) var(--ease-out)}
+.fd-more[open]>summary::after{transform:rotate(225deg)}
+.fd-more-b{padding:0 0 10px;min-width:0}
+.fd-more-b .fd-pk-s{margin:0}
+.fd-kv{margin:4px 0 0;font-size:.824rem;line-height:1.4;color:var(--ink-2);overflow-wrap:anywhere}
+.fd-kv b{color:var(--ink);font-weight:600;margin-right:4px}
+.fd-cov{margin:0 0 12px;padding:10px 14px;border-radius:var(--r-md);background:var(--ok-bg);font-size:.882rem;font-weight:600;color:var(--ok)}
+.fd-cov a{color:var(--ink)}
+.fd-dn{margin:0 0 10px}
+.fd-legend{margin:10px 0 0}
 .fd-chips{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
 .fd-chips li{display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:space-between;font-size:.824rem}
 .fd-cn{font-weight:600}

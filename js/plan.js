@@ -180,7 +180,8 @@
      protect: [{day, stop, minutes}] marks an existing stop (exactly one by day + exact name): a 'Meal' flag, the
        "updated" tag and stop._meal = {minutes}, which js/budget.js uses as the stay (no minutes = the stop's own range).
      add: [{id, day, after | before, time, name, typeLabel, minutes, …}] inserts a new stop straight after `after`
-       (or before `before` and the walk line in front of it), in the same list, so it joins that stop's party lane.
+       (or before `before` and the walk line in front of it; beforeRoute: true also steps in front of a route card there,
+       so the route's legs start at the new stop), in the same list, so it joins that stop's party lane.
        Its text is app text, escaped here; lat/lng go into P.places under the new name (places.json is never overwritten).
      Anything that doesn't match exactly one stop is left alone and reported. */
   function mealDur(m) { var h = Math.floor(m / 60), q = m % 60, f = { 0: '', 15: '¼', 30: '½', 45: '¾' }[q]; return f == null ? m + ' min' : h ? h + f + ' h' : m + ' min'; }
@@ -224,7 +225,7 @@
         if (a.reason) st.details.push({ key: 'Why', html: esc(a.reason), why: true });
         mealMark(st, a, true);
         var arr = h[0].arr, at = h[0].i + 1;
-        if (!a.after) { at = h[0].i; if (at > 0 && arr[at - 1].kind === 'walk') at--; }
+        if (!a.after) { at = h[0].i; if (at > 0 && (arr[at - 1].kind === 'walk' || (a.beforeRoute && arr[at - 1].kind === 'route'))) at--; }
         arr.splice.apply(arr, [at, 0].concat(a.after && a.walk ? [{ kind: 'walk', time: '', text: a.walk }, st] : [st]));
         if (a.lat != null && a.lng != null && !P.places[a.name]) {
           if (!places) { places = {}; for (var k in P.places) places[k] = P.places[k]; }
