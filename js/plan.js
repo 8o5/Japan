@@ -5,7 +5,7 @@
   'use strict';
   var P = T.plan = {
     trip: null, days: [], stops: {}, flat: {}, // stops[day] = [{uid, stop, party, ob, day, t(ms|null)}]; flat[day] = stops + routes in planner order
-    places: {}, cities: {}, info: {}, panelRefs: {}, overrides: [], confs: null, optionalStops: [], moveStops: [], dropStops: [], mealBlocks: {}
+    places: {}, cities: {}, info: {}, panelRefs: {}, overrides: [], confs: null, optionalStops: [], moveStops: [], dropStops: [], mealBlocks: {}, addStops: []
   };
 
   /* Accepts the whole overrides.json / places.json objects (static files or backend.loadTrip()), {} or a legacy
@@ -18,6 +18,7 @@
     P.moveStops = (overrides && !Array.isArray(overrides) && overrides.moveStops && overrides.moveStops.items) || [];
     P.dropStops = (overrides && !Array.isArray(overrides) && overrides.dropStops && overrides.dropStops.items) || [];
     P.mealBlocks = (overrides && !Array.isArray(overrides) && overrides.mealBlocks) || {};
+    P.addStops = (overrides && !Array.isArray(overrides) && overrides.addStops && overrides.addStops.items) || [];
     if (places && places.places) { P.places = places.places; P.cities = places.cities || P.cities || {}; P.info = places.info || {}; P.panelRefs = places.panelRefs || {}; }
     else { P.places = places || P.places || {}; }
     applyOverrides(); index();
@@ -87,6 +88,7 @@
     applyOptional();
     applyMoves();
     applyMeals();
+    applyAdds();
   }
 
   /* Stops Nic cut (overrides.json "dropStops": [{day, stop}]): the stop, the walk line right before it and, if that
@@ -142,9 +144,12 @@
     if (report.some(function (r) { return !r.hits; })) console.warn('Optional marks not applied:', report.filter(function (r) { return !r.hits; }));
   }
 
-  /* Structural moves (overrides.json "moveStops": [{day, stop, after, walk, time}]): lift the stop, and the walk line
-     right before it, out of its place in the planner's order and put it straight after the `after` stop, with a
-     walk line in front. Matches by day + exact name, exactly one of each; otherwise nothing moves and it is reported. */
+  /* Structural moves (overrides.json "moveStops": [{day, stop, after | before, walk, time, carry, dropRoute, beforeRoute}]):
+     lift the stop, and the walk line right before it, out of its place in the planner's order and put it straight
+     after the `after` stop (or in front of the `before` stop; beforeRoute: also in front of that stop's route card),
+     with a walk line in front. carry: N following non-stop items (nearby note, route out) move with it; dropRoute:
+     the route card in front of its old place goes (Nic, Dec 10 2026: Tsukiji as breakfast before teamLab).
+     Matches by day + exact name, exactly one of each; otherwise nothing moves and it is reported. */
   function applyMoves() {
     var TRIP = P.trip, report = [];
     P.moveStops.forEach(function (m) {
@@ -155,17 +160,21 @@
         arr.forEach(function (it, i) {
           if (!it || it.kind !== 'stop') return;
           if (it.name === m.stop) src.push({ arr: arr, i: i });
-          if (it.name === m.after) dst.push({ arr: arr, i: i });
+          if (it.name === (m.after || m.before)) dst.push({ arr: arr, i: i });
         });
       });
       var ok = src.length === 1 && dst.length === 1 && !(src[0].arr[src[0].i].status && src[0].arr[src[0].i].status.kind === 'booked');
       if (ok) {
-        var stop = src[0].arr[src[0].i], from = src[0].arr, at = src[0].i, n = 1;
-        if (at > 0 && from[at - 1].kind === 'walk') { at--; n = 2; }
+        // carry: N non-stop items after the stop travel with it (its nearby note and the route out of it);
+        // dropRoute: the route card in front of the stop's old place is removed (it led there and nowhere else now)
+        var stop = src[0].arr[src[0].i], from = src[0].arr, at = src[0].i, n = 1, extra = [];
+        for (var c = 1; c <= (m.carry || 0) && from[at + c] && from[at + c].kind !== 'stop'; c++) { extra.push(from[at + c]); n++; }
+        if (at > 0 && (from[at - 1].kind === 'walk' || (m.dropRoute && from[at - 1].kind === 'route'))) { at--; n++; }
         from.splice(at, n);
-        var to = dst[0].arr, ai = to.indexOf(to.filter(function (x) { return x.kind === 'stop' && x.name === m.after; })[0]);
-        var ins = m.walk ? [{ kind: 'walk', time: '', text: m.walk }, stop] : [stop];
-        to.splice.apply(to, [ai + 1, 0].concat(ins));
+        var to = dst[0].arr, anchor = to.filter(function (x) { return x.kind === 'stop' && x.name === (m.after || m.before); })[0], ai = to.indexOf(anchor);
+        var ins = (m.walk ? [{ kind: 'walk', time: '', text: m.walk }, stop] : [stop]).concat(extra);
+        if (m.before) { if (m.beforeRoute && ai > 0 && to[ai - 1].kind === 'route') ai--; to.splice.apply(to, [ai, 0].concat(ins)); }
+        else to.splice.apply(to, [ai + 1, 0].concat(ins));
         if (m.time) stop.time = m.time;
         if (!stop._upd) Object.defineProperty(stop, '_upd', { value: [], enumerable: false, writable: true });
         stop._upd.push({ id: m.id, date: m.date, reason: m.reason });
@@ -179,7 +188,7 @@
   /* Protected sit-down meals (overrides.json "mealBlocks", Nic, Dec 8 2026). After drops, optional marks and moves.
      protect: [{day, stop, minutes}] marks an existing stop (exactly one by day + exact name): a 'Meal' flag, the
        "updated" tag and stop._meal = {minutes}, which js/budget.js uses as the stay (no minutes = the stop's own range).
-     add: [{id, day, after | before, time, name, typeLabel, minutes, …}] inserts a new stop straight after `after`
+     add: [{id, day, after | before, time, name, typeLabel, minutes, snack?, …}] inserts a new stop straight after `after`
        (or before `before` and the walk line in front of it; beforeRoute: true also steps in front of a route card there,
        so the route's legs start at the new stop), in the same list, so it joins that stop's party lane.
        Its text is app text, escaped here; lat/lng go into P.places under the new name (places.json is never overwritten).
@@ -212,8 +221,10 @@
     (M.add || []).forEach(function (a) {
       var anchor = a.after || a.before, h = find(a.day, anchor), ok = h.length === 1 && !find(a.day, a.name).length;
       if (ok) {
-        var st = { kind: 'stop', variant: 'card', time: a.time || '', optional: false, moved: false, name: a.name, typeLabel: a.typeLabel || 'Protected sit-down meal',
-          status: { text: 'Meal block', kind: 'plan' }, action: a.action || '', flags: [mealFlag('Protected sit-down meal · about ' + mealDur(a.minutes || 60))],
+        // snack: true (Nic, Dec 10 2026) = a quick food stop he asked for, not a protected sit-down meal
+        var st = { kind: 'stop', variant: 'card', time: a.time || '', optional: false, moved: false, name: a.name, typeLabel: a.typeLabel || (a.snack ? 'Quick food stop' : 'Protected sit-down meal'),
+          status: { text: a.snack ? 'Quick stop' : 'Meal block', kind: 'plan' }, action: a.action || '',
+          flags: [a.snack ? { kind: 'ok', key: 'Snack', html: esc('Quick stop · about ' + mealDur(a.minutes || 15)) } : mealFlag('Protected sit-down meal · about ' + mealDur(a.minutes || 60))],
           meta: [], links: [], id: a.id, details: [] };
         if (a.who) st.meta.push({ text: a.who, who: a.whoKey || '' });
         (a.meta || []).forEach(function (t) { st.meta.push({ text: t }); });
@@ -237,6 +248,50 @@
     if (places) P.places = places;
     TRIP._mealReport = report;
     if (report.some(function (r) { return !(r.added || r.protect); })) console.warn('Meal blocks not applied:', report.filter(function (r) { return !(r.added || r.protect); }));
+  }
+
+  /* Stops Nic asked for that the planner doesn't have (overrides.json "addStops", Nic, Dec 10 2026). After meals.
+     items: [{id, day, after, walk?, time, name, typeLabel, action, who?, whoKey?, meta?, getThere?, address?, links?,
+       about?, hours?, notes?, lat?, lng?, placeLabel?, placeSource?, reason, date}] inserts a walk-in stop straight after
+       `after` (exactly one stop by exact name on that day; `walk` becomes the walk line in front of it), in the same list,
+       so it joins that stop's party lane, with the "updated" tag. Its text is app text, escaped here; lat/lng go into
+       P.places under the new name (places.json is never overwritten). Anything else is left alone and reported. */
+  function applyAdds() {
+    var TRIP = P.trip, report = [], esc = T.esc, places = null;
+    function find(dayN, name) {
+      var day = TRIP.days.filter(function (d) { return d.day === dayN; })[0], hits = [];
+      function scan(items) { items.forEach(function (it, i) { if (!it) return; if (it.kind === 'party' && it.items) scan(it.items); else if (it.kind === 'stop' && it.name === name) hits.push({ arr: items, i: i, it: it }); }); }
+      if (day) day.blocks.forEach(function (b) { scan(b.items); });
+      return hits;
+    }
+    P.addStops.forEach(function (a) {
+      var h = find(a.day, a.after), ok = !!a.after && h.length === 1 && !find(a.day, a.name).length;
+      if (ok) {
+        var st = { kind: 'stop', variant: 'card', time: a.time || '', optional: false, moved: false, name: a.name, typeLabel: a.typeLabel || '',
+          status: { text: 'Walk-in', kind: 'walkin' }, action: a.action || '', flags: [], meta: [], links: [], id: a.id, details: [] };
+        if (a.who) st.meta.push({ text: a.who, who: a.whoKey || '' });
+        (a.meta || []).forEach(function (t) { st.meta.push({ text: t }); });
+        if (a.getThere) st.getThere = { label: 'Getting there', html: esc(a.getThere) };
+        if (a.address) st.links.push({ label: 'Map', href: 'https://maps.apple.com/?daddr=' + encodeURIComponent(a.address) + '&dirflg=r', primary: false });
+        (a.links || []).forEach(function (l) { st.links.push({ label: l[0], href: l[1], primary: false }); });
+        if (a.about) st.details.push({ key: 'About', html: esc(a.about), why: false });
+        if (a.whatToGet) st.details.push({ key: 'What to get', html: esc(a.whatToGet), why: false });
+        if (a.hours) st.details.push({ key: 'Hours', html: esc(a.hours), why: false });
+        if (a.notes) st.details.push({ key: 'Notes', html: esc(a.notes), why: false });
+        if (a.reason) st.details.push({ key: 'Why', html: esc(a.reason), why: true });
+        Object.defineProperty(st, '_upd', { value: [{ id: a.id, date: a.date, reason: a.reason || 'Added at Nic’s request' }], enumerable: false, writable: true });
+        var arr = h[0].arr;
+        arr.splice.apply(arr, [h[0].i + 1, 0].concat(a.walk ? [{ kind: 'walk', time: '', text: a.walk }, st] : [st]));
+        if (a.lat != null && a.lng != null && !P.places[a.name]) {
+          if (!places) { places = {}; for (var k in P.places) places[k] = P.places[k]; }
+          places[a.name] = [a.lat, a.lng, a.placeLabel || a.name, (a.placeLabel || a.name) + (a.address ? ', ' + a.address : ''), a.placeSource || 'addStops'];
+        }
+      }
+      report.push({ id: a.id, added: ok, found: h.length });
+    });
+    if (places) P.places = places;
+    TRIP._addReport = report;
+    if (report.some(function (r) { return !r.added; })) console.warn('Added stops not applied:', report.filter(function (r) { return !r.added; }));
   }
 
   /* A stop inside one person's party block that the planner tags for both ("Nic + Elly") is shared:

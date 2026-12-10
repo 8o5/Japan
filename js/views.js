@@ -96,6 +96,16 @@
     if (s.details && s.details.length) h += '<div class="more-b s-print">' + rowsHTML(s.details) + '</div>';
     return h + '</article>';
   }
+  /* An optional stop folds to one quiet line (name + what it is); tap it to open the full card. Same words as the card. */
+  var foldOff = false; /* inside an optional block (already a fold of its own) stops show as full cards */
+  function optFoldHTML(s) {
+    var ti = R.typeIcon(s.typeLabel);
+    return '<details class="opt-fold"><summary class="opt-row" aria-label="Optional: ' + esc(s.name) + '. Show the stop">' +
+      '<span class="opt-row-t"><span class="opt-row-n">' + esc(s.name) + '</span>' + (s.typeLabel ? '<span class="opt-row-w">' + (ti ? ic(ti) : '') + esc(s.typeLabel) + '</span>' : '') + '</span>' +
+      '<span class="opt-row-h">Optional · fold away</span>' +
+      '<span class="opt-row-k" aria-hidden="true"></span></summary>' + stopHTML(s) + '</details>';
+  }
+  V.openOptFold = function (el) { var f = el && el.querySelector && el.querySelector('details.opt-fold'); if (f) f.open = true; };
   function linkHTML(l) { return '<a class="lk' + (l.primary ? ' lk-t' : '') + '" href="' + esc(l.href) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>'; }
   function cardLinks(s, nav) { return (s.links || []).filter(function (l) { return l.primary || (!nav && N.isPlannerMapLink(l)); }); }
   function sheetLinks(s) { return (s.links || []).filter(function (l) { return !l.primary && !N.isPlannerMapLink(l); }); }
@@ -191,7 +201,7 @@
   function itemHTML(it) {
     switch (it.kind) {
       case 'stop':
-        return '<div class="it rv' + (it.optional ? ' is-opt' : '') + '" id="' + it._uid + '"><p class="it-t">' + esc(it.time) + '</p><div class="it-c">' + stopHTML(it) + '</div></div>';
+        return '<div class="it rv' + (it.optional ? ' is-opt' : '') + '" id="' + it._uid + '"><p class="it-t">' + esc(it.time) + '</p><div class="it-c">' + (it.optional && !foldOff ? optFoldHTML(it) : stopHTML(it)) + '</div></div>';
       case 'route':
         return '<div class="it route-it rv" id="' + it._uid + '"><p class="it-t">' + ic('🚆') + esc(it.time) + '</p><div class="it-c route">' + (it.head ? '<p class="route-h">' + esc(it.head) + '</p>' : '') +
           it.legs.map(function (l) { return '<div class="leg">' + stepsHTML(l.html, 'leg') + (l.rail ? railHTML(l.rail) : '') + '</div>'; }).join('') + '</div></div>';
@@ -257,7 +267,9 @@
     if (d.first) h += '<section class="first rv"><h2>' + esc(d.first.heading) + '</h2><ul>' + d.first.items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
       (d.first.more ? '<details class="more"><summary>Details</summary><div class="more-b">' + d.first.more + '</div></details>' : '') + '</section>';
     d.blocks.forEach(function (b) {
+      foldOff = !!b.optional;
       var inner = '<div class="tl">' + b.items.map(itemHTML).join('') + '</div>';
+      foldOff = false;
       if (b.optional) h += '<details class="blk opt"><summary><span class="ok">' + esc(b.optKey) + '</span><span>' + esc(b.heading) + '</span></summary>' + inner + '</details>';
       else h += '<section class="blk' + (allOptional(b) ? ' blk-allopt' : '') + '"><h2 class="blk-h">' + esc(b.heading) + (allOptional(b) ? ' ' + OPT_PILL : '') + '</h2>' + inner + '</section>';
     });

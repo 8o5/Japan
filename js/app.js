@@ -112,6 +112,7 @@
     if (RT.pendingJump) {
       var el = document.getElementById(RT.pendingJump); RT.pendingJump = null;
       if (el && el.closest('.party[hidden]')) { LS.set('party', 'all'); V.applyParty(); C.renderLive(); }
+      V.openOptFold(el);
       if (el) { setTimeout(function () { el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' }); }, 60); return; }
     }
     if (!RT.quiet && (prev.view !== ROUTE.view || prev.day !== ROUTE.day)) window.scrollTo(0, 0);
@@ -473,6 +474,9 @@
       });
     });
   }
+
+  /* printing: folded optional stops print as full cards */
+  window.addEventListener('beforeprint', function () { $$('#view details.opt-fold').forEach(function (d) { d.open = true; }); });
 
   /* QA (?qa=1): report horizontal overflow + override hits into <pre id="qa"> for headless checks */
   function qaReport() {

@@ -70,6 +70,14 @@ html[data-theme="dark"] .rmap {
 .rmap-sub [data-title] { margin: 0; min-width: 0; flex: 1 1 auto; font-size: .95rem; font-weight: 650; letter-spacing: -.02em; line-height: 1.25; }
 .rmap-sub [data-meta] { margin: 0; font-size: .78rem; opacity: .72; white-space: nowrap; }
 .rmap-sub .party-f { margin: 0; background: transparent; padding: 0; }
+/* "7 optional · Show/Hide": optional pins are off by default (jp27.mapOpt) */
+.rmap-opt { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 32px; margin: 0 0 0 auto; padding: 0 4px 0 0; border: 0; background: transparent; color: inherit; font: 650 .78rem/1 var(--font); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.rmap-opt[hidden] { display: none; }
+.rmap-opt .opt-pill { font-size: .72rem; padding: 3px 8px 3px 6px; }
+.rmap-opt > span:last-child { color: #0A84FF; }
+html[data-theme="dark"] .rmap-opt > span:last-child { color: #64D2FF; }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .rmap-opt > span:last-child { color: #64D2FF; } }
+.rmap-opt:focus-visible { outline: 2px solid #0A84FF; outline-offset: 2px; border-radius: 8px; }
 .rmap-sub .party-f button { min-height: 32px; padding: 0 10px; color: inherit; }
 .rmap-sub .party-f button[aria-pressed="true"] { background: var(--rm-on); color: inherit; }
 

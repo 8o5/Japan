@@ -39,7 +39,7 @@ window.APP_CONFIG = {
       '12|Brandy Melville': 45, '12|Kiddy Land · SNOOPY TOWN B1F': 45, '12|@cosme TOKYO': 60,
       '13|Gotokuji': 30, '13|Snoopy Museum Tokyo': 75, '13|Snoopy workshop · mascot tag': 30, '13|BROWN’S STORE': 20,
       '13|PEANUTS Cafe': 60, '13|Shibuya Sky': 60, '13|mipig cafe Harajuku': 30, '13|Daruma Jeans · collect': 10, '13|Tacos 3Hermanos': 60,
-      '14|teamLab Borderless': 120, '14|Tsukiji Outer Market': 75, '14|Manicure or short spa': 60, '14|Tokyo Tower': 60, '14|Pack tonight': 0,
+      '14|teamLab Borderless': 120, '14|Tsukiji Outer Market': 75, '14|Manicure or short spa': 60, '14|Tokyo Tower': 80, '14|Drinks with Tyler': 120, '14|Pack tonight': 0,
       '15|Yoshiike Ryokan': 15, '15|Dinner out, then rest': 0, '15|Steakhouse Yoshiike': 0,
       '16|Owakudani': 45, '16|Bakery & Table Hakone': 60, '16|Hakone Shrine': 40, '16|Steakhouse Yoshiike': 0,
       '17|Yamamoto Mambo': 45, '17|Ippodo Tea · Kyoto Main Store': 30, '17|Teramachi & Shinkyogoku': 45, '17|2/8b Kyoto Sanjo': 20, '17|Pontocho': 90,

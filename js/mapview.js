@@ -19,6 +19,58 @@
   function styleUrl() { return isDark() ? DARK : LIGHT; }
   function root() { return document.querySelector('[data-rmap]'); }
 
+  /* Optional stops are hidden on the map unless "Show optional" is on (jp27.mapOpt). Hidden, their pins go, and each
+     run of legs through them joins into one leg between the planned stops on either side, with no badge: a walk draws
+     straight from stop to stop (not via the skipped shops), a ride keeps its saved path.
+     MR.build makes fresh nodes each call, so pointing a planned stop's in/out leg at the joined leg is safe. */
+  function showOpt() { return !!T.LS.get('mapOpt', false); }
+  function trimOptional(m) {
+    if (!m) return m;
+    var opt = {}, n = 0;
+    m.placed.forEach(function (s) { if (s.optional && !s.stay) { opt[s.id] = 1; n++; } });
+    m.nOpt = n;
+    if (!n || showOpt()) return m;
+    /* walk each lane's legs in planner order; a run that dips into optional stops joins up at the next planned stop.
+       A run that starts on an optional stop with no leg into it (the planner names no walk there) starts at the planned
+       stop before it. A run still open when the day ends is dropped. */
+    var lanes = [], byLane = {}, out = [];
+    m.legs.forEach(function (l) { if (!byLane[l.lane]) { byLane[l.lane] = []; lanes.push(l.lane); } byLane[l.lane].push(l); });
+    lanes.forEach(function (ln) {
+      var anchor = null, from = null, parts = [];
+      byLane[ln].forEach(function (l) {
+        var of = !!opt[l.from], ot = !!opt[l.to];
+        if (!of) anchor = l.from;
+        if (!of && !ot) { parts = []; from = null; out.push({ leg: l }); anchor = l.to; return; }
+        if (!of && ot) { parts = [l]; from = l.from; return; }
+        if (!parts.length) from = anchor;
+        parts.push(l);
+        if (!ot) { if (from) out.push({ from: from, parts: parts }); parts = []; from = null; anchor = l.to; }
+      });
+    });
+    var legs = out.map(function (o) {
+      if (o.leg) return o.leg;
+      var l = o.parts[0], last = o.parts[o.parts.length - 1], j = {};
+      Object.keys(l).forEach(function (k) { j[k] = l[k]; });
+      var a = byIdIn(m, o.from), b = byIdIn(m, last.to);
+      j.id = l.id + '-' + last.id; j.from = o.from; j.fromName = a ? (a.short || a.name) : l.fromName; j.a = a ? { lat: a.lat, lng: a.lng } : l.a;
+      j.to = last.to; j.toName = last.toName; j.b = last.b;
+      j.phrase = ''; j.minutes = null; j.text = ''; j.explicit = false; j.line = '';
+      j.rails = []; o.parts.forEach(function (p) { j.rails = j.rails.concat(p.rails || []); });
+      j.mode = o.parts.every(function (p) { return p.mode === l.mode; }) ? l.mode : 'transit';
+      j._parts = o.parts; j._lead = l.from !== o.from && a ? [a.lng, a.lat] : null;
+      if (a) { if (a.outLeg === l || !a.outLeg) a.outLeg = j; a.outLegs = a.outLegs.filter(function (x) { return x !== l; }).concat([j]); }
+      if (b && b.inLeg === last) b.inLeg = j;
+      return j;
+    });
+    var t = {};
+    Object.keys(m).forEach(function (k) { t[k] = m[k]; });
+    t.placed = m.placed.filter(function (s) { return !opt[s.id]; });
+    t.legs = legs;
+    return t;
+  }
+  function byIdIn(m, id) { var l = m.stops || []; for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
+  function build(day) { return trimOptional(MR.build(day, N.partyPick())); }
+
   M.shell = function () {
     var today = N.tripDayAt(T.now());
     var chips = P.days.map(function (n) {
@@ -29,7 +81,7 @@
       '<div class="rmap-canvas" data-canvas role="region" aria-label="Route map"></div>' +
       '<div class="rmap-top">' +
         '<nav class="rmap-days glass" aria-label="Days on the map">' + chips + '</nav>' +
-        '<div class="rmap-sub glass"><h1 data-title></h1><p data-meta></p><div data-party></div></div>' +
+        '<div class="rmap-sub glass"><h1 data-title></h1><p data-meta></p><button type="button" class="rmap-opt" data-opt hidden></button><div data-party></div></div>' +
       '</div>' +
       '<div class="rmap-controls">' +
         '<div class="rmap-zoom glass"><button type="button" data-act="mapzin" aria-label="Zoom in">+</button><button type="button" data-act="mapzout" aria-label="Zoom out">−</button></div>' +
@@ -238,6 +290,11 @@
     leg._path = 'direct';
     return nudge(straight, leg);
   }
+  function joinLines(parts, lead) {
+    var out = lead ? [lead] : [];
+    parts.forEach(function (p) { var c = lineFor(p); if (c) out = out.concat(out.length && !lead ? c.slice(1) : c); lead = null; });
+    return out.length > 1 ? out : null;
+  }
   function nudge(coords, leg) {
     if (coords.length < 2) return coords;
     var a = coords[0], b = coords[coords.length - 1];
@@ -321,18 +378,18 @@
       });
       return;
     }
-    model = MR.build(day, N.partyPick());
+    model = build(day);
     if (!model) return;
     paintChrome();
     clearMarkers();
     closeCard(true);
     var feats = [], taken = [];
     model.legs.forEach(function (leg) {
-      var coords = lineFor(leg);
+      var coords = leg._parts && leg.mode !== 'walk' ? joinLines(leg._parts, leg._lead) : lineFor(leg); /* a joined walk: saved path if there is one, else a direct line */
       if (!coords) return;
       leg._coords = coords;
       feats.push(routeFeature(leg, coords));
-      if (kmOf(leg.a, leg.b) < 0.05 && !leg.phrase) return;
+      if (leg._parts || (kmOf(leg.a, leg.b) < 0.05 && !leg.phrase)) return;
       var mid = along(coords);
       var pt = map.project(mid), n = 0;
       while (taken.some(function (q) { return Math.abs(q.x - pt.x) < 86 && Math.abs(q.y - pt.y) < 26; }) && n < 6) {
@@ -470,8 +527,15 @@
     if (party) party.innerHTML = model.split ? (V.partyFilterHTML(P.day(model.day)) || '') : '';
     var meta = el.querySelector('[data-meta]');
     if (meta) {
-      var nOpt = model.placed.filter(function (x) { return x.optional; }).length;
-      meta.textContent = model.label + (model.city ? ' · ' + model.city.split(' · ')[0] : '') + (nOpt ? ' · ' + nOpt + ' optional' : '');
+      var nOpt = model.nOpt || 0, on = showOpt();
+      meta.textContent = model.label + (model.city ? ' · ' + model.city.split(' · ')[0] : '');
+      var ob = el.querySelector('[data-opt]');
+      if (ob) {
+        ob.hidden = !nOpt;
+        ob.setAttribute('aria-pressed', on ? 'true' : 'false');
+        ob.innerHTML = '<span class="opt-pill" aria-hidden="true">' + nOpt + ' optional</span><span>' + (on ? 'Hide' : 'Show') + '</span>';
+        ob.setAttribute('aria-label', (on ? 'Hide ' : 'Show ') + nOpt + ' optional stop' + (nOpt === 1 ? '' : 's') + ' on the map');
+      }
     }
     var miss = el.querySelector('[data-miss]');
     if (miss) miss.textContent = model.unplaced.length ? 'Not on the map: ' + model.unplaced.join(', ') : '';
@@ -687,7 +751,7 @@
     place();
     listen();
     net();
-    model = MR.build(day, N.partyPick());
+    model = build(day);
     paintChrome();
     if (!map) { boot(); return; }
     if (map.isStyleLoaded() && map.getSource('route')) draw(day);
@@ -704,8 +768,9 @@
     model = null;
   };
   document.addEventListener('click', function (e) {
-    var t = e.target && e.target.closest && e.target.closest('[data-cardx],[data-sid]');
+    var t = e.target && e.target.closest && e.target.closest('[data-cardx],[data-sid],[data-opt]');
     if (!t) return;
+    if (t.hasAttribute('data-opt')) { e.preventDefault(); T.LS.set('mapOpt', !showOpt()); if (M._day != null) M.show(M._day); return; }
     if (t.hasAttribute('data-cardx')) { e.preventDefault(); closeCard(); return; }
     var id = t.getAttribute('data-sid');
     if (id) { e.preventDefault(); openStop(id); }

@@ -22,9 +22,9 @@
     { id: 'oyakodon', en: 'Oyakodon', ja: '親子丼', pic: '🥚', tint: 's', d: 'Chicken and egg simmered together over rice.', r: 1, note: 'Usually has onion, and the egg is often left soft. Ask.' },
     { id: 'okonomiyaki', en: 'Okonomiyaki', ja: 'お好み焼き', pic: '🥞', tint: 's', d: 'Savoury cabbage pancake cooked on a hot griddle.', r: 1, note: 'Skip the sauce and the mayo. Some batters have seafood. Ask.' },
     { id: 'monjayaki', en: 'Monjayaki', ja: 'もんじゃ焼き', pic: '🍳', tint: 's', d: 'Runny Tokyo griddle dish, eaten off tiny spatulas.', r: 1, note: 'The batter is seasoned with sauce and often has seafood. Ask.' },
-    { id: 'tempura', en: 'Tempura', ja: '天ぷら', pic: '🍤', tint: 'f', d: 'Light, crisp battered prawns, fish and vegetables.', r: 1, note: 'Mostly prawn and fish. Pick vegetable or chicken pieces; onion fritters (kakiage) are common.' },
-    { id: 'tendon', en: 'Tendon', ja: '天丼', pic: '🍤', tint: 's', d: 'Tempura piled on rice with a sweet soy sauce, an Asakusa classic.', r: 1, note: 'Prawn and white fish usual; ask for a chicken or veg-only version.' },
-    { id: 'ebi-fry', en: 'Ebi fry', ja: 'エビフライ', pic: '🍤', tint: 'f', d: 'Big panko-crumbed fried prawns, a yoshoku diner favourite.', r: 2, note: 'Prawn, not salmon; tartar has onion.' },
+    { id: 'tempura', en: 'Tempura', ja: '天ぷら', pic: '🍤', tint: 'f', d: 'Light, crisp battered prawns, fish and vegetables.', r: 1, note: 'Prawn is fine for Elly; skip the fish pieces and the onion fritters (kakiage).' },
+    { id: 'tendon', en: 'Tendon', ja: '天丼', pic: '🍤', tint: 's', d: 'Tempura piled on rice with a sweet soy sauce, an Asakusa classic.', r: 1, note: 'Prawn is fine for Elly; ask for it without the white fish and kakiage (onion).' },
+    { id: 'ebi-fry', en: 'Ebi fry', ja: 'エビフライ', pic: '🍤', tint: 'f', d: 'Big panko-crumbed fried prawns, a yoshoku diner favourite.', r: 1, note: 'Cooked prawn is fine: shrimp is Elly’s one seafood besides salmon. Skip the tartar (onion).' },
     { id: 'udon', en: 'Udon', ja: 'うどん', pic: '🍜', tint: 'n', d: 'Thick, chewy wheat noodles in a hot broth.', r: 1, note: 'The broth is usually bonito (fish) stock. Green onion on top is OK.' },
     { id: 'soba', en: 'Soba', ja: '蕎麦', pic: '🥢', tint: 'n', d: 'Buckwheat noodles, hot in broth or cold with a dipping sauce.', r: 1, note: 'Broth and dipping sauce are usually bonito (fish) stock.' },
     { id: 'ten-zaru', en: 'Ten-zaru soba', ja: '天ざるそば', pic: '🥢', tint: 'n', d: 'Cold soba on a bamboo tray with a side of crisp tempura.', r: 1, note: 'Dip is fish-based; tempura often prawn/fish.' },
@@ -89,14 +89,14 @@
     'katsudon': ['a/ad/Katsudon_001.jpg', 'CC0', 'Ocdp'],
     'karaage': ['e/e6/Chicken_karaage_003.jpg', 'CC0', 'Ocdp'],
     'chicken-nanban': ['8/8b/Chicken_Nanban_Kiyotake_Tonchan.JPG', '', ''],
-    'kushikatsu': ['3/3f/Kushikatsu_-_Shinsekai_%2828289215848%29.jpg', '', ''],
+    'kushikatsu': ['f/f4/KushikatsuDaruma01.jpg', 'CC BY-SA 3.0', 'Aiko99ann'],
     'yakitori': ['1/19/Yakitori_001.jpg', 'CC0', 'Ocdp'],
     'gyudon': ['4/45/Gyuu-don_001.jpg', 'CC0', 'Ocdp'],
     'oyakodon': ['2/29/Oyakodon_003.jpg', 'CC0', 'Ocdp'],
     'okonomiyaki': ['5/59/Okonomiyaki_001.jpg', 'CC BY 2.0', 'ume-y'],
     'monjayaki': ['0/03/Monjayaki_001.JPG', 'CC0', 'Ocdp'],
     'tempura': ['a/af/Tempura_003.jpg', 'CC0', 'Ocdp'],
-    'tendon': ['e/e8/Tendon_%28Tempura_over_rice%29_%40Daikoku-Ya%2C_Asakusa%2C_Tokyo_%286639224619%29.jpg', '', ''],
+    'tendon': ['f/f4/Japan.Tendon.001.jpg', 'CC BY-SA 4.0', 'Keyaki'],
     'ebi-fry': ['a/a8/One_Ebi-fry_%2832680923654%29.jpg', '', ''],
     'udon': ['d/d5/Kake_udon_by_Joe_Jones_in_Tokyo.jpg', 'CC BY 2.0', 'Joe Jones'],
     'soba': ['6/69/Zaru_soba_by_spinachdip.jpg', 'CC BY-SA 2.0', 'spinachdip'],
@@ -111,21 +111,21 @@
     'curry': ['3/3b/Beef_curry_rice_003.jpg', 'CC0', 'Ocdp'],
     'kare-pan': ['3/37/Curry-bun%2Ccurry-pan%2Ckatori-city%2Cjapan.JPG', '', ''],
     'omurice': ['7/70/Omurice_with_Demi-glace_Sause_in_Osaka%2C_Japan.jpg', 'CC0', '高砂の浦'],
-    'napolitan': ['a/ac/Neapolitan%2C_spaghetti_of_Japanese_origin.jpg', '', ''],
+    'napolitan': ['e/e4/Spaghetti_Naporitan_001.jpg', 'CC0', 'Ocdp'],
     'hambagu': ['c/c0/Hamburg_steak_of_Gusto_restaurant.jpg', 'CC BY-SA 4.0', 'Kyu3a'],
-    'menchi-katsu': ['f/f4/Menchi-katsu_%28minced_pork_cutlet%29_with_cheese_source%2C_F%C5%ABmu-d%C5%8D%2C_Sotokanda_2_%28%E3%83%81%E3%83%BC%E3%82%BA%E3%81%BE%E3%81%BF%E3%82%8C%E3%83%A1%E3%83%B3%E3%83%81%2C_%E9%A2%A8%E5%A4%A2%E5%A0%82%2C_%E5%A4%96%E7%A5%9E%E7%94%B02%29_%282011-05-26_13.48.59_by_yuiseki_aoba%29.jpg', '', ''],
+    'menchi-katsu': ['9/96/Minced_beef_cutlet_%288219005748%29.jpg', 'CC BY-SA 2.0', 'pelican'],
     'korokke': ['0/04/Korokke_a1.jpg', '', ''],
     'yakiniku': ['b/b7/Yakiniku_002.jpg', 'CC BY-SA 2.0', 'Jonathan Lin'],
     'shabu': ['b/b0/Shabu-shabu_Sapporo.jpg', 'CC0', '漱石の猫'],
     'sukiyaki': ['d/de/Sukiyaki_in_Yuzawa.jpg', 'CC0', 'Syced'],
     'oden': ['5/52/Oden_by_Mori_Chan.jpg', '', ''],
-    'teppan': ['a/ae/Teppanyaki-Steak.jpg', 'CC BY-SA 3.0', 'Pilzland'],
+    'teppan': ['8/88/Kobe_steak_preparation%2C_in_kobe%2C_01.jpg', 'CC BY-SA 3.0', 'sailko'],
     'gyutan': ['6/64/Gyutan_teishoku.JPG', '', ''],
     'gyoza': ['f/f3/Gyoza_no_Antei_-_3.jpg', 'CC BY-SA 4.0', 'Enming Yan'],
     'onigiri': ['c/c2/Onigiri_001.jpg', 'CC0', 'Ocdp'],
     'tamagoyaki': ['3/31/Tamago_yaki.JPG', 'CC BY-SA 3.0', 'Adriano (it.wikipedia)'],
     'kuro-tamago': ['7/71/Kuro-Tamago.JPG', '', ''],
-    'salmon-grill': ['c/cb/Salt_grilled_salmon_teishoku_-_August_2014.jpg', 'CC BY 3.0', 'nesnad'],
+    'salmon-grill': ['a/ac/Breakfast_of_grilled_salmon%2C_miso_soup_and_rice_by_jetalone.jpg', 'CC BY 2.0', 'jetalone'],
     'salmon-sushi': ['b/b2/Salmon_nigiri_sushi.jpg', 'CC BY-SA 2.0', 'Alpha'],
     'unagi': ['e/e7/Tokyo_Chikuyotei_Unadon01s2100.jpg', 'CC BY 2.5', '663highland'],
     'saba-zushi': ['d/da/Sabazushi_Izuju.jpg', '', ''],
@@ -141,14 +141,14 @@
     'taiyaki': ['9/94/Taiyaki_005.jpg', 'CC0', 'Ocdp'],
     'melonpan': ['0/05/Melon-pan_001.jpg', 'CC0', 'Ocdp'],
     'yaki-imo': ['7/70/Ishi_yaki_imo_by_Kanko.jpg', '', ''],
-    'crepe': ['4/40/Marion_Cr%C3%AApes_in_Harajuku_Takeshita.jpg', 'CC0', 'Syced'],
+    'crepe': ['2/26/Crepe_with_blueberries_and_fresh_cream_in_it_-_2.jpg', 'CC BY-SA 4.0', 'KKPCW'],
     'kakigori': ['2/21/%E3%83%96%E3%83%AB%E3%83%BC%E3%83%99%E3%83%AA%E3%83%BC%E3%83%A8%E3%83%BC%E3%82%B0%E3%83%AB%E3%83%88%E3%81%AE%E3%81%8B%E3%81%8D%E6%B0%B7%EF%BC%88%E6%97%A5%E5%85%89%E8%8C%B6%E5%B1%8B%EF%BC%8920230717-P1028540.jpg', 'CC BY 4.0', 'くろふね'],
-    'pudding': ['1/14/Purin_L_003.jpg', 'Public domain', ''],
+    'pudding': ['0/02/Putchin_Pudding_001.jpg', 'CC0', 'Ocdp'],
     'cheesecake': ['5/59/Souffl%C3%A9-style_cheesecake_001.jpg', 'CC0', 'Ocdp'],
     'souffle-pancakes': ['b/b6/Souffle_Pan_Cake_in_Japan.jpg', '', ''],
     'matcha': ['6/6a/Matcha_green_tea_latte_art.jpg', 'CC BY-SA 2.0', 'Jeff Nelson'],
     'hojicha': ['e/e8/Hojicha_Latte_-_Rawlab_Juice_%26_Tea_2025-03-07.jpg', 'CC0', 'Andy Li'],
-    'amazake': ['2/24/Amazake_%283234812639%29.jpg', '', '']
+    'amazake': ['8/85/Amazake.jpg', 'CC BY-SA 3.0', '']
   };
   var COMMONS = 'https://upload.wikimedia.org/wikipedia/commons/';
   F.photo = function (id) {
@@ -163,35 +163,30 @@
     'Omoide Yokocho': ['yakitori'],
     'Menya Sho Honten': ['ramen-shio'],
     'Fuunji': ['tsukemen'],
-    'Isetan Shinjuku': ['katsusando', 'onigiri', 'cheesecake', 'pudding'],
     'かつ丼 吉兵衛 Yoshibei': ['katsudon'],
-    'Sunshine City restaurant floors': ['tonkatsu', 'tempura', 'shabu'],
-    'Doroyama Shinjuku': ['yakitori', 'shabu'],
-    'Tsukiji Outer Market': ['tamagoyaki', 'salmon-grill', 'onigiri'],
+    'Doroyama Shinjuku': ['yakitori'], // TableCheck: binchotan yakitori; its shabu-shabu is Aichi duck, so no shabu chip
+    'Tsukiji Outer Market': ['tamagoyaki'], // Marutake / Yamacho tamagoyaki stalls (GO TOKYO)
     'Steakhouse Yoshiike': ['teppan'],
     'Yamamoto Mambo': ['okonomiyaki'],
     'Pontocho': ['kaiseki', 'yakitori'],
     'Katsukura Sanjo Honten': ['tonkatsu'],
     'Nishiki Market': ['tamagoyaki', 'mochi'],
     'Kaiseki at Fufu Kyoto': ['kaiseki'],
-    'Ekiben at Kyoto Station': ['onigiri', 'katsusando', 'salmon-grill'],
+    'Ekiben at Kyoto Station': ['onigiri'], // 京 俵むすび弁当 (Walkerplus); no katsu sando or grilled-salmon bento confirmed
     '88 Pachipachi · Yurakucho main shop': ['okonomiyaki'],
-    'Ginza Six': ['katsusando', 'cheesecake', 'pudding'],
-    'Ramen Kamo to Negi · Okachimachi': ['ramen-shio'], // duck-and-green-onion broth: closest catalog food is light (shio / chicken) ramen
-    // Morning coffee + pastry stops (Nic, Dec 8 2026). The catalog has no croissant or toast: melonpan is the closest bakery bread.
-    'Coffee + pastry · RITUEL CAFÉ Lumine Shinjuku': ['melonpan'],
-    'Coffee + pastry · Renoir Hakone-Yumoto': ['cheesecake', 'melonpan'],
-    'Coffee + pastry · Starbucks Odawara Station': ['melonpan'],
-    'Coffee + pastry · Café Tricolore Honten': ['cheesecake', 'pudding']
+    'Ginza Six': ['pudding', 'cheesecake'], // Marlow B2F: beaker purin + basque cheesecake; no katsu sando shop confirmed
+    'Ramen Kamo to Negi · Okachimachi': ['ramen-shio'], // official site: broth is only duck, green onion and water; closest catalog food is light ramen
+    // Morning coffee stops (Nic, Dec 8 2026) have no pick: none of their menus (checked 10 Dec 2026) shows a dish in the
+    // catalog, so a melon-pan or cheesecake photo would promise food they don't sell.
     // The 11 and 12 Jan sit-down lunch blocks have no place yet: they point at these picks, so they aren't picks themselves.
   };
   /* Not in the plan: ideas only, always labelled so, never stops. ask = the one short line for Elly on the pick's face;
-     meal = 'lunch' | 'dinner' or {day: meal}; bib = Michelin Bib Gourmand (2026 Tokyo / Kyoto guide; the 2027 list comes
+     meal = 'lunch' | 'dinner' | 'treat' or {day: meal}; bib = Michelin Bib Gourmand (2026 Tokyo / Kyoto guide; the 2027 list comes
      out 16 Feb 2027, after the trip). hours / book / url / bookUrl sit behind the pick's Details. */
   var MICHELIN = 'https://guide.michelin.com/';
   var IDEAS = [
-    { name: 'Zen Punk Matcha / Cloud Club Matcha', where: 'Higashi-Ginza', days: [20, 21], foods: ['hojicha', 'matcha'], d: 'Tea bars: hojicha for Elly, matcha for Nic.', ask: 'Elly: hojicha, not matcha. Ask what goes in the sweets.' },
-    { name: 'Shibuya Yokocho', where: 'Miyashita Park', days: [13], foods: ['yakitori'], d: 'Food alley of small counters; shio yakitori.', ask: 'Order shio, not tare, and check the chicken is cooked through.' },
+    { name: 'Zen Punk Matcha / Cloud Club Matcha', where: 'Higashi-Ginza', days: [20, 21], foods: ['hojicha', 'matcha'], d: 'Zen Punk: hojicha lattes and matcha (8:00–18:30). Cloud Club: matcha lattes; hojicha not confirmed.', ask: 'Elly: hojicha, not matcha. Ask what goes in the sweets.' },
+    { name: 'Shibuya Yokocho', where: 'Miyashita Park', days: [13], foods: ['yakitori'], d: 'Food alley of small counters; 焼鳥 布袋 does yakitori (salt not stated on the listing).', ask: 'Ask for shio (salt), not tare, and check the chicken is cooked through.' },
     { name: 'Ayagawa', where: 'Ebisu', days: [], foods: ['ramen-shio'], d: 'Old-hen (chicken) broth ramen.', ask: 'Ask about garlic and onion in the broth and oil.' },
     { name: 'Shigetsu 篩月', bib: true, where: 'Arashiyama, inside Tenryu-ji', days: [19], meal: 'lunch', foods: ['yudofu', 'yuba'],
       d: 'Zen temple vegetarian (shojin) courses: sesame tofu, simmered vegetables. 3 min from Keifuku Arashiyama.',
@@ -202,25 +197,52 @@
       hours: 'Mon–Sat 11:30–14:00, 17:30–20:30 · closed Sun', book: 'Phone +81 3-6231-0641 · ¥',
       url: MICHELIN + 'us/en/tokyo-region/tokyo/restaurant/katsuyoshi', ask: 'Ask: well done, no sauce.' },
     { name: 'Ginza Katsukami II 銀座かつかみ弐', bib: true, where: 'Ginza, 3 min from Ginza Stn', days: [19, 20], meal: { 19: 'dinner', 20: 'lunch' }, foods: ['tonkatsu'],
-      d: 'Tonkatsu sets, including rare cuts. 4F 6-8-7 Ginza.',
+      d: 'Tonkatsu, prix fixe only. 4F 6-8-7 Ginza.',
       hours: 'Daily 11:30–14:00, 18:00–21:30', book: 'TableCheck · ¥¥', bookUrl: 'https://www.tablecheck.com/shops/katsukami2',
       url: MICHELIN + 'us/en/tokyo-region/tokyo/restaurant/ginza-katsukami-ii', ask: 'Book it fully cooked (rare cuts can come pink); salt, not sauce.' },
     { name: 'Tonkatsu Sugita とんかつ すぎ田', bib: true, where: 'Kotobuki, Taito (Tawaramachi)', days: [20], meal: 'dinner', foods: ['tonkatsu'],
       d: 'Classic tonkatsu, one Ginza-line stop from Ueno: an alternative to Kamo to Negi. 3-8-3 Kotobuki.',
-      hours: 'Dinner 17:00–20:15 · closed Thu', book: 'Phone +81 3-3844-5529 · ¥',
+      hours: 'Lunch 11:30–13:45, dinner 17:00–20:15 · closed Thu', book: 'Phone +81 3-3844-5529 · ¥',
       url: MICHELIN + 'us/en/tokyo-region/tokyo/restaurant/sugita', ask: 'Ask: well done, no sauce.' },
     { name: 'Torishige 鳥茂', bib: true, where: 'Yoyogi, one stop from Harajuku', days: [12, 13], meal: 'dinner', foods: ['yakitori'],
-      d: 'Pork and chicken skewers. 2-6-5 Yoyogi.',
-      hours: 'Mon–Sat 17:00–24:00 · closed Sun', book: 'Phone +81 3-3379-5188 · ¥¥',
+      d: 'Pork skewers (Michelin lists it as pork), plus stuffed peppers and beef. 2-6-5 Yoyogi.',
+      hours: 'Mon–Sat 17:00–1:00, last order 24:00 · closed Sun', book: 'Phone +81 3-3379-5188 · ¥¥',
       url: MICHELIN + 'en/tokyo-region/tokyo/restaurant/torishige', ask: 'Tare and stuffed peppers may have garlic or onion: salt, well done.' },
     { name: 'Shutei Tanaka', bib: true, where: 'Sumida, a few Tobu stops from Skytree', days: [11], meal: 'dinner', foods: ['yakitori', 'oyakodon'],
-      d: 'Salted-chicken yakitori course that ends in oyakodon. 3-25-7 Sumida.',
+      d: 'Salted-chicken skewer course; the last dish is your choice, oyakodon is one option. 3-25-7 Sumida.',
       hours: '17:30–21:30 (opening on a holiday Monday not checked)', book: 'omakase.in or phone +81 3-3617-6615 · ¥¥',
-      url: MICHELIN + 'en/tokyo-region/tokyo/restaurant/shutei-tanaka', ask: 'Ask: everything fully cooked, the oyakodon egg too.' },
+      url: MICHELIN + 'en/tokyo-region/tokyo/restaurant/shutei-tanaka', ask: 'Ask: everything fully cooked. The oyakodon is egg, so pick another closer.' },
     { name: 'Gombei', bib: true, where: 'Gion, 3 min from Gion-Shijo', days: [17, 18], meal: { 17: 'dinner', 18: 'lunch' }, foods: ['udon'],
-      d: 'Udon: keiran (egg and ginger) or kitsune. 254 Gion-machi Kitagawa.',
+      d: 'Udon: kitsune or tanuki. The famous keiran is egg and ginger, so it is not for Elly. Cash only. 254 Gion-machi Kitagawa.',
       hours: 'Sat–Sun 11:30–19:40 · Mon 11:30–14:40, 17:00–19:40 · closed Thu', book: '¥',
       url: MICHELIN + 'en/kyoto-region/kyoto/restaurant/gombe', ask: 'The broth is fish dashi. Ask.' },
+    /* Ramen (Nic, Dec 10 2026: Elly loves ramen, esp. seared pork belly; not every lunch). Dishes from each shop's menu, 10 Dec 2026. */
+    { name: 'AFURI Harajuku', where: 'Harajuku, 3 min from JR Harajuku', days: [11, 13], meal: 'lunch', foods: ['ramen-shio'],
+      d: 'Yuzu shio ramen: chicken and dashi broth, charcoal-seared chashu, half egg, mizuna, menma, nori. Extra seared chashu slices sold. 3-63-1 Sendagaya.',
+      hours: '10:00–23:00 (Tabelog)', book: 'No reservations', url: 'https://afuri.com/menu/', urlLabel: 'AFURI menu', checked: 'afuri.com/menu, 10 Dec 2026',
+      ask: 'Skip the egg. The broth uses aromatic vegetables: ask about garlic and onion. The kakuni chashu has garlic.' },
+    { name: 'Ichiran Shinjuku', where: 'Shinjuku, late-night backup', days: [9, 12], meal: 'dinner', foods: ['ramen-tonkotsu'],
+      d: 'Tonkotsu (100% pork-bone broth) with pork-belly chashu; you tick an order sheet. Garlic is an add-on. The noodles contain egg and milk.',
+      url: 'https://en.ichiran.com/ramen/allergie.html', urlLabel: 'Ichiran allergy chart', checked: 'Ichiran FAQ + allergy chart, 10 Dec 2026',
+      ask: 'Tick garlic: none. The chart doesn\'t cover garlic or onion in the base, so ask.' },
+    { name: 'Menya Inoichi 麺屋猪一', bib: true, where: 'Kawaramachi, near Pontocho', days: [17], meal: 'dinner', foods: ['ramen-shio'],
+      d: 'Dashi soba with white or dark soy, and a Wagyu soba. Moved: now 542 Ebisunocho, Shimogyo-ku.',
+      hours: '11:00–14:30, 17:30–21:00 · irregular closures', url: MICHELIN + 'en/kyoto-region/kyoto/restaurant/menya-inoichi', checked: 'Michelin + gltjp, 10 Dec 2026',
+      ask: 'Ask what the dashi is made from, and about garlic and onion.' },
+    { name: 'Mugi to Olive', where: 'Ginza, 5 min from Higashi-Ginza A1', days: [21], meal: 'lunch', foods: ['ramen-shio'],
+      d: 'Chicken, niboshi and clam soba. A chicken soba shows in photos, but whether it is clam-free isn\'t confirmed. 6-12-12 Ginza.',
+      hours: '11:00–21:30 · closed Wed', book: 'No reservations', checked: 'Tabelog, 10 Dec 2026',
+      ask: 'Most bowls use clam broth: ask for one with no shellfish, and skip the egg.' },
+    /* Treats Nic asked for (Dec 10 2026): melon pan for Elly, cheesecake for both. */
+    { name: 'Walder ワルダー', where: 'Fuyacho-Rokkaku, 3 min from Nishiki', days: [17, 18], meal: 'treat', foods: ['melonpan'],
+      d: 'Kyoto bakery; its melon pan (¥237 in Aug 2024) is one of its three best-known breads. 452 Sakaicho, Fuyacho-dori.',
+      hours: '9:00–19:00 · closed Thu', checked: 'Retty (Jun 2026) + Yomuno (Aug 2024), 10 Dec 2026',
+      ask: 'Elly: ask if the crust has egg in it.' },
+    { name: 'Mr. CHEESECAKE', where: 'Ginza Six B2F', days: [20], meal: 'treat', foods: ['cheesecake'],
+      d: 'Cheesecake slices with coffee at a 6-seat counter, or to go. On weekdays the café runs 12:30–20:30.',
+      hours: 'Shop 10:30–20:30 · café 12:30–20:30 weekdays', book: 'Walk-in on weekdays (the reserved dessert course is weekends only)',
+      url: 'https://www.timeout.com/tokyo/restaurants/mr-cheesecake', urlLabel: 'Time Out page', checked: 'Ginza Six shop page + Time Out, 10 Dec 2026',
+      ask: 'Plain cheesecake; ask what is in the flavoured ones.' },
     { name: 'Tonkatsu Hinata', bib: true, where: 'Takadanobaba, 2 stops from Shinjuku', days: [9, 12], foods: ['tonkatsu'],
       d: 'Tonkatsu. 2-13-9 Takadanobaba.',
       hours: 'Tue–Sat 11:00–14:30, 17:00–20:00 · closed Sun, Mon', book: 'Phone +81 3-6380-2424 · ¥',
@@ -367,7 +389,8 @@
       h += '<p class="fd-pk-s">' + esc(x.d) + '</p>';
       if (x.hours) h += '<p class="fd-kv"><b>Hours</b> ' + esc(x.hours) + '</p>';
       if (x.book) h += '<p class="fd-kv"><b>Booking</b> ' + (x.bookUrl ? '<a href="' + esc(x.bookUrl) + '" target="_blank" rel="noopener">' + esc(x.book) + '</a>' : esc(x.book)) + '</p>';
-      if (x.url) h += '<p class="fd-kv"><a href="' + esc(x.url) + '" target="_blank" rel="noopener">Michelin Guide page</a></p>';
+      if (x.url) h += '<p class="fd-kv"><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.urlLabel || 'Michelin Guide page') + '</a></p>';
+      if (x.checked) h += '<p class="fd-kv"><b>Menu checked</b> ' + esc(x.checked) + '</p>';
     }
     h += chipsHTML(p.foods);
     var risky = p.foods.map(function (id) { return BY_ID[id]; }).filter(function (f) { return f.r && f.note; });
