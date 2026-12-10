@@ -89,7 +89,6 @@ window.APP_CONFIG = {
       '17|Katsukura Sanjo Honten': { extra: 10, skipAfter: '8:15 PM', note: 'last order 8:30 PM' },
       '18|Pokémon Center Kyoto': { extra: 20, skipAfter: '10:15 AM' },
       '20|GINZA RASIN · Chuo-dori': { extra: 20, skipAfter: '12:20 PM' }, '20|Other 4-chome dealers': { extra: 45, skipAfter: '5:00 PM' },
-      '20|HARUTA · LUMINE Yurakucho': { extra: 15, skipAfter: '8:15 PM' },
       '21|Tokyo Station Character Street': { extra: 44, skipAfter: '11:15 AM', note: 'replaces EDOYA; 1:10 PM train is fixed' }
     }
   },

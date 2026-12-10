@@ -111,7 +111,8 @@
         var h = hits[0], at = h.i, n = 1;
         if (at > 0 && h.arr[at - 1].kind === 'walk') { at--; n = 2; }
         h.arr.splice(at, n);
-        if (!h.b.items.some(function (x) { return x.kind === 'stop' || (x.kind === 'party' && x.items && x.items.length); })) day.blocks.splice(day.blocks.indexOf(h.b), 1);
+        // keepBlock: the block's other items (e.g. an if-it-goes-wrong note) stay, under the block's heading
+        if (!m.keepBlock && !h.b.items.some(function (x) { return x.kind === 'stop' || (x.kind === 'party' && x.items && x.items.length); })) day.blocks.splice(day.blocks.indexOf(h.b), 1);
       }
       report.push({ id: m.id, dropped: ok, found: hits.length });
     });
