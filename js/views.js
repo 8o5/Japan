@@ -69,13 +69,16 @@
     }).join('');
   }
   function stopHTML(s) {
-    var cls = 'stop ' + s.variant + (s.optional ? ' opt' : '') + (s.moved ? ' moved' : '');
+    var mk = myMark(s), cls = 'stop ' + s.variant + (s.optional ? ' opt' : '') + (s.moved ? ' moved' : '') + (mk ? ' is-' + mk : '');
     var st = s.status ? '<span class="st st-' + esc(s.status.kind) + '">' + (STATUS_IC[s.status.kind] ? ic(STATUS_IC[s.status.kind]) : '') + esc(s.status.text) + '</span>' : '';
-    if (s.optional) st = '<span class="s-pills">' + st + OPT_PILL + '</span>';
-    var ti = R.typeIcon(s.typeLabel);
+    if (s.optional || mk) st = '<span class="s-pills">' + st + (s.optional ? OPT_PILL : '') + (mk ? markPill(mk) : '') + '</span>';
+    if (s._uid) BY_UID[s._uid] = s;
+    var ti = R.typeIcon(s.typeLabel), mb = ctlBtn(s);
     var h = '<article class="' + cls + '"><div class="s-top"><div><h3 class="s-name">' + V.nameBtn(s) + '</h3>' +
-      (s.typeLabel || s._upd ? '<p class="s-what">' + (ti ? ic(ti) : '') + esc(s.typeLabel || '') + (s._upd ? ' ' + updTag(s) : '') + '</p>' : '') + '</div>' + st + '</div>';
+      (s.typeLabel || s._upd ? '<p class="s-what">' + (ti ? ic(ti) : '') + esc(s.typeLabel || '') + (s._upd ? ' ' + updTag(s) : '') + '</p>' : '') + '</div>' + (mb ? '<span class="s-right">' + st + mb + '</span>' : st) + '</div>';
     if (s.action) h += '<p class="s-act">' + esc(s.action) + '</p>';
+    var myNote = s._day && T.mine ? T.mine.note(s._day, s.name) : '';
+    if (myNote) h += '<p class="s-mynote"><span class="s-mynote-k">' + ic('📝') + 'My note</span>' + esc(myNote) + '</p>';
     if (s.flags && s.flags.length) h += '<div class="fls">' + flagsHTML(s.flags) + '</div>';
     if (s.getThere) h += '<p class="s-get">' + ic('📍') + '<b>' + esc(s.getThere.label) + '</b> ' + s.getThere.html + '</p>';
     // boarding lines not already printed by the day's start note or the route card right before
@@ -95,6 +98,32 @@
     if (nav || links.length || qb) h += '<div class="s-links">' + nav + qb + links.map(linkHTML).join('') + '</div>';
     if (s.details && s.details.length) h += '<div class="more-b s-print">' + rowsHTML(s.details) + '</div>';
     return h + '</article>';
+  }
+  /* ---------------- this phone's own marks (js/mine.js): done / skipped, my note, the ••• button ---------------- */
+  function myMark(s) { return s._day && T.mine ? T.mine.mark(s._day, s.name) : null; }
+  var MARK_TXT = { done: 'Done', skip: 'Skipped' };
+  function markPill(mk) { return '<span class="mk-pill mk-' + mk + '">' + (mk === 'done' ? '✓ ' : '') + MARK_TXT[mk] + '</span>'; }
+  V.markPill = markPill;
+  function ctlBtn(s) {
+    if (!s._uid || !s._day) return '';
+    return '<button type="button" class="s-ctl" data-act="stopctl" data-k="' + esc(s._uid) + '" aria-haspopup="dialog" aria-label="Done, skip or note: ' + esc(s.name) + '">' +
+      '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5.5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg></button>';
+  }
+  /* A stop skipped on this phone folds like an optional one (or is hidden, in Settings); an optional stop folds,
+     shows in full, or is hidden, per Settings. A hidden stop takes the walk line in front of it along. */
+  function stopHidden(it) {
+    if (!it || it.kind !== 'stop' || !T.mine) return false;
+    var mk = myMark(it);
+    if (mk === 'skip') return T.mine.pref('skipView') === 'hide';
+    return !!it.optional && !foldOff && !mk && T.mine.pref('optView') === 'hide';
+  }
+  function visible(items) { return items.filter(function (x, i) { return !stopHidden(x) && !(x.kind === 'walk' && stopHidden(items[i + 1])); }); }
+  function skipFoldHTML(s) {
+    var ti = R.typeIcon(s.typeLabel);
+    return '<details class="opt-fold skip-fold"><summary class="opt-row" aria-label="Skipped: ' + esc(s.name) + '. Show the stop">' +
+      '<span class="opt-row-t"><span class="opt-row-n">' + esc(s.name) + '</span>' + (s.typeLabel ? '<span class="opt-row-w">' + (ti ? ic(ti) : '') + esc(s.typeLabel) + '</span>' : '') + '</span>' +
+      '<span class="opt-row-h">Skipped</span>' +
+      '<span class="opt-row-k" aria-hidden="true"></span></summary>' + stopHTML(s) + '</details>';
   }
   /* An optional stop folds to one quiet line (name + what it is); tap it to open the full card. Same words as the card. */
   var foldOff = false; /* inside an optional block (already a fold of its own) stops show as full cards */
@@ -201,7 +230,8 @@
   function itemHTML(it) {
     switch (it.kind) {
       case 'stop':
-        return '<div class="it rv' + (it.optional ? ' is-opt' : '') + '" id="' + it._uid + '"><p class="it-t">' + esc(it.time) + '</p><div class="it-c">' + (it.optional && !foldOff ? optFoldHTML(it) : stopHTML(it)) + '</div></div>';
+        var mk = myMark(it), optFold = it.optional && !foldOff && !mk && !(T.mine && T.mine.pref('optView') === 'show');
+        return '<div class="it rv' + (it.optional ? ' is-opt' : '') + (mk ? ' is-' + mk : '') + '" id="' + it._uid + '"><p class="it-t">' + esc(it.time) + '</p><div class="it-c">' + (mk === 'skip' ? skipFoldHTML(it) : optFold ? optFoldHTML(it) : stopHTML(it)) + '</div></div>';
       case 'route':
         return '<div class="it route-it rv" id="' + it._uid + '"><p class="it-t">' + ic('🚆') + esc(it.time) + '</p><div class="it-c route">' + (it.head ? '<p class="route-h">' + esc(it.head) + '</p>' : '') +
           it.legs.map(function (l) { return '<div class="leg">' + stepsHTML(l.html, 'leg') + (l.rail ? railHTML(l.rail) : '') + '</div>'; }).join('') + '</div></div>';
@@ -222,7 +252,7 @@
           else if (!(x.kind === 'walk' && nx && nx.kind === 'stop' && P.shared(nx))) own.push(x);
         });
         return '<div class="party p-' + esc(it.party) + '" data-party="' + esc(it.party) + '"><p class="party-h"><span class="who w-' + esc(it.party) + '">' + esc(it.who) + '</span>' + esc(it.heading) + '</p>' +
-          own.map(itemHTML).join('') + '</div>' +
+          visible(own).map(itemHTML).join('') + '</div>' +
           (both.length ? '<div class="party p-both"><p class="party-h"><span class="who">Nic + Elly</span>Together</p>' + both.map(itemHTML).join('') + '</div>' : ''); // GEN: "Together" label
       default:
         return '<div class="it full prose">' + (it.html || '') + '</div>';
@@ -268,7 +298,7 @@
       (d.first.more ? '<details class="more"><summary>Details</summary><div class="more-b">' + d.first.more + '</div></details>' : '') + '</section>';
     d.blocks.forEach(function (b) {
       foldOff = !!b.optional;
-      var inner = '<div class="tl">' + b.items.map(itemHTML).join('') + '</div>';
+      var inner = '<div class="tl">' + visible(b.items).map(itemHTML).join('') + '</div>';
       foldOff = false;
       if (b.optional) h += '<details class="blk opt"><summary><span class="ok">' + esc(b.optKey) + '</span><span>' + esc(b.heading) + '</span></summary>' + inner + '</details>';
       else h += '<section class="blk' + (allOptional(b) ? ' blk-allopt' : '') + '"><h2 class="blk-h">' + esc(b.heading) + (allOptional(b) ? ' ' + OPT_PILL : '') + '</h2>' + inner + '</section>';
@@ -413,7 +443,11 @@
       var inner = ic(icon) + '<span class="more-t">' + esc(t) + (sub ? '<span class="more-s">' + esc(sub) + '</span>' : '') + '</span><span class="chev" aria-hidden="true">›</span>';
       return act ? '<button type="button" class="row-link more-r" data-act="' + act + '" aria-haspopup="dialog">' + inner + '</button>' : '<a class="row-link more-r" href="' + href + '">' + inner + '</a>';
     }
+    var nAsk = T.mine ? T.mine.asks().length : 0, nChg = T.control ? T.control.changes().length : 0;
     return '<header class="p-hero"><h1 class="p-title">More</h1></header><nav class="more-l" aria-label="More pages">' +
+      row('#mine', '🎛️', 'My controls', nAsk ? nAsk + ' change request' + (nAsk === 1 ? '' : 's') + ' to send · settings, marks, backup' : 'Settings, done and skipped, notes, requests, backup') +
+      row('#changes', '🕘', 'What changed', nChg + ' changes to the plan, newest first') +
+      row('', '🔎', 'Search', 'Every stop, your notes, booking refs', 'search') +
       row('#bookings', '🎫', 'Bookings', 'Booking refs, windows, to-dos') +
       row('#trip', '🗓️', 'The trip at a glance', 'Hotels, cities, every day') +
       row('#prep', '🧳', 'Prep', 'Bags, tax-free, allergy card') +

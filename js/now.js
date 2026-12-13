@@ -23,7 +23,11 @@
   function whoAmI() { var w = null; try { w = (localStorage.getItem('jp27.who') || '').replace(/"/g, ''); } catch (e) {} return w === 'nic' || w === 'elly' ? w : null; } // raw string, written by backend.js
   N.partyPick = function () { return LS.get('party', null) || whoAmI() || 'all'; }; // a phone linked as Elly opens in her lane
   N.partyMe = function () { var p = N.partyPick(); return p === 'nic' || p === 'elly' ? p : null; };
-  var mine = N.mine = function (day) { var w = N.partyMe(); return (P.stops[day] || []).filter(function (s) { return !w || !s.party || s.party === w; }); };
+  /* Marks set on this phone (js/mine.js): a skipped stop leaves Now/Next/Later and the time budget here; a done stop
+     stops being "now" and can't be "next". Nothing changes on other phones or in the push nudges. */
+  function markOf(s) { return T.mine ? T.mine.mark(s.day, s.stop.name) : null; }
+  N.markOf = markOf;
+  var mine = N.mine = function (day) { var w = N.partyMe(); return (P.stops[day] || []).filter(function (s) { return (!w || !s.party || s.party === w) && markOf(s) !== 'skip'; }); };
   var sortTimed = N.sortTimed = function (list) { return list.filter(function (s) { return s.t != null; }).sort(function (a, b) { return a.t - b.t; }); }; // timed stops, by time
   var timed = N.timed = function (day) { return sortTimed(mine(day)); };
 
@@ -45,10 +49,13 @@
     if (t >= end) return { phase: 'post', t: t };
     var td = N.tripDayAt(t) || (t < jstAt(DAYS[0], 0) ? DAYS[0] : DAYS[DAYS.length - 1]);
     var cn = N.curNext(timed(td), t), last = cn.last, next = cn.next, nextDay = td;
-    if (!next) { var k = DAYS.indexOf(td) + 1; if (k < DAYS.length) { nextDay = DAYS[k]; next = timed(nextDay)[0] || null; } }
+    if (cn.cur && markOf(cn.cur) === 'done') cn.cur = null;
+    function notDone(s) { return markOf(s) !== 'done'; }
+    if (next && !notDone(next)) next = timed(td).filter(function (s) { return s.t > t && notDone(s); })[0] || null;
+    if (!next) { var k = DAYS.indexOf(td) + 1; if (k < DAYS.length) { nextDay = DAYS[k]; next = timed(nextDay).filter(notDone)[0] || null; } }
     var ord = mine(td), from = last ? ord.indexOf(last) + 1 : 0, to = next && nextDay === td ? ord.indexOf(next) : ord.length;
     var hr = jst(t).h + jst(t).mi / 60;
-    var later = hr >= 22 ? [] : ord.slice(from, to < 0 ? ord.length : to).filter(function (s) { return s.t == null && !s.stop.optional && !s.stop.moved && !s.ob && !softOver(s.stop.time, hr) && !limitOver(s.stop.time, s.day, t) && !R.isBag(s.stop); }).slice(0, 8);
+    var later = hr >= 22 ? [] : ord.slice(from, to < 0 ? ord.length : to).filter(function (s) { return s.t == null && !s.stop.optional && !s.stop.moved && !s.ob && !softOver(s.stop.time, hr) && !limitOver(s.stop.time, s.day, t) && !R.isBag(s.stop) && markOf(s) !== 'done'; }).slice(0, 8);
     return { phase: 'trip', t: t, day: td, cur: cn.cur, next: next, nextDay: nextDay, later: later,
       flying: td === DAYS[0] && !last, home: !next && td === DAYS[DAYS.length - 1] ? end : null };
   };

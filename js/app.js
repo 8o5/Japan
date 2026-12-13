@@ -3,7 +3,7 @@
    { renderLive, now, ls, state, ready, provideData(d, opts), _pending } + the 'jp27:ready' event. */
 (function (T) {
   'use strict';
-  var P = T.plan, N = T.nowModel, V = T.views, C = T.nowcard, W = T.weather, LS = T.LS, CFG = T.CFG, RT = T.router;
+  var P = T.plan, N = T.nowModel, V = T.views, R = T.reading, M = T.mine, K = T.control, C = T.nowcard, W = T.weather, LS = T.LS, CFG = T.CFG, RT = T.router;
   var $ = T.$, $$ = T.$$, esc = T.esc, now = T.now, reduceMotion = T.reduceMotion;
   var A = T.app = {};
 
@@ -34,7 +34,7 @@
       if (P.days.indexOf(md) < 0) md = defaultDay();
       return { view: 'map', day: md };
     }
-    if (/^(bookings|watch|prep|sources|trip|food|more)$/.test(h)) return { view: h };
+    if (/^(bookings|watch|prep|sources|trip|food|more|mine|changes)$/.test(h)) return { view: h };
     if (h === 'today') return { view: 'day', day: defaultDay(), today: true };
     return { view: 'day', day: RT.lastDay || defaultDay() };
   }
@@ -93,6 +93,12 @@
     } else if (ROUTE.view === 'more') {
       v.innerHTML = V.moreHTML();
       document.title = 'More · ' + title;
+    } else if (ROUTE.view === 'mine') {
+      v.innerHTML = K.mineHTML();
+      document.title = 'My controls · ' + title;
+    } else if (ROUTE.view === 'changes') {
+      v.innerHTML = K.changesHTML();
+      document.title = 'What changed · ' + title;
     } else {
       var p = P.panel(ROUTE.view);
       v.innerHTML = V.panelHTML(p);
@@ -124,7 +130,7 @@
     $$('[data-view]').forEach(function (a) {
       var k = a.getAttribute('data-view');
       cur(a, k === 'today' ? isToday : k === 'trip' ? (ROUTE.view === 'trip' || (ROUTE.view === 'day' && !isToday))
-        : k === 'more' ? /^(more|bookings|watch|prep|sources)$/.test(ROUTE.view) : k === ROUTE.view);
+        : k === 'more' ? /^(more|bookings|watch|prep|sources|mine|changes)$/.test(ROUTE.view) : k === ROUTE.view);
     });
     $$('#strip a, #rail a[data-day]').forEach(function (a) {
       var n = a.getAttribute('data-day');
@@ -311,8 +317,82 @@
     foodtab: function (a) { T.food.tab = a.getAttribute('data-tab'); repaintFood(); },
     foodwho: function (a) { T.food.setRater(a.getAttribute('data-who')); repaintFood(); },
     foodset: function (a) { rateFood(a.getAttribute('data-food'), +a.getAttribute('data-v')); },
+    /* My controls (js/mine.js + js/control.js): marks, notes, requests, settings, backup. All on this phone only. */
+    search: function () { openSearch(); },
+    stopctl: function (a, e) { e.preventDefault(); e.stopPropagation(); openStopCtl(a.getAttribute('data-k')); },
+    mark: function (a) {
+      var s = V.stopByKey(ctlKey); if (!s) return;
+      var v = a.getAttribute('data-v') || null;
+      M.setMark(s._day, s.name, v); closeSheet($('#ctlsheet')); repaintInPlace();
+      T.toast((v === 'done' ? 'Done' : v === 'skip' ? 'Skipped on this phone' : 'Back to planned') + ' · ' + R.shortName(s.name));
+    },
+    unmark: function (a) { M.setMark(+a.getAttribute('data-day'), a.getAttribute('data-name'), null); repaintInPlace(); },
+    clearmarks: function (a) {
+      if (a.getAttribute('data-armed') !== '1') { a.setAttribute('data-armed', '1'); a.textContent = 'Tap again to clear every mark'; return; }
+      M.clearMarks(); repaintInPlace(); T.toast('Marks cleared');
+    },
+    savenote: function () {
+      var s = V.stopByKey(ctlKey), t = $('#note-in'); if (!s || !t) return;
+      M.setNote(s._day, s.name, t.value); K.reindex(); closeSheet($('#ctlsheet')); repaintInPlace();
+      T.toast(t.value.trim() ? 'Note saved on this phone' : 'Note removed');
+    },
+    addask: function (a) {
+      var inSheet = !!a.closest('#ctlsheet'), t = $(inSheet ? '#ask-in' : '#ask-new'); if (!t || !t.value.trim()) { if (t) t.focus(); return; }
+      var day = a.hasAttribute('data-day') ? +a.getAttribute('data-day') : null;
+      M.addAsk(day, a.getAttribute('data-name') || '', t.value);
+      T.toast('Request saved · ' + M.asks().length + ' to send');
+      if (inSheet) { var s = V.stopByKey(ctlKey); if (s) $('#ctl-b').innerHTML = K.stopSheetHTML(s); } else repaintInPlace();
+    },
+    dropask: function (a) { M.dropAsk(a.getAttribute('data-id')); repaintInPlace(); },
+    copyasks: function (a) { copyText(M.asksText(), a, 'Copied. Paste it to Claude'); },
+    backup: function (a) { copyText(M.backup(), a, 'Backup copied. Keep it in Notes'); },
+    restore: function () {
+      var t = $('#bak-in'); if (!t || !t.value.trim()) return;
+      var n = M.restore(t.value.trim());
+      if (n < 0) { T.toast('That isn’t a planner backup'); return; }
+      applyPrefs(); A.setTheme(LS.get('theme', 'auto')); K.reindex(); repaintInPlace(); T.toast('Restored ' + n + (n === 1 ? ' item' : ' items'));
+    },
+    pref: function (a) {
+      var k = a.getAttribute('data-k'), v = a.getAttribute('data-v');
+      if (k === 'optView' || k === 'skipView') M.setPref(k, v);
+      else if (k === 'hideUpd') { M.setPref('hideUpd', v === 'hide'); applyPrefs(); }
+      else if (k === 'mapOpt') LS.set('mapOpt', v === 'on');
+      else if (k === 'party') { LS.set('party', v); C.renderLive(); }
+      else if (k === 'theme') { LS.set('theme', v); A.setTheme(v); }
+      repaintInPlace();
+    },
+    chgsort: function (a) { K.chg.sort = a.getAttribute('data-v'); repaintInPlace(); },
+    chgday: function (a) { K.chg.day = a.getAttribute('data-v'); repaintInPlace(); },
     foodclear: function (a) { rateFood(a.getAttribute('data-food'), null); var t = $('#food-' + a.getAttribute('data-food') + ' .fr-track'); if (t) t.focus(); }
   };
+  /* Re-draw the view on screen after a change on this phone. Same route, so paint() keeps the scroll position. */
+  function repaintInPlace() { var y = window.scrollY; RT.quiet = true; render(); RT.quiet = false; window.scrollTo(0, y); }
+  function applyPrefs() { document.documentElement.classList.toggle('hide-upd', !!M.pref('hideUpd')); }
+  var ctlKey = null;
+  function openStopCtl(k) {
+    var d = $('#ctlsheet'), s = V.stopByKey(k); if (!d || !s) return;
+    ctlKey = k; d.classList.remove('is-srch');
+    $('#ctl-h').textContent = s.name;
+    $('#ctl-b').innerHTML = K.stopSheetHTML(s);
+    d.querySelector('.sheet-in').scrollTop = 0;
+    showSheet(d);
+  }
+  function openSearch() {
+    var d = $('#ctlsheet'); if (!d) return;
+    ctlKey = null; d.classList.add('is-srch');
+    $('#ctl-h').textContent = 'Search';
+    $('#ctl-b').innerHTML = '<input type="search" id="srch-in" class="ctl-in" placeholder="Stop, place, note or booking ref" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search the plan" aria-controls="srch-r"><div id="srch-r" aria-live="polite">' + K.searchResults('') + '</div>';
+    var inp = $('#srch-in');
+    inp.addEventListener('input', function () { $('#srch-r').innerHTML = K.searchResults(inp.value); });
+    showSheet(d);
+    setTimeout(function () { inp.focus(); }, 60);
+  }
+  A.openSearch = openSearch;
+  function copyText(v, btn, msg) {
+    if (!v) return;
+    var done = function () { T.toast(msg); }, fail = function () { legacyCopy(v, done); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done, fail); else fail();
+  }
   /* ---------------- Food view (#food): re-draw in place (keeps the scroll), rate, drag the sliders ---------------- */
   function repaintFood() { if (RT.route.view === 'food') { $('#view').innerHTML = T.food.html(); reveal(); } }
   function rateFood(id, v) { T.food.set(T.food.rater(), id, v); T.food.paintCard(id); }
@@ -353,6 +433,7 @@
     if (!a) return;
     if (a.hasAttribute('data-jump') && a.getAttribute('data-jump')) { // links to a stop: scroll to it after the route renders
       RT.pendingJump = a.getAttribute('data-jump');
+      var inSheet = a.closest('dialog.sheet'); if (inSheet) closeSheet(inSheet); // search results, the stop sheet's links
       if (location.hash === a.getAttribute('href')) { e.preventDefault(); render(); }
       return;
     }
@@ -375,14 +456,14 @@
   /* theme: auto → light → dark (jp27.theme; index.html applies it before first paint) */
   function themeButton() {
     var tb = $('#themebtn'), modes = ['auto', 'light', 'dark'];
-    function setTheme(m) {
+    var setTheme = A.setTheme = function (m) {
       if (m === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', m);
       tb.setAttribute('aria-label', 'Appearance: ' + m + '. Tap to change'); tb.title = 'Appearance: ' + m; tb.setAttribute('data-mode', m);
       $$('meta[name="theme-color"]').forEach(function (x) {
         var dark = m === 'auto' ? /dark/.test(x.getAttribute('media') || '') : m === 'dark';
         x.setAttribute('content', dark ? '#15110E' : '#FBF7F1');
       });
-    }
+    };
     setTheme(LS.get('theme', 'auto'));
     tb.addEventListener('click', function () { var m = modes[(modes.indexOf(LS.get('theme', 'auto')) + 1) % 3]; LS.set('theme', m); setTheme(m); T.toast('Appearance: ' + { auto: 'Automatic', light: 'Light', dark: 'Dark' }[m]); });
   }
@@ -395,6 +476,8 @@
     foodSliders();
     $('#dietbtn').addEventListener('click', openDiet);
     $('#mebtn').addEventListener('click', function () { openInfo('me'); });
+    $('#srchbtn').addEventListener('click', openSearch);
+    applyPrefs();
     document.addEventListener('click', onCopyClick);
     document.addEventListener('click', function (e) { if (e.target.matches && e.target.matches('dialog.sheet')) closeSheet(e.target); }); // backdrop tap
     document.addEventListener('cancel', function (e) { if (e.target.matches && e.target.matches('dialog.sheet')) { e.preventDefault(); closeSheet(e.target); } }, true);
