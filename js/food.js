@@ -323,7 +323,7 @@
   ];
   /* A meal already covered by a booking (Nic, Dec 8 2026): that day's other dinner stops and dinner ideas leave Picks,
      and a one-line row points at the booking. The plan and the day view are untouched. */
-  var COVERED = { 10: { meal: 'dinner', stop: 'Chiikawa Restaurant' } };
+  var COVERED = { 10: { meal: 'dinner', stop: 'Din Tai Fung Ikebukuro (Tobu 13F)' } };
   /* a short note under one day's heading in Picks */
   var DAY_NOTE = { 15: 'Michelin lists no Hakone restaurants (hotels only).' };
   function ideaMeal(x, d) { return x.meal && typeof x.meal === 'object' ? x.meal[d] || '' : x.meal || ''; }

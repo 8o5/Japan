@@ -30,7 +30,7 @@ window.APP_CONFIG = {
       ['museum|observation|deck|tower|shrine|temple|valley', 60], ['market', 60], ['workshop|salon|spa', 90], ['store|shop|dealer|boutique|mall', 30]],
     stay: {
       '10|uba COFFEE': 45, '10|JINS Shinjuku': 40, '10|ASICS FLAGSHIP SHINJUKU': 40, '10|Hiroki Kikuchi · bespoke workshop': 90,
-      '10|Nakano Broadway': 60, '10|Daily Chiko': 15, '10|Animate Ikebukuro': 30, '10|Chiikawa Restaurant': 60,
+      '10|Nakano Broadway': 60, '10|Daily Chiko': 15, '10|Animate Ikebukuro': 30, '10|Din Tai Fung Ikebukuro (Tobu 13F)': 90,
       '10|L.H.P Ikebukuro PARCO': 20, '10|かつ丼 吉兵衛 Yoshibei': 45, '10|Sunshine City restaurant floors': 0,
       '11|Daruma Jeans': 60, '11|BEAMS Harajuku': 45, '11|SNOOPY TOWN Solamachi': 30, '11|CAPPINESS Oshiage': 35,
       '12|ASSORT Tokyo': 150, '12|Head spa · ASSORT': 0, '12|Koffee Mameya': 20, '12|STRASBURGO Minami-Aoyama': 30,
