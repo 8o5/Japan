@@ -100,3 +100,24 @@
 .fd-ph figcaption a{color:#fff;text-decoration:none}
 .fd-ph + .fd-top{grid-template-columns:minmax(0,1fr)}
 .fd-ph + .fd-top .fd-pic{display:none}
+/* Rate list controls (12 Dec 2026): search, Sort / Show selects, type chips that scroll sideways, the count line */
+.fd-tools{margin:16px 0 0;display:grid;gap:10px;min-width:0}
+.fd-q input{display:block;width:100%;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line-2);background:var(--card);color:var(--ink);font:inherit;font-size:max(1rem,16px)}
+.fd-q input::placeholder{color:var(--ink-3)}
+.fd-q input:focus-visible,.fd-sel select:focus-visible{outline:3px solid var(--indigo);outline-offset:2px}
+.fd-sels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fd-sel{display:grid;gap:3px;min-width:0}
+.fd-sel span{font-size:.765rem;font-weight:700;color:var(--ink-2);padding-left:4px}
+.fd-sel select{width:100%;min-width:0;min-height:44px;border-radius:999px;border:1px solid var(--line-2);background:var(--card);color:var(--ink);padding:0 12px;font:inherit;font-size:max(1rem,16px);text-overflow:ellipsis}
+.fd-cats{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 -2px;padding:2px;-webkit-overflow-scrolling:touch}
+.fd-cats::-webkit-scrollbar{display:none}
+.fd-cats button{flex:none;font:inherit;font-size:.824rem;font-weight:600;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line-2);background:var(--card);color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.fd-cats button .muted{font-weight:500}
+.fd-cats button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.fd-cats button[aria-pressed="true"] .muted{color:inherit;opacity:.75}
+.fd-count{margin:12px 0 0}
+.fd-count .linkish{font:inherit;font-weight:700;color:var(--accent);background:none;border:0;padding:0;min-height:0;cursor:pointer;text-decoration:underline}
+.fd-empty{margin:18px 0;padding:18px;border-radius:var(--r-md);background:var(--canvas-2);color:var(--ink-2);text-align:center;font-weight:600}
+.fd-gh{margin:22px 0 0}
+.fd-on{margin:6px 0 0;font-size:.794rem;line-height:1.4;color:var(--ink-2);overflow-wrap:anywhere}
+.fd-on a{color:var(--ink);font-weight:600}

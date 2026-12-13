@@ -13,13 +13,13 @@
      tint: tile colour family (s savoury · n noodles · f fish · w sweet · t tea) */
   F.CATALOG = [
     { id: 'tonkatsu', en: 'Tonkatsu', ja: 'とんかつ', pic: '🐖', tint: 's', d: 'Breaded, deep-fried pork cutlet with shredded cabbage and rice.', r: 1, note: 'Tonkatsu sauce is usually made with onion and garlic: have it without sauce.' },
-    { id: 'katsudon', en: 'Katsudon', ja: 'カツ丼', pic: '🍚', tint: 's', d: 'Pork cutlet simmered with egg in a sweet soy broth over rice.', r: 1, note: 'Normally simmered with sliced onion. Ask for no onion (玉ねぎ抜き) or skip.' },
+    { id: 'katsudon', en: 'Katsudon', ja: 'カツ丼', pic: '🍚', tint: 's', d: 'Pork cutlet simmered with egg in a sweet soy broth over rice.', r: 2, note: 'The cutlet is simmered in beaten egg, usually with onion. Sauce katsudon (ソースカツ丼) has no egg: see that card.' },
     { id: 'karaage', en: 'Karaage', ja: '唐揚げ', pic: '🍗', tint: 's', d: 'Japanese fried chicken, juicy bite-size pieces.', r: 1, note: 'The marinade often has garlic and ginger. Ask.' },
     { id: 'chicken-nanban', en: 'Chicken nanban', ja: 'チキン南蛮', pic: '🍗', tint: 's', d: 'Fried chicken dipped in sweet vinegar, topped with tartar sauce.', r: 1, note: 'Tartar usually has onion/pickles; ask for it without tartar.' },
     { id: 'kushikatsu', en: 'Kushikatsu', ja: '串カツ', pic: '🍢', tint: 's', d: 'Breaded, deep-fried skewers of meat and veg with a dipping sauce.', r: 1, note: 'Sauce often has onion/garlic; pick meat/veg skewers, ask about sauce.' },
     { id: 'yakitori', en: 'Yakitori, salt (shio)', ja: '焼き鳥（塩）', pic: '🍢', tint: 's', d: 'Chicken skewers grilled over charcoal, seasoned with salt.', r: 1, note: 'Order shio, not tare. Check the chicken is cooked through; some places serve it pink.' },
     { id: 'gyudon', en: 'Gyudon', ja: '牛丼', pic: '🐮', tint: 's', d: 'Thin-sliced beef simmered in sweet soy over rice (Yoshinoya, Sukiya).', r: 2, note: 'Onion is cooked into the beef. Hard to avoid.' },
-    { id: 'oyakodon', en: 'Oyakodon', ja: '親子丼', pic: '🥚', tint: 's', d: 'Chicken and egg simmered together over rice.', r: 1, note: 'Usually has onion, and the egg is often left soft. Ask.' },
+    { id: 'oyakodon', en: 'Oyakodon', ja: '親子丼', pic: '🥚', tint: 's', d: 'Chicken and egg simmered together over rice.', r: 2, note: 'Chicken bound in egg (often left soft), usually with onion.' },
     { id: 'okonomiyaki', en: 'Okonomiyaki', ja: 'お好み焼き', pic: '🥞', tint: 's', d: 'Savoury cabbage pancake cooked on a hot griddle.', r: 1, note: 'Skip the sauce and the mayo. Some batters have seafood. Ask.' },
     { id: 'monjayaki', en: 'Monjayaki', ja: 'もんじゃ焼き', pic: '🍳', tint: 's', d: 'Runny Tokyo griddle dish, eaten off tiny spatulas.', r: 1, note: 'The batter is seasoned with sauce and often has seafood. Ask.' },
     { id: 'tempura', en: 'Tempura', ja: '天ぷら', pic: '🍤', tint: 'f', d: 'Light, crisp battered prawns, fish and vegetables.', r: 1, note: 'Prawn is fine for Elly; skip the fish pieces and the onion fritters (kakiage).' },
@@ -51,8 +51,8 @@
     { id: 'gyutan', en: 'Gyutan', ja: '牛タン', pic: '🥩', tint: 's', d: 'Thick-cut grilled beef tongue with barley rice and oxtail soup.', r: 1, note: 'Grilled through, salt-seasoned; some marinades use garlic, ask.' },
     { id: 'gyoza', en: 'Gyoza', ja: '餃子', pic: '🥟', tint: 's', d: 'Pan-fried pork dumplings with a crisp base.', r: 2, note: 'The filling nearly always has garlic and chive. Rarely an option.' },
     { id: 'onigiri', en: 'Onigiri', ja: 'おにぎり', pic: '🍙', tint: 's', d: 'Rice balls wrapped in seaweed, from any konbini.', r: 1, note: 'Many fillings are fish (tuna, roe). Grilled salmon (鮭) is a common one.' },
-    { id: 'tamagoyaki', en: 'Tamagoyaki', ja: '卵焼き', pic: '🍳', tint: 's', d: 'Sweet rolled omelette, sold on sticks at markets.', r: 1, note: 'Often made with dashi (fish stock). Ask.' },
-    { id: 'kuro-tamago', en: 'Kuro-tamago (Hakone)', ja: '黒たまご', pic: '🥚', tint: 's', d: 'Owakudani eggs boiled black in volcanic springs.', r: 0, note: 'Plain hard-boiled egg.' },
+    { id: 'tamagoyaki', en: 'Tamagoyaki', ja: '卵焼き', pic: '🍳', tint: 's', d: 'Sweet rolled omelette, sold on sticks at markets.', r: 2, note: 'It is egg, and often made with dashi (fish stock). Elly skips eggs.' },
+    { id: 'kuro-tamago', en: 'Kuro-tamago (Hakone)', ja: '黒たまご', pic: '🥚', tint: 's', d: 'Owakudani eggs boiled black in volcanic springs.', r: 2, note: 'A whole boiled egg: Elly skips eggs.' },
     { id: 'salmon-grill', en: 'Grilled salmon (shioyaki)', ja: '鮭の塩焼き', pic: '🐟', tint: 'f', d: 'Salted, grilled salmon, a set-meal and breakfast classic.', r: 0, note: 'Cooked salmon is Elly’s one fish. Still ask about the sides.' },
     { id: 'salmon-sushi', en: 'Salmon sushi', ja: 'サーモン寿司', pic: '🍣', tint: 'f', d: 'Raw salmon on vinegared rice.', r: 2, note: 'Raw fish: not for Elly. Seared (aburi) is only cooked on top.' },
     { id: 'unagi', en: 'Unagi', ja: 'うなぎ', pic: '🐟', tint: 'f', d: 'Grilled freshwater eel in a sweet glaze over rice.', r: 2, note: 'A fish that isn’t salmon: not for Elly.' },
@@ -61,7 +61,7 @@
     { id: 'yudofu', en: 'Yudofu', ja: '湯豆腐', pic: '🫕', tint: 's', d: 'Silken tofu simmered in kelp broth, a Kyoto speciality.', r: 1, note: 'The dip is usually bonito-based, with green onion (OK). Ask.' },
     { id: 'yuba', en: 'Yuba (Kyoto)', ja: '湯葉', pic: '🫘', tint: 's', d: 'Delicate tofu skin, fresh with soy or in Kyoto set meals.', r: 0, note: 'Check dashi and toppings.' },
     { id: 'katsusando', en: 'Katsu sando', ja: 'カツサンド', pic: '🥪', tint: 's', d: 'Pork cutlet sandwich in soft white bread.', r: 1, note: 'The sauce usually has onion and garlic. Ask.' },
-    { id: 'tamago-sando', en: 'Tamago sando', ja: 'たまごサンド', pic: '🥪', tint: 's', d: 'Creamy egg salad or thick omelette in crustless milk bread.', r: 0, note: 'A few add onion to the egg salad.' },
+    { id: 'tamago-sando', en: 'Tamago sando', ja: 'たまごサンド', pic: '🥪', tint: 's', d: 'Creamy egg salad or thick omelette in crustless milk bread.', r: 2, note: 'Egg salad or omelette: Elly skips eggs.' },
     { id: 'fruit-sando', en: 'Fruit sando', ja: 'フルーツサンド', pic: '🍓', tint: 'w', d: 'Soft milk bread with whipped cream and strawberries, kiwi, mango.', r: 0, note: '' },
     { id: 'mochi', en: 'Mochi & dango', ja: '餅・団子', pic: '🍡', tint: 'w', d: 'Chewy rice cakes and skewered dumplings, with sweet bean or soy glaze.', r: 0, note: 'Some are matcha flavoured.' },
     { id: 'warabi-mochi', en: 'Warabi mochi', ja: 'わらび餅', pic: '🍡', tint: 'w', d: 'Wobbly bracken-starch jelly in roasted soy flour with brown syrup.', r: 0, note: 'Avoid the matcha-dusted kind.' },
@@ -71,13 +71,76 @@
     { id: 'yaki-imo', en: 'Yaki-imo', ja: '焼き芋', pic: '🍠', tint: 'w', d: 'Stone-roasted sweet potato from winter trucks and supermarkets.', r: 0, note: '' },
     { id: 'crepe', en: 'Harajuku crêpe', ja: 'クレープ', pic: '🌯', tint: 'w', d: 'Rolled street crêpe with cream, fruit or cake inside.', r: 0, note: 'Some fillings are matcha.' },
     { id: 'kakigori', en: 'Kakigori', ja: 'かき氷', pic: '🍧', tint: 'w', d: 'Fluffy shaved ice with syrup, often huge.', r: 0, note: 'Matcha is a common flavour.' },
-    { id: 'pudding', en: 'Purin (custard pudding)', ja: 'プリン', pic: '🍮', tint: 'w', d: 'Firm, silky custard with caramel; every konbini has one.', r: 0, note: '' },
-    { id: 'cheesecake', en: 'Japanese cheesecake', ja: 'スフレチーズケーキ', pic: '🍰', tint: 'w', d: 'Light, jiggly soufflé cheesecake.', r: 0, note: '' },
-    { id: 'souffle-pancakes', en: 'Soufflé pancakes', ja: 'スフレパンケーキ', pic: '🥞', tint: 'w', d: 'Tall, jiggly meringue pancakes with butter, cream and syrup.', r: 0, note: 'Egg-heavy; ask for them cooked through.' },
+    { id: 'pudding', en: 'Purin (custard pudding)', ja: 'プリン', pic: '🍮', tint: 'w', d: 'Firm, silky custard with caramel; every konbini has one.', r: 1, note: 'Custard is made with egg: Elly’s call.' },
+    { id: 'cheesecake', en: 'Japanese cheesecake', ja: 'スフレチーズケーキ', pic: '🍰', tint: 'w', d: 'Light, jiggly soufflé cheesecake.', r: 1, note: 'Baked with egg: Elly’s call.' },
+    { id: 'souffle-pancakes', en: 'Soufflé pancakes', ja: 'スフレパンケーキ', pic: '🥞', tint: 'w', d: 'Tall, jiggly meringue pancakes with butter, cream and syrup.', r: 1, note: 'Mostly whipped egg white; ask for them cooked through.' },
     { id: 'matcha', en: 'Matcha latte', ja: '抹茶ラテ', pic: '🍵', tint: 't', d: 'Whisked green tea with milk.', r: 1, note: 'Elly prefers no matcha.' },
     { id: 'hojicha', en: 'Hojicha latte', ja: 'ほうじ茶ラテ', pic: '☕', tint: 't', d: 'Roasted green tea with milk: nutty and mellow, not matcha.', r: 0, note: '' },
-    { id: 'amazake', en: 'Amazake', ja: '甘酒', pic: '🍵', tint: 't', d: 'Warm, sweet rice-koji drink sold at shrines and stalls in winter.', r: 1, note: 'Rice-koji (米麹) kind has no alcohol; sake-lees kind does. Ask.' }
+    { id: 'amazake', en: 'Amazake', ja: '甘酒', pic: '🍵', tint: 't', d: 'Warm, sweet rice-koji drink sold at shrines and stalls in winter.', r: 1, note: 'Rice-koji (米麹) kind has no alcohol; sake-lees kind does. Ask.' },
+    /* added 12 Dec 2026 (Nic: more foods): dishes seen on the plan's own menus in the 12 Dec menu check, plus everyday staples */
+    { id: 'tsukune', en: 'Tsukune', ja: 'つくね', pic: '🍢', tint: 's', d: 'Grilled minced-chicken meatball skewers, often with a sweet glaze.', r: 1, note: 'The mince is often mixed with onion or egg, and some come with a raw yolk to dip. Ask.', cat: 'hot', pop: 4 },
+    { id: 'dashimaki', en: 'Dashimaki tamago', ja: 'だし巻き玉子', pic: '🍳', tint: 's', d: 'Juicy rolled omelette made with dashi, an izakaya and Kyoto favourite.', r: 2, note: 'Egg, plus fish stock. Elly skips eggs.', cat: 'washoku', pop: 3 },
+    { id: 'sauce-katsudon', en: 'Sauce katsudon', ja: 'ソースカツ丼', pic: '🍚', tint: 's', d: 'Fried pork cutlet dipped in a sweet-savoury sauce on rice, no egg.', r: 1, note: 'No egg, but the sauce may have onion or garlic. Ask.', cat: 'rice', pop: 2 },
+    { id: 'katsu-curry', en: 'Katsu curry', ja: 'カツカレー', pic: '🍛', tint: 's', d: 'Japanese curry rice topped with a crisp pork cutlet.', r: 1, note: 'Curry roux usually has onion and garlic. Ask.', cat: 'rice', pop: 5 },
+    { id: 'gyukatsu', en: 'Gyukatsu', ja: '牛カツ', pic: '🥩', tint: 's', d: 'Breaded beef cutlet served rare, finished on a little hot stone at the table.', r: 1, note: 'Served rare: Elly cooks hers through on the stone. Dips can have garlic.', cat: 'meat', pop: 3 },
+    { id: 'ham-katsu', en: 'Ham katsu', ja: 'ハムカツ', pic: '🥓', tint: 's', d: 'Thin ham, breaded and deep-fried, an izakaya and butcher snack.', r: 1, note: 'Breading usually uses egg; sauce may have onion.', cat: 'meat', pop: 2 },
+    { id: 'tebasaki', en: 'Tebasaki (Nagoya wings)', ja: '手羽先', pic: '🍗', tint: 's', d: 'Crisp fried chicken wings in a peppery sweet-soy glaze.', r: 1, note: 'Glaze often has garlic. Ask.', cat: 'meat', pop: 3 },
+    { id: 'negiyaki', en: 'Negiyaki', ja: 'ねぎ焼き', pic: '🥞', tint: 's', d: 'Thin griddle pancake packed with green onion, Osaka style.', r: 1, note: 'Green onion is fine; the batter has egg and often dashi. Ask.', cat: 'hot', pop: 2 },
+    { id: 'modan-yaki', en: 'Modan-yaki', ja: 'モダン焼き', pic: '🥞', tint: 's', d: 'Okonomiyaki with a layer of fried noodles inside.', r: 1, note: 'Batter has egg; skip the sauce and mayo.', cat: 'hot', pop: 2 },
+    { id: 'yaki-udon', en: 'Yaki udon', ja: '焼うどん', pic: '🍝', tint: 'n', d: 'Thick udon stir-fried with pork and cabbage in soy or sauce.', r: 1, note: 'Ask for soy, no onion or garlic.', cat: 'noodle', pop: 3 },
+    { id: 'kitsune-udon', en: 'Kitsune udon', ja: 'きつねうどん', pic: '🍜', tint: 'n', d: 'Udon in hot broth with a sweet simmered fried-tofu pocket.', r: 1, note: 'Broth is usually bonito (fish) dashi. Green onion OK.', cat: 'noodle', pop: 4 },
+    { id: 'curry-udon', en: 'Curry udon', ja: 'カレーうどん', pic: '🍛', tint: 'n', d: 'Udon in a thick, dashi-based curry soup.', r: 2, note: 'Curry built on onion and garlic, in fish dashi.', cat: 'noodle', pop: 3 },
+    { id: 'kamo-ramen', en: 'Duck ramen', ja: '鴨らーめん', pic: '🦆', tint: 'n', d: 'Clear duck broth with duck slices and green onion.', r: 1, note: 'Ask what else is in the broth and oil; skip the egg.', cat: 'noodle', pop: 2 },
+    { id: 'gyokai', en: 'Ramen, fish dashi (gyokai)', ja: '魚介系ラーメン', pic: '🐟', tint: 'n', d: 'Ramen on a bonito, niboshi or seafood broth.', r: 2, note: 'Fish and seafood stock: not salmon.', cat: 'noodle', pop: 3 },
+    { id: 'tantanmen', en: 'Tantanmen', ja: '担々麺', pic: '🌶️', tint: 'n', d: 'Spicy sesame-chilli ramen with minced pork.', r: 2, note: 'The pork and chilli oil are usually cooked with garlic and onion.', cat: 'noodle', pop: 3 },
+    { id: 'chahan', en: 'Chahan (fried rice)', ja: 'チャーハン', pic: '🍚', tint: 's', d: 'Ramen-shop fried rice with pork, egg and green onion.', r: 2, note: 'Almost always has egg, and often onion or garlic.', cat: 'rice', pop: 4 },
+    { id: 'ekiben', en: 'Ekiben (station bento)', ja: '駅弁', pic: '🍱', tint: 's', d: 'Boxed lunch bought at the station to eat on the Shinkansen.', r: 1, note: 'Read the box: many have rolled egg, fish or onion. Meat-only boxes exist.', cat: 'rice', pop: 4 },
+    { id: 'inari', en: 'Inari sushi', ja: 'いなり寿司', pic: '🍣', tint: 's', d: 'Sweet fried-tofu pouches stuffed with vinegared rice; no fish.', r: 0, note: 'The tofu is simmered in dashi.', cat: 'rice', pop: 4 },
+    { id: 'ochazuke', en: 'Salmon ochazuke', ja: '鮭茶漬け', pic: '🍵', tint: 'f', d: 'Rice with flaked grilled salmon, flooded with hot tea or dashi.', r: 1, note: 'Cooked salmon is fine; ask whether it is tea or fish dashi.', cat: 'rice', pop: 2 },
+    { id: 'ebi-skewer', en: 'Grilled shrimp skewer', ja: 'えび串', pic: '🍤', tint: 'f', d: 'Whole shrimp grilled on a stick, a market snack.', r: 0, note: 'Shrimp is fine; check it is cooked through.', cat: 'fish', pop: 2 },
+    { id: 'ebi-mayo', en: 'Ebi mayo', ja: 'エビマヨ', pic: '🍤', tint: 'f', d: 'Fried prawns in a sweet mayonnaise sauce.', r: 1, note: 'Mayo is egg-based. Shrimp itself is fine.', cat: 'fish', pop: 3 },
+    { id: 'grilled-scallop', en: 'Grilled scallop', ja: '焼きホタテ', pic: '🐚', tint: 'f', d: 'Scallop grilled in its shell with butter and soy, a Tsukiji favourite.', r: 2, note: 'Shellfish: not for Elly.', cat: 'fish', pop: 2 },
+    { id: 'tacos', en: 'Tacos (Tokyo taquería)', ja: 'タコス', pic: '🌮', tint: 's', d: 'Mexican tacos: carnitas, suadero or steak on corn tortillas.', r: 1, note: 'Usually topped with raw onion and salsa: ask for neither, and ask about garlic in the meat.', cat: 'meat', pop: 2 },
+    { id: 'nikuman', en: 'Nikuman', ja: '肉まん', pic: '🥟', tint: 's', d: 'Steamed pork bun, sold hot by every konbini in winter.', r: 2, note: 'The pork filling is mixed with onion.', cat: 'street', pop: 5 },
+    { id: 'famichiki', en: 'Konbini fried chicken', ja: 'ファミチキ', pic: '🍗', tint: 's', d: 'Hot, juicy fried chicken from the konbini counter.', r: 1, note: 'Seasonings vary and may include garlic or onion.', cat: 'street', pop: 5 },
+    { id: 'senbei', en: 'Senbei', ja: '煎餅', pic: '🍘', tint: 'w', d: 'Crunchy rice crackers, grilled with soy; nure-senbei are soft and chewy.', r: 0, note: '', cat: 'street', pop: 4 },
+    { id: 'ningyo-yaki', en: 'Ningyo-yaki', ja: '人形焼', pic: '🍥', tint: 'w', d: 'Little shaped sponge cakes filled with red bean, an Asakusa classic.', r: 1, note: 'The sponge is made with egg.', cat: 'sweet', pop: 2 },
+    { id: 'ichigo-daifuku', en: 'Ichigo daifuku', ja: 'いちご大福', pic: '🍓', tint: 'w', d: 'A whole strawberry and sweet bean wrapped in soft mochi; in season in January.', r: 0, note: '', cat: 'sweet', pop: 3 },
+    { id: 'anmitsu', en: 'Anmitsu', ja: 'あんみつ', pic: '🍧', tint: 'w', d: 'Agar jelly cubes, fruit, red bean and black-sugar syrup in a bowl.', r: 0, note: 'Some versions add matcha ice cream.', cat: 'sweet', pop: 2 },
+    { id: 'oshiruko', en: 'Oshiruko / zenzai', ja: 'おしるこ', pic: '🥣', tint: 'w', d: 'Hot sweet red-bean soup with toasted mochi, a winter warmer.', r: 0, note: '', cat: 'sweet', pop: 3 },
+    { id: 'soft-serve', en: 'Soft-serve ice cream', ja: 'ソフトクリーム', pic: '🍦', tint: 'w', d: 'Rich Hokkaido-milk soft cream, sold everywhere, even in winter.', r: 0, note: 'Matcha is a common flavour.', cat: 'sweet', pop: 5 },
+    { id: 'parfait', en: 'Parfait', ja: 'パフェ', pic: '🍨', tint: 'w', d: 'Tall glass of cream, ice cream, fruit and cake, a café and character-café staple.', r: 0, note: 'Matcha versions are common; custard layers have egg.', cat: 'sweet', pop: 4 },
+    { id: 'shortcake', en: 'Strawberry shortcake', ja: 'いちごのショートケーキ', pic: '🍰', tint: 'w', d: 'Light sponge with whipped cream and fresh strawberries.', r: 1, note: 'The sponge is made with egg.', cat: 'sweet', pop: 4 },
+    { id: 'cheese-tart', en: 'Cheese tart', ja: 'チーズタルト', pic: '🥧', tint: 'w', d: 'Warm, gooey baked cheese tart (BAKE, PABLO).', r: 1, note: 'Filling has egg.', cat: 'sweet', pop: 3 },
+    { id: 'castella', en: 'Castella', ja: 'カステラ', pic: '🍰', tint: 'w', d: 'Dense, honeyed sponge cake from Nagasaki.', r: 1, note: 'Mostly egg.', cat: 'sweet', pop: 2 },
+    { id: 'apple-pie', en: 'Kissaten apple pie', ja: 'アップルパイ', pic: '🥧', tint: 'w', d: 'Old-style coffee-house apple pie, often warmed, with cream.', r: 0, note: 'Pastry may be egg-washed.', cat: 'sweet', pop: 2 },
+    { id: 'brioche-donut', en: 'Brioche donut', ja: '生ドーナツ', pic: '🍩', tint: 'w', d: 'Soft, airy “raw” donuts filled with cream (I’m donut? style).', r: 1, note: 'Brioche dough and cream fillings usually have egg.', cat: 'bread', pop: 2 },
+    { id: 'cream-pan', en: 'Cream pan', ja: 'クリームパン', pic: '🥐', tint: 'w', d: 'Soft bun filled with custard cream.', r: 1, note: 'Custard has egg.', cat: 'bread', pop: 4 },
+    { id: 'anpan', en: 'Anpan', ja: 'あんパン', pic: '🍞', tint: 'w', d: 'Soft bun filled with sweet red-bean paste.', r: 0, note: 'Some breads are egg-glazed.', cat: 'bread', pop: 4 },
+    { id: 'ogura-toast', en: 'Ogura toast', ja: '小倉トースト', pic: '🍞', tint: 'w', d: 'Thick buttered toast spread with sweet red bean, a kissaten breakfast.', r: 0, note: 'Morning sets often come with a boiled egg: ask for none.', cat: 'bread', pop: 2 },
+    { id: 'shokupan', en: 'Shokupan (milk bread)', ja: '食パン', pic: '🍞', tint: 'w', d: 'Pillowy, thick-sliced Japanese white bread, toasted with butter.', r: 0, note: '', cat: 'bread', pop: 4 },
+    { id: 'kyarapan', en: 'Character bread', ja: 'キャラパン', pic: '🐻', tint: 'w', d: 'Buns shaped like characters, filled with cream, chocolate or bean.', r: 1, note: 'Fillings vary: some are custard (egg) or savoury.', cat: 'bread', pop: 2 },
+    { id: 'kissaten-coffee', en: 'Kissaten coffee', ja: '喫茶店のコーヒー', pic: '☕', tint: 't', d: 'Slow hand-drip coffee in an old-school coffee house.', r: 0, note: '', cat: 'drink', pop: 4 },
+    { id: 'royal-milk-tea', en: 'Royal milk tea', ja: 'ロイヤルミルクティー', pic: '🫖', tint: 't', d: 'Black tea simmered in milk, sweet and creamy.', r: 0, note: '', cat: 'drink', pop: 4 },
+    { id: 'cream-soda', en: 'Melon cream soda', ja: 'クリームソーダ', pic: '🥤', tint: 't', d: 'Bright green melon soda topped with vanilla ice cream.', r: 0, note: '', cat: 'drink', pop: 3 },
+    { id: 'ramune', en: 'Ramune', ja: 'ラムネ', pic: '🫧', tint: 't', d: 'Fizzy lemonade in a marble-stoppered bottle.', r: 0, note: '', cat: 'drink', pop: 3 }
   ];
+  /* type and how common it is (pop 1–5: 5 = on nearly every street / konbini, 1 = one region or one shop) for the original
+     65 foods; the 12 Dec additions carry cat/pop inline. App judgement, used only to sort and group the Rate list. */
+  F.CATS = [['meat', 'Meat & fried'], ['noodle', 'Noodles'], ['rice', 'Rice & bowls'], ['hot', 'Grill & griddle & hotpot'], ['fish', 'Fish & seafood'],
+    ['washoku', 'Kyoto & traditional'], ['street', 'Street food & konbini'], ['bread', 'Bread & sandwiches'], ['sweet', 'Sweets'], ['drink', 'Drinks']];
+  var META = {
+    tonkatsu: 'meat 5', katsudon: 'rice 5', karaage: 'meat 5', 'chicken-nanban': 'meat 3', kushikatsu: 'meat 3', yakitori: 'hot 5', gyudon: 'rice 5',
+    oyakodon: 'rice 4', okonomiyaki: 'hot 4', monjayaki: 'hot 2', tempura: 'fish 5', tendon: 'rice 4', 'ebi-fry': 'fish 3', udon: 'noodle 5', soba: 'noodle 5',
+    'ten-zaru': 'noodle 3', 'nishin-soba': 'noodle 1', 'ramen-shio': 'noodle 4', 'ramen-tonkotsu': 'noodle 5', 'miso-ramen': 'noodle 4', 'tori-paitan': 'noodle 3',
+    tsukemen: 'noodle 4', yakisoba: 'noodle 4', curry: 'rice 5', 'kare-pan': 'bread 3', omurice: 'rice 4', napolitan: 'noodle 3', hambagu: 'meat 4',
+    'menchi-katsu': 'street 3', korokke: 'street 4', nikujaga: 'washoku 2', yakiniku: 'hot 4', shabu: 'hot 4', sukiyaki: 'hot 3', oden: 'street 3', teppan: 'hot 2',
+    gyutan: 'hot 3', gyoza: 'meat 5', onigiri: 'rice 5', tamagoyaki: 'street 3', 'kuro-tamago': 'street 1', 'salmon-grill': 'fish 3', 'salmon-sushi': 'fish 5',
+    unagi: 'fish 3', 'saba-zushi': 'washoku 1', kaiseki: 'washoku 2', yudofu: 'washoku 1', yuba: 'washoku 1', katsusando: 'bread 3', 'tamago-sando': 'bread 4',
+    'fruit-sando': 'bread 3', mochi: 'sweet 4', 'warabi-mochi': 'sweet 2', dorayaki: 'sweet 3', taiyaki: 'street 4', melonpan: 'bread 4', 'yaki-imo': 'street 3',
+    crepe: 'street 4', kakigori: 'sweet 2', pudding: 'sweet 4', cheesecake: 'sweet 3', 'souffle-pancakes': 'sweet 3', matcha: 'drink 5', hojicha: 'drink 4', amazake: 'drink 2'
+  };
+  F.CATALOG.forEach(function (f) { var m = META[f.id]; if (m) { m = m.split(' '); f.cat = m[0]; f.pop = +m[1]; } });
   var BY_ID = {}; F.CATALOG.forEach(function (f) { BY_ID[f.id] = f; });
   F.food = function (id) { return BY_ID[id]; };
 
@@ -159,25 +222,35 @@
 
   /* The plan's food stops → catalog foods (by exact stop name; first = the main food). App mapping, not planner text. */
   var STOP_FOODS = {
-    'Toritetsu · Nishi-Shinjuku': ['yakitori', 'karaage'],
+    'Toritetsu · Nishi-Shinjuku': ['yakitori', 'karaage', 'tsukune'], // Hot Pepper menu (12 Dec 2026): yakitori, tsukune, karaage
     'Omoide Yokocho': ['yakitori'],
     'Menya Sho Honten': ['ramen-shio'],
     'Fuunji': ['tsukemen'],
-    'かつ丼 吉兵衛 Yoshibei': ['katsudon'],
+    'かつ丼 吉兵衛 Yoshibei': ['katsudon', 'sauce-katsudon'], // signature egg katsudon (玉子とじ) and a sauce katsudon, 12 Dec 2026
+    'Daily Chiko': ['soft-serve'], // the tiered soft-serve tower (Tabelog, 12 Dec 2026)
     'Doroyama Shinjuku': ['yakitori'], // TableCheck: binchotan yakitori; its shabu-shabu is Aichi duck, so no shabu chip
-    'Tsukiji Outer Market': ['tamagoyaki'], // Marutake / Yamacho tamagoyaki stalls (GO TOKYO)
+    'I’m donut? Harajuku': ['brioche-donut'],
+    'Takeshita Street crêpes': ['crepe'],
+    'Tacos 3Hermanos': ['tacos'], // suadero / carnitas, plates of five (note.com Jun 2026, Tabelog reviews Dec 2026)
+    'Tsukiji Outer Market': ['tamagoyaki', 'ichigo-daifuku', 'onigiri'], // Yamachou tamagoyaki, Soratsuki ichigo daifuku, Marutoyo fried-shrimp onigiri (12 Dec 2026)
+    'Pokémon Café': ['parfait'], // the parfait show + Eevee pancake (official menu, Jun 2026 reopening)
     'Steakhouse Yoshiike': ['teppan'],
+    'Coffee + pastry · Renoir Hakone-Yumoto': ['ogura-toast', 'kissaten-coffee'], // Renoir chain menu + allergen chart: toast and cake sets
+    'Bakery & Table Hakone': ['cream-pan'], // co-trip, Aug 2025
+    'Amazake Chaya': ['amazake', 'mochi'], // rice-koji amazake + chikara mochi
     'Yamamoto Mambo': ['okonomiyaki'],
-    'Pontocho': ['kaiseki', 'yakitori'],
+    'Pontocho': ['yakitori', 'yakiniku'], // Sumibi Yakitori Yasoha + Kyo Yakiniku Shin, both open Sun evenings (Gurunavi, 12 Dec 2026)
     'Katsukura Sanjo Honten': ['tonkatsu'],
     'Nishiki Market': ['tamagoyaki', 'mochi'],
     'Kaiseki at Fufu Kyoto': ['kaiseki'],
-    'Ekiben at Kyoto Station': ['onigiri'], // 京 俵むすび弁当 (Walkerplus); no katsu sando or grilled-salmon bento confirmed
-    '88 Pachipachi · Yurakucho main shop': ['okonomiyaki'],
-    'Ginza Six': ['pudding', 'cheesecake'], // Marlow B2F: beaker purin + basque cheesecake; no katsu sando shop confirmed
-    'Ramen Kamo to Negi · Okachimachi': ['ramen-shio'], // official site: broth is only duck, green onion and water; closest catalog food is light ramen
-    // Morning coffee stops (Nic, Dec 8 2026) have no pick: none of their menus (checked 10 Dec 2026) shows a dish in the
-    // catalog, so a melon-pan or cheesecake photo would promise food they don't sell.
+    'Ekiben at Kyoto Station': ['ekiben'], // generic: the 京 俵むすび bento was only sourced to 2018, so no specific box is claimed
+    '88 Pachipachi · Yurakucho main shop': ['okonomiyaki', 'negiyaki', 'yaki-udon'], // Gurunavi + Hot Pepper menus, 12 Dec 2026
+    'Coffee + pastry · Café Tricolore Honten': ['apple-pie', 'kissaten-coffee'], // apple pie + Antique Blend (12 Dec 2026)
+    'Chiikawa Bakery': ['kyarapan'], // face breads (Jun 2025 menu)
+    'Ginza Six': ['pudding', 'cheesecake'], // Marlowe B2F beaker purin; cheesecake = Mr. CHEESECAKE B2F (Marlowe's is pre-order only)
+    'Ramen Kamo to Negi · Okachimachi': ['kamo-ramen'], // official site: broth is only duck, green onion and water
+    'Hekkelun': ['pudding', 'kissaten-coffee'], // jumbo pudding + coffee set (Minato City, May 2026)
+    // RITUEL and Starbucks Odawara have no pick: no catalog dish was confirmed on their current menus (12 Dec 2026).
     // The 11 and 12 Jan sit-down lunch blocks have no place yet: they point at these picks, so they aren't picks themselves.
   };
   /* Not in the plan: ideas only, always labelled so, never stops. ask = the one short line for Elly on the pick's face;
@@ -186,20 +259,20 @@
   var MICHELIN = 'https://guide.michelin.com/';
   var IDEAS = [
     { name: 'Zen Punk Matcha / Cloud Club Matcha', where: 'Higashi-Ginza', days: [20, 21], foods: ['hojicha', 'matcha'], d: 'Zen Punk: hojicha lattes and matcha (8:00–18:30). Cloud Club: matcha lattes; hojicha not confirmed.', ask: 'Elly: hojicha, not matcha. Ask what goes in the sweets.' },
-    { name: 'Shibuya Yokocho', where: 'Miyashita Park', days: [13], foods: ['yakitori'], d: 'Food alley of small counters; 焼鳥 布袋 does yakitori (salt not stated on the listing).', ask: 'Ask for shio (salt), not tare, and check the chicken is cooked through.' },
+    { name: 'Shibuya Yokocho', where: 'Miyashita Park', days: [13], foods: ['yakitori'], d: 'Food alley of small counters. Which counter grills yakitori wasn\'t confirmed (12 Dec 2026): look before you sit.', ask: 'Ask for shio (salt), not tare, and check the chicken is cooked through.' },
     { name: 'Ayagawa', where: 'Ebisu', days: [], foods: ['ramen-shio'], d: 'Old-hen (chicken) broth ramen.', ask: 'Ask about garlic and onion in the broth and oil.' },
     { name: 'Shigetsu 篩月', bib: true, where: 'Arashiyama, inside Tenryu-ji', days: [19], meal: 'lunch', foods: ['yudofu', 'yuba'],
-      d: 'Zen temple vegetarian (shojin) courses: sesame tofu, simmered vegetables. 3 min from Keifuku Arashiyama.',
-      hours: '11:00–14:00 · closed Thu', book: 'Courses ¥3,800 / ¥6,500 / ¥9,000 + ¥500 garden. Book ¥5,000+ courses 3+ days ahead.',
+      d: 'Zen temple vegetarian (shojin) courses: sesame tofu, deep-fried tofu with vegetables, dressed vegetables. 3 min from Keifuku Arashiyama.',
+      hours: '11:00–14:00 · closed Thu', book: 'Courses ¥3,800 / ¥6,500 / ¥9,000 + ¥500 garden. Book the ¥3,800 course 2+ days ahead, the others 3+ days.', checked: 'Michelin + second source, 12 Dec 2026',
       url: MICHELIN + 'en/kyoto-region/kyoto/restaurant/shigetsu', ask: 'No meat or fish. Ask: kombu/shiitake dashi, no garlic, onion or matcha.' },
     { name: 'Katsuyoshi', bib: true, where: 'Ningyocho, ~20 min from Takashimaya', days: [14], meal: 'lunch', foods: ['tonkatsu'],
-      d: 'Tonkatsu served with salt and wasabi, so no sauce needed. 3-4-11 Nihonbashi-Ningyocho.',
+      d: 'Tonkatsu with salt, plum salt, wasabi and mustard on the table, so no sauce needed. 3-4-11 Nihonbashi-Ningyocho.',
       hours: 'Mon–Sat 11:30–14:00, 17:30–20:30 · closed Sun', book: 'Phone +81 3-6231-0641 · ¥',
       url: MICHELIN + 'us/en/tokyo-region/tokyo/restaurant/katsuyoshi', ask: 'Ask: well done, no sauce.' },
     { name: 'Ginza Katsukami II 銀座かつかみ弐', bib: true, where: 'Ginza, 3 min from Ginza Stn', days: [19, 20], meal: { 19: 'dinner', 20: 'lunch' }, foods: ['tonkatsu'],
       d: 'Tonkatsu, prix fixe only. 4F 6-8-7 Ginza.',
-      hours: 'Daily 11:30–14:00, 18:00–21:30', book: 'TableCheck · ¥¥', bookUrl: 'https://www.tablecheck.com/shops/katsukami2',
-      url: MICHELIN + 'us/en/tokyo-region/tokyo/restaurant/ginza-katsukami-ii', ask: 'Book it fully cooked (rare cuts can come pink); salt, not sauce.' },
+      hours: 'Daily 11:30–14:00, 18:00–21:30', book: 'TableCheck or phone +81 3-6264-6775 · ¥¥', bookUrl: 'https://www.tablecheck.com/shops/katsukami2',
+      url: MICHELIN + 'us/en/tokyo-region/tokyo/restaurant/ginza-katsukami-ii', ask: 'Ask for it cooked through, salt not sauce. Skip the minced-pork burger (onion).' },
     { name: 'Tonkatsu Sugita とんかつ すぎ田', bib: true, where: 'Kotobuki, Taito (Tawaramachi)', days: [20], meal: 'dinner', foods: ['tonkatsu'],
       d: 'Classic tonkatsu, one Ginza-line stop from Ueno: an alternative to Kamo to Negi. 3-8-3 Kotobuki.',
       hours: 'Lunch 11:30–13:45, dinner 17:00–20:15 · closed Thu', book: 'Phone +81 3-3844-5529 · ¥',
@@ -210,11 +283,11 @@
       url: MICHELIN + 'en/tokyo-region/tokyo/restaurant/torishige', ask: 'Tare and stuffed peppers may have garlic or onion: salt, well done.' },
     { name: 'Shutei Tanaka', bib: true, where: 'Sumida, a few Tobu stops from Skytree', days: [11], meal: 'dinner', foods: ['yakitori', 'oyakodon'],
       d: 'Salted-chicken skewer course; the last dish is your choice, oyakodon is one option. 3-25-7 Sumida.',
-      hours: '17:30–21:30 (opening on a holiday Monday not checked)', book: 'omakase.in or phone +81 3-3617-6615 · ¥¥',
+      hours: '17:30–21:30 · Michelin lists it open every day', book: 'omakase.in only (the phone is for questions) · ¥¥',
       url: MICHELIN + 'en/tokyo-region/tokyo/restaurant/shutei-tanaka', ask: 'Ask: everything fully cooked. The oyakodon is egg, so pick another closer.' },
-    { name: 'Gombei', bib: true, where: 'Gion, 3 min from Gion-Shijo', days: [17, 18], meal: { 17: 'dinner', 18: 'lunch' }, foods: ['udon'],
-      d: 'Udon: kitsune or tanuki. The famous keiran is egg and ginger, so it is not for Elly. Cash only. 254 Gion-machi Kitagawa.',
-      hours: 'Sat–Sun 11:30–19:40 · Mon 11:30–14:40, 17:00–19:40 · closed Thu', book: '¥',
+    { name: 'Gombei', bib: true, where: 'Gion, 3 min from Gion-Shijo', days: [17, 18], meal: { 17: 'dinner', 18: 'lunch' }, foods: ['kitsune-udon', 'udon'],
+      d: 'Udon: kitsune udon. The famous keiran is egg and ginger, so it is not for Elly. 254 Gion-machi Kitagawa.',
+      hours: 'Last orders: Sat–Sun 19:40 · Mon 14:40 and 19:40 (closes 20:00) · closed Thu', book: '¥',
       url: MICHELIN + 'en/kyoto-region/kyoto/restaurant/gombe', ask: 'The broth is fish dashi. Ask.' },
     /* Ramen (Nic, Dec 10 2026: Elly loves ramen, esp. seared pork belly; not every lunch). Dishes from each shop's menu, 10 Dec 2026. */
     { name: 'AFURI Harajuku', where: 'Harajuku, 3 min from JR Harajuku', days: [11, 13], meal: 'lunch', foods: ['ramen-shio'],
@@ -225,10 +298,10 @@
       d: 'Tonkotsu (100% pork-bone broth) with pork-belly chashu; you tick an order sheet. Garlic is an add-on. The noodles contain egg and milk.',
       url: 'https://en.ichiran.com/ramen/allergie.html', urlLabel: 'Ichiran allergy chart', checked: 'Ichiran FAQ + allergy chart, 10 Dec 2026',
       ask: 'Tick garlic: none. The chart doesn\'t cover garlic or onion in the base, so ask.' },
-    { name: 'Menya Inoichi 麺屋猪一', bib: true, where: 'Kawaramachi, near Pontocho', days: [17], meal: 'dinner', foods: ['ramen-shio'],
-      d: 'Dashi soba with white or dark soy, and a Wagyu soba. Moved: now 542 Ebisunocho, Shimogyo-ku.',
-      hours: '11:00–14:30, 17:30–21:00 · irregular closures', url: MICHELIN + 'en/kyoto-region/kyoto/restaurant/menya-inoichi', checked: 'Michelin + gltjp, 10 Dec 2026',
-      ask: 'Ask what the dashi is made from, and about garlic and onion.' },
+    { name: 'Menya Inoichi 麺屋猪一', bib: true, where: 'Kawaramachi, near Pontocho', days: [17], meal: 'dinner', foods: ['gyokai'],
+      d: 'Fish-and-seafood dashi soba (no chicken or pork) with white or dark soy, and a seared Wagyu soba. One bowl each, no cards. Moved: now 542 Ebisunocho, Shimogyo-ku.',
+      hours: '11:00–14:30, 17:30–21:00 · open year-round (Tabelog)', url: MICHELIN + 'en/kyoto-region/kyoto/restaurant/menya-inoichi', checked: 'Michelin + Tabelog, 12 Dec 2026',
+      ask: 'The broth is fish dashi, not salmon: probably Nic only.' },
     { name: 'Mugi to Olive', where: 'Ginza, 5 min from Higashi-Ginza A1', days: [21], meal: 'lunch', foods: ['ramen-shio'],
       d: 'Chicken, niboshi and clam soba. A chicken soba shows in photos, but whether it is clam-free isn\'t confirmed. 6-12-12 Ginza.',
       hours: '11:00–21:30 · closed Wed', book: 'No reservations', checked: 'Tabelog, 10 Dec 2026',
@@ -339,22 +412,106 @@
     return '<figure class="fd-ph"><img src="' + esc(p.src) + '" alt="' + esc(f.en) + '" loading="lazy" decoding="async" width="500" height="333" onerror="this.parentNode.remove()">' +
       '<figcaption><a href="' + esc(p.page) + '" target="_blank" rel="noopener">' + (p.lic ? 'Photo' + (p.by ? ': ' + esc(p.by) : '') + ' · ' + esc(p.lic) : 'Photo: Wikimedia Commons') + '</a></figcaption></figure>';
   }
-  function cardHTML(f, who) {
+  function usesHTML(u) {
+    if (!u || !u.length) return '';
+    var seen = {}, list = u.filter(function (x) { var k = x.name; if (seen[k]) return false; seen[k] = 1; return true; });
+    return '<p class="fd-on"><b>On the plan:</b> ' + list.slice(0, 2).map(function (x) { return '<a href="#d' + x.day + '" data-jump="' + x.uid + '">' + esc(x.name) + '</a> <span class="muted">Jan ' + x.day + '</span>'; }).join(', ') + (list.length > 2 ? ' +' + (list.length - 2) + ' more' : '') + '</p>';
+  }
+  function cardHTML(f, who, uses) {
     var v = F.get(who, f.id);
     return '<article class="fd-card' + (v === null ? '' : ' is-rated') + '" id="food-' + f.id + '">' +
       photoHTML(f) +
       '<div class="fd-top"><div class="fd-pic t-' + f.tint + '" aria-hidden="true">' + f.pic + '</div>' +
       '<div class="fd-txt"><h3 class="fd-n">' + esc(f.en) + ' <span class="fd-ja" lang="ja">' + esc(f.ja) + '</span></h3><p class="fd-d">' + esc(f.d) + '</p>' +
-      (f.note ? '<p class="fd-risk r' + f.r + '">' + (f.r ? '<b>' + RT[f.r] + ':</b> ' : '') + esc(f.note) + '</p>' : '') + '</div></div>' +
+      (f.note ? '<p class="fd-risk r' + f.r + '">' + (f.r ? '<b>' + RT[f.r] + ':</b> ' : '') + esc(f.note) + '</p>' : '') + usesHTML(uses) + '</div></div>' +
       '<div class="fd-state"><span class="fd-v">' + (v === null ? 'Not rated' : F.STOPS[v]) + '</span><button type="button" class="fd-clear" data-act="foodclear" data-food="' + f.id + '"' + (v === null ? ' hidden' : '') + '>Clear</button></div>' +
       sliderHTML(f, who, v) + '</article>';
   }
   F.progressText = function (who) { return F.count(who) + '/' + F.CATALOG.length + ' rated'; };
+  /* ---------------- Rate list controls: sort, show, type, search (jp27.foodView = {sort, show, cat, psort, pshow}) ---------------- */
+  F.SORTS = [['common', 'Most common'], ['az', 'A–Z'], ['type', 'By type'], ['plan', 'On our plan'], ['elly', 'Easiest for Elly']];
+  F.SHOWS = [['all', 'All foods'], ['unrated', 'Not rated yet'], ['rated', 'Rated'], ['liked', 'Liked (would try or love)'], ['plan', 'On our plan'], ['ellyok', 'Fine for Elly as usually served']];
+  F.PSORTS = [['day', 'By day'], ['best', 'Best match first']];
+  F.PSHOWS = [['all', 'Everything'], ['plan', 'Plan stops only'], ['idea', 'Ideas only'], ['good', 'Hide skips']];
+  function pick(list, v, d) { return list.some(function (o) { return o[0] === v; }) ? v : d; }
+  F.view = function () {
+    var v = LS.get('foodView', null); v = v && typeof v === 'object' ? v : {};
+    var cat = F.CATS.some(function (c) { return c[0] === v.cat; }) ? v.cat : '';
+    return { sort: pick(F.SORTS, v.sort, 'common'), show: pick(F.SHOWS, v.show, 'all'), cat: cat, psort: pick(F.PSORTS, v.psort, 'day'), pshow: pick(F.PSHOWS, v.pshow, 'all') };
+  };
+  F.setView = function (k, val) { var v = F.view(); v[k] = val; LS.set('foodView', v); };
+  F.q = ''; // search text: this visit only, never saved
+  /* foodId → the plan's stops that serve it (moved-away copies skipped), for the card's "On the plan" line */
+  function planUses() {
+    var m = {};
+    P.days.forEach(function (d) {
+      (P.stops[d] || []).forEach(function (s) {
+        var foods = STOP_FOODS[s.stop.name]; if (!foods || /moved/i.test((s.stop.status || {}).text || '')) return;
+        foods.forEach(function (id) { (m[id] = m[id] || []).push({ day: d, uid: s.uid, name: s.stop.name }); });
+      });
+    });
+    return m;
+  }
+  function fold(t) { return String(t || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, ''); }
+  function matches(f, q) { return !q || fold(f.en + ' ' + f.ja + ' ' + f.d + ' ' + f.id + (/prawn|shrimp|ebi/i.test(f.en + f.d + f.id) ? ' shrimp prawn ebi' : '')).indexOf(q) >= 0; }
+  /* the catalog as the controls ask for it: [{cat|null, foods: […]}] */
+  F.listed = function (who) {
+    var v = F.view(), uses = planUses(), q = fold(F.q.trim());
+    var list = F.CATALOG.filter(function (f) {
+      if (v.cat && f.cat !== v.cat) return false;
+      if (!matches(f, q)) return false;
+      var r = F.get(who, f.id);
+      switch (v.show) {
+        case 'unrated': return r === null;
+        case 'rated': return r !== null;
+        case 'liked': return r !== null && r >= 2;
+        case 'plan': return !!uses[f.id];
+        case 'ellyok': return f.r === 0;
+      }
+      return true;
+    });
+    var az = function (a, b) { return a.en.localeCompare(b.en); };
+    var common = function (a, b) { return b.pop - a.pop || az(a, b); };
+    var cmp = { az: az, common: common, type: common,
+      plan: function (a, b) { return (uses[b.id] ? uses[b.id].length : 0) - (uses[a.id] ? uses[a.id].length : 0) || common(a, b); },
+      elly: function (a, b) { var ea = F.get('elly', a.id), eb = F.get('elly', b.id); return a.r - b.r || (eb === null ? -1 : eb) - (ea === null ? -1 : ea) || common(a, b); } }[v.sort];
+    list.sort(cmp);
+    if (v.sort !== 'type') return { groups: [{ cat: null, foods: list }], uses: uses, n: list.length };
+    return { groups: F.CATS.map(function (c) { return { cat: c, foods: list.filter(function (f) { return f.cat === c[0]; }) }; }).filter(function (g) { return g.foods.length; }), uses: uses, n: list.length };
+  };
+  function selectHTML(key, label, opts, val) {
+    return '<label class="fd-sel"><span>' + label + '</span><select data-foodpref="' + key + '" aria-label="' + esc(label) + '">' + opts.map(function (o) {
+      return '<option value="' + o[0] + '"' + (o[0] === val ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
+    }).join('') + '</select></label>';
+  }
+  function toolsHTML() {
+    var v = F.view(), counts = {};
+    F.CATALOG.forEach(function (f) { counts[f.cat] = (counts[f.cat] || 0) + 1; });
+    return '<div class="fd-tools">' +
+      '<label class="fd-q"><span class="sr">Search foods</span><input type="search" data-foodq enterkeyhint="search" autocomplete="off" placeholder="Search ' + F.CATALOG.length + ' foods · English or 日本語" value="' + esc(F.q) + '"></label>' +
+      '<div class="fd-sels">' + selectHTML('sort', 'Sort', F.SORTS, v.sort) + selectHTML('show', 'Show', F.SHOWS, v.show) + '</div>' +
+      '<div class="fd-cats" role="group" aria-label="Type of food"><button type="button" data-act="foodcat" data-cat="" aria-pressed="' + !v.cat + '">All</button>' +
+      F.CATS.map(function (c) { return '<button type="button" data-act="foodcat" data-cat="' + c[0] + '" aria-pressed="' + (v.cat === c[0]) + '">' + esc(c[1]) + ' <span class="muted">' + counts[c[0]] + '</span></button>'; }).join('') +
+      '</div></div>';
+  }
+  /* the cards only: app.js redraws just this on each keystroke, so the search box keeps focus */
+  F.listHTML = function () {
+    var who = F.rater(), L = F.listed(who), v = F.view();
+    var filtered = L.n !== F.CATALOG.length;
+    var h = '<p class="fd-count fine" aria-live="polite">' + (filtered ? 'Showing ' + L.n + ' of ' + F.CATALOG.length + ' foods' : F.CATALOG.length + ' foods') +
+      (filtered ? ' · <button type="button" class="linkish" data-act="foodreset">Show all</button>' : '') + '</p>';
+    if (!L.n) return h + '<p class="fd-empty">' + (v.show === 'unrated' && !F.q && !v.cat ? 'All rated. Nice.' : 'No foods match.') + '</p>';
+    L.groups.forEach(function (g) {
+      if (g.cat) h += '<h2 class="p-h fd-gh">' + esc(g.cat[1]) + ' <span class="muted">' + g.foods.length + '</span></h2>';
+      h += '<div class="fd-list">' + g.foods.map(function (f) { return cardHTML(f, who, L.uses[f.id]); }).join('') + '</div>';
+    });
+    return h;
+  };
   function rateHTML(who) {
     var n = F.count(who);
     return '<div class="fd-prog" aria-live="polite"><span class="fd-prog-t">' + F.progressText(who) + '</span><span class="fd-bar" aria-hidden="true"><span style="width:' + Math.round(100 * n / F.CATALOG.length) + '%"></span></span></div>' +
       '<p class="fine">' + (LS.get('foodSync', null) ? 'Ratings sync between your linked phones. ' : 'Ratings are saved on this phone; link it (You & alerts) to share them with the other phone. ') + 'Drag the slider or tap a word. Photos from Wikimedia Commons (they need a connection; the emoji tile stands in offline). Notes are general guidance, not checks of any restaurant.</p>' +
-      '<div class="fd-list">' + F.CATALOG.map(function (f) { return cardHTML(f, who); }).join('') + '</div>';
+      toolsHTML() + '<div id="fd-results">' + F.listHTML() + '</div>';
   }
   function chipsHTML(foods) {
     return '<ul class="fd-chips">' + foods.map(function (id) {
@@ -398,7 +555,7 @@
     if (p.kind === 'plan') h += V.dietChip(p.stop, true);
     return '<details class="fd-more"><summary>Details</summary><div class="fd-more-b">' + h + '</div></details>';
   }
-  function pickHTML(p) {
+  function pickHTML(p, withDay) {
     var x = p.idea, sub, name;
     if (p.kind === 'plan') {
       name = '<a class="fd-pk-n" href="#d' + p.day + '" data-jump="' + p.uid + '">' + esc(p.name) + '</a>';
@@ -408,6 +565,7 @@
       var meal = p.day === null ? '' : ideaMeal(x, p.day);
       sub = x.where + (meal ? ' · ' + meal : '');
     }
+    if (withDay) sub = (p.day ? P.dayLabel(P.day(p.day)) : 'Any day') + (sub ? ' · ' + sub : '');
     var badges = p.kind === 'idea' ? '<span class="fd-badges"><span class="fd-idea">Idea, not in plan</span>' + (x.bib ? '<span class="fd-bib">Bib Gourmand</span>' : '') + '</span>' : '';
     return '<div class="fd-pk tone-' + p.tone + '"><div class="fd-pk-h"><div class="fd-pk-m">' + badges + name + (sub ? '<p class="fd-pk-s">' + esc(sub) + '</p>' : '') + '</div><span class="fd-verdict">' + esc(p.verdict) + '</span></div>' +
       rateLine(p.foods[0]) + cautionLine(p) + moreHTML(p) + '</div>';
@@ -419,19 +577,26 @@
     return '<p class="fd-cov">' + (c.meal === 'dinner' ? 'Dinner' : 'Lunch') + ': <a href="#d' + d + '" data-jump="' + s.uid + '">' + esc(s.stop.name) + '</a>' + (s.stop.time ? ' <span class="muted">· ' + esc(s.stop.time) + '</span>' : '') + '</p>';
   }
   function picksHTML() {
-    var ps = F.picks(), rated = F.count('elly') + F.count('nic');
-    var h = rated ? '<p class="fine fd-legend">♥ love · ✓ would try · ? maybe · ✕ never</p>' : '<p class="fine warn">Rate a few foods and the picks sort themselves.</p>';
-    var best = ps.filter(function (p) { return p.rated && p.score > 0; }).sort(function (a, b) { return b.score - a.score; }).slice(0, 4);
+    var v = F.view(), all = F.picks(), rated = F.count('elly') + F.count('nic');
+    var ps = all.filter(function (p) { return v.pshow === 'plan' ? p.kind === 'plan' : v.pshow === 'idea' ? p.kind === 'idea' : v.pshow === 'good' ? p.tone !== 'no' : true; });
+    var h = '<div class="fd-tools"><div class="fd-sels">' + selectHTML('psort', 'Order', F.PSORTS, v.psort) + selectHTML('pshow', 'Show', F.PSHOWS, v.pshow) + '</div></div>';
+    h += rated ? '<p class="fine fd-legend">♥ love · ✓ would try · ? maybe · ✕ never' + (ps.length !== all.length ? ' · showing ' + ps.length + ' of ' + all.length : '') + '</p>' : '<p class="fine warn">Rate a few foods and the picks sort themselves.</p>';
+    var byScore = function (a, b) { return b.score - a.score; };
+    if (v.psort === 'best') {
+      if (!ps.length) return h + '<p class="fd-empty">Nothing to show.</p>';
+      return h + '<section class="fd-day">' + ps.slice().sort(byScore).map(function (p) { return pickHTML(p, true); }).join('') + '</section>';
+    }
+    var best = ps.filter(function (p) { return p.rated && p.score > 0; }).sort(byScore).slice(0, 4);
     if (best.length) h += '<section class="fd-best"><h2 class="p-h">Best bets</h2><ol>' + best.map(function (p) {
       var where = p.day ? P.dayLabel(P.day(p.day)) : 'Any day';
       return '<li>' + (p.kind === 'plan' ? '<a href="#d' + p.day + '" data-jump="' + p.uid + '">' + esc(p.name) + '</a>' : esc(p.name) + ' <span class="fd-idea">idea</span>') + ' <span class="muted">· ' + esc(where) + '</span></li>';
     }).join('') + '</ol></section>';
     var days = P.days.concat([null]);
     days.forEach(function (d) {
-      var list = ps.filter(function (p) { return p.day === d; }).sort(function (a, b) { return b.score - a.score; });
+      var list = ps.filter(function (p) { return p.day === d; }).sort(byScore);
       var extra = (d !== null && DAY_NOTE[d] ? '<p class="fine fd-dn">' + esc(DAY_NOTE[d]) + '</p>' : '') + (d !== null ? coveredHTML(d) : '');
       if (!list.length && !extra) return;
-      h += '<section class="fd-day"><h2 class="p-h">' + (d === null ? 'Any day' : '<a href="#d' + d + '">' + esc(P.dayLabel(P.day(d))) + '</a> <span class="muted">' + esc(P.day(d).title) + '</span>') + '</h2>' + extra + list.map(pickHTML).join('') + '</section>';
+      h += '<section class="fd-day"><h2 class="p-h">' + (d === null ? 'Any day' : '<a href="#d' + d + '">' + esc(P.dayLabel(P.day(d))) + '</a> <span class="muted">' + esc(P.day(d).title) + '</span>') + '</h2>' + extra + list.map(function (p) { return pickHTML(p); }).join('') + '</section>';
     });
     return h;
   }

@@ -5,7 +5,7 @@
   'use strict';
   var P = T.plan = {
     trip: null, days: [], stops: {}, flat: {}, // stops[day] = [{uid, stop, party, ob, day, t(ms|null)}]; flat[day] = stops + routes in planner order
-    places: {}, cities: {}, info: {}, panelRefs: {}, overrides: [], confs: null, optionalStops: [], moveStops: [], dropStops: [], mealBlocks: {}, addStops: []
+    places: {}, cities: {}, info: {}, panelRefs: {}, overrides: [], confs: null, optionalStops: [], moveStops: [], dropStops: [], mealBlocks: {}, addStops: [], splitDays: []
   };
 
   /* Accepts the whole overrides.json / places.json objects (static files or backend.loadTrip()), {} or a legacy
@@ -19,6 +19,7 @@
     P.dropStops = (overrides && !Array.isArray(overrides) && overrides.dropStops && overrides.dropStops.items) || [];
     P.mealBlocks = (overrides && !Array.isArray(overrides) && overrides.mealBlocks) || {};
     P.addStops = (overrides && !Array.isArray(overrides) && overrides.addStops && overrides.addStops.items) || [];
+    P.splitDays = (overrides && !Array.isArray(overrides) && overrides.splitDays && overrides.splitDays.items) || [];
     if (places && places.places) { P.places = places.places; P.cities = places.cities || P.cities || {}; P.info = places.info || {}; P.panelRefs = places.panelRefs || {}; }
     else { P.places = places || P.places || {}; }
     applyOverrides(); index();
@@ -89,6 +90,7 @@
     applyMoves();
     applyMeals();
     applyAdds();
+    applySplits();
   }
 
   /* Stops Nic cut (overrides.json "dropStops": [{day, stop}]): the stop, the walk line right before it and, if that
@@ -257,6 +259,22 @@
        `after` (exactly one stop by exact name on that day; `walk` becomes the walk line in front of it), in the same list,
        so it joins that stop's party lane, with the "updated" tag. Its text is app text, escaped here; lat/lng go into
        P.places under the new name (places.json is never overwritten). Anything else is left alone and reported. */
+  function addedStop(a, status) {
+    var esc = T.esc, st = { kind: 'stop', variant: 'card', time: a.time || '', optional: false, moved: false, name: a.name, typeLabel: a.typeLabel || '',
+      status: status || { text: 'Walk-in', kind: 'walkin' }, action: a.action || '', flags: [], meta: [], links: [], id: a.id, details: [] };
+    if (a.who) st.meta.push({ text: a.who, who: a.whoKey || '' });
+    (a.meta || []).forEach(function (t) { st.meta.push({ text: t }); });
+    if (a.getThere) st.getThere = { label: 'Getting there', html: esc(a.getThere) };
+    if (a.address) st.links.push({ label: 'Map', href: 'https://maps.apple.com/?daddr=' + encodeURIComponent(a.address) + '&dirflg=r', primary: false });
+    (a.links || []).forEach(function (l) { st.links.push({ label: l[0], href: l[1], primary: false }); });
+    if (a.about) st.details.push({ key: 'About', html: esc(a.about), why: false });
+    if (a.whatToGet) st.details.push({ key: 'What to get', html: esc(a.whatToGet), why: false });
+    if (a.hours) st.details.push({ key: 'Hours', html: esc(a.hours), why: false });
+    if (a.notes) st.details.push({ key: 'Notes', html: esc(a.notes), why: false });
+    if (a.reason) st.details.push({ key: 'Why', html: esc(a.reason), why: true });
+    Object.defineProperty(st, '_upd', { value: [{ id: a.id, date: a.date, reason: a.reason || 'Added at Nic’s request' }], enumerable: false, writable: true });
+    return st;
+  }
   function applyAdds() {
     var TRIP = P.trip, report = [], esc = T.esc, places = null;
     function find(dayN, name) {
@@ -268,19 +286,7 @@
     P.addStops.forEach(function (a) {
       var h = find(a.day, a.after), ok = !!a.after && h.length === 1 && !find(a.day, a.name).length;
       if (ok) {
-        var st = { kind: 'stop', variant: 'card', time: a.time || '', optional: false, moved: false, name: a.name, typeLabel: a.typeLabel || '',
-          status: { text: 'Walk-in', kind: 'walkin' }, action: a.action || '', flags: [], meta: [], links: [], id: a.id, details: [] };
-        if (a.who) st.meta.push({ text: a.who, who: a.whoKey || '' });
-        (a.meta || []).forEach(function (t) { st.meta.push({ text: t }); });
-        if (a.getThere) st.getThere = { label: 'Getting there', html: esc(a.getThere) };
-        if (a.address) st.links.push({ label: 'Map', href: 'https://maps.apple.com/?daddr=' + encodeURIComponent(a.address) + '&dirflg=r', primary: false });
-        (a.links || []).forEach(function (l) { st.links.push({ label: l[0], href: l[1], primary: false }); });
-        if (a.about) st.details.push({ key: 'About', html: esc(a.about), why: false });
-        if (a.whatToGet) st.details.push({ key: 'What to get', html: esc(a.whatToGet), why: false });
-        if (a.hours) st.details.push({ key: 'Hours', html: esc(a.hours), why: false });
-        if (a.notes) st.details.push({ key: 'Notes', html: esc(a.notes), why: false });
-        if (a.reason) st.details.push({ key: 'Why', html: esc(a.reason), why: true });
-        Object.defineProperty(st, '_upd', { value: [{ id: a.id, date: a.date, reason: a.reason || 'Added at Nic’s request' }], enumerable: false, writable: true });
+        var st = addedStop(a);
         var arr = h[0].arr;
         arr.splice.apply(arr, [h[0].i + 1, 0].concat(a.walk ? [{ kind: 'walk', time: '', text: a.walk }, st] : [st]));
         if (a.lat != null && a.lng != null && !P.places[a.name]) {
@@ -293,6 +299,54 @@
     if (places) P.places = places;
     TRIP._addReport = report;
     if (report.some(function (r) { return !r.added; })) console.warn('Added stops not applied:', report.filter(function (r) { return !r.added; }));
+  }
+
+  /* Split days Nic approved (overrides.json "splitDays", Nic + Elly, Dec 12 2026: Jan 17 afternoon). After adds.
+     items: [{id, day, after, partyFilter, lanes: [{party, who, heading, stops?: [names], add?: [addStops-style stop,
+       with status?]}], reason, date}]. Each lane's `stops` leave their place (each with the walk line or route card in
+       front of it; a block left with no stops goes) and join a party block in that order; `add` stops are built like
+       addStops. The lanes go straight after the `after` stop, in its list, and the day gets the Both/Nic/Elly filter.
+       Every name must match exactly one stop on that day, never a booked one; otherwise nothing changes and it is reported. */
+  function applySplits() {
+    var TRIP = P.trip, report = [], places = null;
+    P.splitDays.forEach(function (m) {
+      var day = TRIP.days.filter(function (d) { return d.day === m.day; })[0], ok = !!day;
+      function find(name) {
+        var hits = [];
+        if (day) day.blocks.forEach(function (b) { b.items.forEach(function (it, i) { if (it && it.kind === 'stop' && it.name === name) hits.push({ b: b, arr: b.items, i: i, it: it }); }); });
+        return hits;
+      }
+      var anchor = find(m.after), names = [];
+      (m.lanes || []).forEach(function (l) { (l.stops || []).forEach(function (n) { names.push(n); }); (l.add || []).forEach(function (a) { if (find(a.name).length) ok = false; }); });
+      ok = ok && anchor.length === 1 && names.indexOf(m.after) < 0 && names.every(function (n) { var h = find(n); return h.length === 1 && !(h[0].it.status && h[0].it.status.kind === 'booked'); });
+      if (ok) {
+        var lanes = m.lanes.map(function (l) {
+          var items = [];
+          (l.stops || []).forEach(function (n) {
+            var h = find(n)[0], at = h.i, cnt = 1;
+            if (at > 0 && (h.arr[at - 1].kind === 'walk' || h.arr[at - 1].kind === 'route')) { at--; cnt++; }
+            items = items.concat(h.arr.splice(at, cnt));
+            if (!h.b.items.some(function (x) { return x.kind === 'stop' || x.kind === 'party'; }) && day.blocks.indexOf(h.b) >= 0) day.blocks.splice(day.blocks.indexOf(h.b), 1);
+          });
+          (l.add || []).forEach(function (a) {
+            if (a.walk) items.push({ kind: 'walk', time: '', text: a.walk });
+            items.push(addedStop(a, a.status));
+            if (a.lat != null && a.lng != null && !P.places[a.name]) {
+              if (!places) { places = {}; for (var k in P.places) places[k] = P.places[k]; }
+              places[a.name] = [a.lat, a.lng, a.placeLabel || a.name, (a.placeLabel || a.name) + (a.address ? ', ' + a.address : ''), a.placeSource || 'splitDays'];
+            }
+          });
+          return { kind: 'party', party: l.party, who: l.who, heading: l.heading, items: items };
+        });
+        var at = find(m.after)[0];
+        at.arr.splice.apply(at.arr, [at.i + 1, 0].concat(lanes));
+        if (m.partyFilter) day.partyFilter = m.partyFilter;
+      }
+      report.push({ id: m.id, split: ok });
+    });
+    if (places) P.places = places;
+    TRIP._splitReport = report;
+    if (report.some(function (r) { return !r.split; })) console.warn('Split days not applied:', report.filter(function (r) { return !r.split; }));
   }
 
   /* A stop inside one person's party block that the planner tags for both ("Nic + Elly") is shared:

@@ -363,6 +363,8 @@
     },
     chgsort: function (a) { K.chg.sort = a.getAttribute('data-v'); repaintInPlace(); },
     chgday: function (a) { K.chg.day = a.getAttribute('data-v'); repaintInPlace(); },
+    foodcat: function (a) { T.food.setView('cat', a.getAttribute('data-cat')); repaintFood(); },
+    foodreset: function () { T.food.setView('cat', ''); T.food.setView('show', 'all'); T.food.q = ''; repaintFood(); },
     foodclear: function (a) { rateFood(a.getAttribute('data-food'), null); var t = $('#food-' + a.getAttribute('data-food') + ' .fr-track'); if (t) t.focus(); }
   };
   /* Re-draw the view on screen after a change on this phone. Same route, so paint() keeps the scroll position. */
@@ -395,6 +397,12 @@
   }
   /* ---------------- Food view (#food): re-draw in place (keeps the scroll), rate, drag the sliders ---------------- */
   function repaintFood() { if (RT.route.view === 'food') { $('#view').innerHTML = T.food.html(); reveal(); } }
+  /* Sort / Show selects redraw the view; typing in the search box redraws only the cards, so the box keeps focus */
+  function foodPref(t) { T.food.setView(t.getAttribute('data-foodpref'), t.value); repaintFood(); }
+  function foodSearch(e) {
+    var t = e.target; if (!t.hasAttribute || !t.hasAttribute('data-foodq')) return;
+    T.food.q = t.value; var r = $('#fd-results'); if (r) r.innerHTML = T.food.listHTML();
+  }
   function rateFood(id, v) { T.food.set(T.food.rater(), id, v); T.food.paintCard(id); }
   /* Slider: a tap jumps to the nearest stop; a sideways drag follows the finger. A vertical move is left to the
      page (touch-action: pan-y), so scrolling past a card never rates it. Arrow keys / Home / End for keyboards. */
@@ -446,6 +454,7 @@
   function onChange(e) {
     var t = e.target;
     if (t.hasAttribute('data-qc')) toggleKey('qc', t.getAttribute('data-qc'), t.checked);
+    if (t.hasAttribute('data-foodpref')) foodPref(t);
     if (t.hasAttribute('data-bk')) { toggleKey('bk', t.getAttribute('data-bk'), t.checked); t.closest('.bk').classList.toggle('is-done', t.checked); C.renderLive(); }
   }
   function onKey(e) {
@@ -471,6 +480,7 @@
     window.addEventListener('hashchange', render);
     document.addEventListener('click', onClick);
     document.addEventListener('change', onChange);
+    document.addEventListener('input', foodSearch);
     document.addEventListener('keydown', onKey);
     daySwipe();
     foodSliders();
