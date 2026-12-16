@@ -254,9 +254,10 @@
   }
 
   /* Stops Nic asked for that the planner doesn't have (overrides.json "addStops", Nic, Dec 10 2026). After meals.
-     items: [{id, day, after, walk?, time, name, typeLabel, action, who?, whoKey?, meta?, getThere?, address?, links?,
-       about?, hours?, notes?, lat?, lng?, placeLabel?, placeSource?, reason, date}] inserts a walk-in stop straight after
-       `after` (exactly one stop by exact name on that day; `walk` becomes the walk line in front of it), in the same list,
+     items: [{id, day, after | before, walk?, time, name, typeLabel, action, who?, whoKey?, meta?, getThere?, address?, links?,
+       about?, hours?, notes?, lat?, lng?, placeLabel?, placeSource?, status?, reason, date}] inserts a walk-in stop straight after
+       `after`, or in front of `before` and the walk line in front of it (exactly one stop by exact name on that day;
+       `walk` becomes the walk line in front of the new stop), in the same list,
        so it joins that stop's party lane, with the "updated" tag. Its text is app text, escaped here; lat/lng go into
        P.places under the new name (places.json is never overwritten). Anything else is left alone and reported. */
   function addedStop(a, status) {
@@ -284,11 +285,12 @@
       return hits;
     }
     P.addStops.forEach(function (a) {
-      var h = find(a.day, a.after), ok = !!a.after && h.length === 1 && !find(a.day, a.name).length;
+      var h = find(a.day, a.after || a.before), ok = !!a.after !== !!a.before && h.length === 1 && !find(a.day, a.name).length;
       if (ok) {
-        var st = addedStop(a);
-        var arr = h[0].arr;
-        arr.splice.apply(arr, [h[0].i + 1, 0].concat(a.walk ? [{ kind: 'walk', time: '', text: a.walk }, st] : [st]));
+        var st = addedStop(a, a.status); // status?: {text, kind} for a stop that isn't a walk-in (e.g. requested, not confirmed)
+        var arr = h[0].arr, at = h[0].i + 1;
+        if (!a.after) { at = h[0].i; if (at > 0 && arr[at - 1].kind === 'walk') at--; } // before: in front of the anchor and its walk line
+        arr.splice.apply(arr, [at, 0].concat(a.walk ? [{ kind: 'walk', time: '', text: a.walk }, st] : [st]));
         if (a.lat != null && a.lng != null && !P.places[a.name]) {
           if (!places) { places = {}; for (var k in P.places) places[k] = P.places[k]; }
           places[a.name] = [a.lat, a.lng, a.placeLabel || a.name, (a.placeLabel || a.name) + (a.address ? ', ' + a.address : ''), a.placeSource || 'addStops'];

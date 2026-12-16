@@ -228,17 +228,16 @@
     'Fuunji': ['tsukemen'],
     'かつ丼 吉兵衛 Yoshibei': ['katsudon', 'sauce-katsudon'], // signature egg katsudon (玉子とじ) and a sauce katsudon, 12 Dec 2026
     'Daily Chiko': ['soft-serve'], // the tiered soft-serve tower (Tabelog, 12 Dec 2026)
-    'Doroyama Shinjuku': ['yakitori'], // TableCheck: binchotan yakitori; its shabu-shabu is Aichi duck, so no shabu chip
+    'Udon Shin': ['udon'], // 12 Jan dinner (15 Dec 2026): Elly's order is plain kake udon
     'I’m donut? Harajuku': ['brioche-donut'],
     'Takeshita Street crêpes': ['crepe'],
     'Tacos 3Hermanos': ['tacos'], // suadero / carnitas, plates of five (note.com Jun 2026, Tabelog reviews Dec 2026)
     'Tsukiji Outer Market': ['tamagoyaki', 'ichigo-daifuku', 'onigiri'], // Yamachou tamagoyaki, Soratsuki ichigo daifuku, Marutoyo fried-shrimp onigiri (12 Dec 2026)
     'Pokémon Café': ['parfait'], // the parfait show + Eevee pancake (official menu, Jun 2026 reopening)
-    'Steakhouse Yoshiike': ['teppan'],
     'Coffee + pastry · Renoir Hakone-Yumoto': ['ogura-toast', 'kissaten-coffee'], // Renoir chain menu + allergen chart: toast and cake sets
     'Bakery & Table Hakone': ['cream-pan'], // co-trip, Aug 2025
     'Amazake Chaya': ['amazake', 'mochi'], // rice-koji amazake + chikara mochi
-    'Yamamoto Mambo': ['okonomiyaki'],
+    'Tokiwa': ['kitsune-udon'], // 17 Jan lunch (15 Dec 2026): Kyoto kitsune udon
     'Pontocho': ['yakitori', 'yakiniku'], // Sumibi Yakitori Yasoha + Kyo Yakiniku Shin, both open Sun evenings (Gurunavi, 12 Dec 2026)
     'Katsukura Sanjo Honten': ['tonkatsu'],
     'Nishiki Market': ['tamagoyaki', 'mochi'],
