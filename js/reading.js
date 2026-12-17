@@ -77,12 +77,13 @@
 
   /* ---------------- Elly's diet on food stops ---------------- */
   /* the stop's own diet line, else the app's standing summary of the diet card */
-  var DIET_GENERIC = 'Elly: allergic to garlic and onion · avoids tomato, celery, cilantro and pickles · prefers no cabbage · eggs mostly out · cooked salmon is the only fish, shrimp the only other seafood · no matcha, no alcohol'; // app summary of the diet card (generated — flagged for Nic)
+  var DIET_GENERIC = 'Elly: allergic to garlic and onion · avoids tomato, celery, cilantro and pickles · prefers no cabbage · eggs: scrambled only (custard pudding OK) · cooked salmon is the only fish, shrimp the only other seafood · no matcha, no alcohol'; // app summary of the diet card (generated — flagged for Nic)
   var FOOD_RX = /restaurant|ramen|noodle|tsukemen|katsudon|yakitori|skewer|taco|steak|wagyu|food|dinner|lunch|breakfast|kaiseki|okonomiyaki|pancake|café|cafe|bakery|crêpe|ekiben|konbini|counter|izakaya|sushi|tonkatsu/i;
   function ownDiet(stop) { return (stop.flags || []).filter(function (x) { return x.kind === 'diet'; })[0]; }
   R.isFood = function (stop) {
     if (ownDiet(stop)) return true;
     if (/coffee|tea shop|bean/i.test(stop.typeLabel || '') && !/café|cafe/i.test(stop.typeLabel || '')) return false;
+    if (/boutique|fashion|clothing|apparel|menswear|shoes|select shop|watch|jewel/i.test(stop.typeLabel || '') && !/café|cafe|restaurant|food/i.test(stop.typeLabel || '')) return false; // a shop timed "after dinner" is not a meal
     return FOOD_RX.test([stop.typeLabel, stop.action, stop.time].join(' ')) && !/shopping|store|mall floors/i.test(stop.typeLabel || '') || /restaurant floors|food hall/i.test(stop.typeLabel || '');
   };
   R.hasOwnDiet = function (stop) { return !!ownDiet(stop); };

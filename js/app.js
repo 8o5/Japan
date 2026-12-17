@@ -497,6 +497,12 @@
     // tab bar: tapping "Today" again while on a day jumps back to today (like re-tapping an iOS tab)
     $$('[data-view="today"]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); goToday(); }); });
     window.addEventListener('hashchange', function () { $$('dialog.sheet[open]').forEach(function (d) { closeSheet(d); }); });
+    // "Today's Plan B" (More → If something goes wrong): open the day's Plan B section once the day has rendered
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[data-planb]'); if (!a) return;
+      var n = a.getAttribute('data-planb'), tries = 0;
+      (function open() { var el = document.getElementById('planb-' + n); if (el) { el.open = true; el.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' }); } else if (++tries < 20) setTimeout(open, 100); })();
+    });
     var nbRaf = 0;
     window.addEventListener('scroll', function () { if (!nbRaf) nbRaf = requestAnimationFrame(function () { nbRaf = 0; C.nextBarVis(); }); }, { passive: true });
     // network status: one quiet pill, never a blocking banner

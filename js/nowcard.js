@@ -120,7 +120,7 @@
       h = '<div class="leave bud' + (late ? ' go' : ml < 10 ? ' soon' : '') + '">' +
         (ml < 0 ? ic('🚶') + 'Leave now · ' + hm(ml) + ' late' : ic('⏱') + 'Leave by ' + esc(fmtJST(r.leaveBy)) + ' · ' + hm(ml) + ' left') +
         '<small>' + (r.anchor === r.next ? '' : nm(r.anchor) + ' ') + esc(fmtJST(r.anchor.t)) + (ih >= 5 ? ' · <b>+' + hm(ih) + ' spare</b>' : ih < 0 ? ' · <b>' + hm(ih) + ' behind</b>' : ' · on time') +
-        (r.nextTravel && r.nextTravel.min && r.nextTravel.mode ? ' · ' + r.nextTravel.min + ' min ' + esc(r.nextTravel.mode === 'transit' ? 'train' : r.nextTravel.mode) : '') +
+        (r.nextTravel && r.nextTravel.min && r.nextTravel.mode ? ' · next leg ' + (r.nextTravel.src === 'est' ? '~' + r.nextTravel.min + ' min (est.)' : r.nextTravel.min + ' min ' + esc(r.nextTravel.mode === 'transit' ? 'train' : r.nextTravel.mode)) : '') +
         (meal ? ' · protected meal ~' + hm(r.dwellMin) : '') + '</small></div>';
     } else {
       h = '<div class="leave bud' + (ml < 0 ? ' go' : ml < 10 ? ' soon' : '') + '">' + ic('⏱') + (ml >= 0 ? hm(ml) + ' left of ~' + hm(r.dwellMin) : hm(ml) + ' over ~' + hm(r.dwellMin)) + ' here' + (meal ? '<small>Protected sit-down meal</small>' : '') + '</div>';

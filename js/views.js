@@ -37,6 +37,30 @@
   }
   function moreHTML(m) { return '<details class="more"><summary>Details</summary><div class="more-b"><div class="prose">' + m + '</div></div></details>'; }
 
+  /* ---------------- Plan B (overrides.json "planB", Dec 2026 audit): what to do if a stop is shut, a train stops
+     or the menu doesn't work for Elly. App text, escaped; every item carries its own sources. ---------------- */
+  var PB_KIND = { meal: ['🍽️', 'If the food doesn’t work'], closure: ['🚪', 'If it’s shut, sold out or the line is too long'], transit: ['🚆', 'If the train or bus is disrupted'], weather: ['☔', 'If it rains hard'] };
+  function pbItemHTML(x, inSheet) {
+    var q = (x.name || '') + (x.address ? ', ' + x.address : '');
+    var go = x.address ? '<a class="lk lk-b lk-nav" href="https://www.google.com/maps/dir/?api=1&amp;destination=' + esc(encodeURIComponent(q)) + '&amp;travelmode=walking" target="_blank" rel="noopener" aria-label="Navigate to ' + esc(x.name) + '">' + svgI('nav') + 'Navigate</a>' : '';
+    var src = (x.sources || []).map(function (s) { var u = Array.isArray(s) ? s[1] : s, l = Array.isArray(s) ? s[0] : hostOf(u); return '<a class="lk" href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(l) + ' ↗</a>'; }).join('');
+    return '<li class="pb-i"><p class="pb-if"><b>' + esc(x['if']) + '</b>' + (!inSheet && x['for'] ? ' <span class="pb-for">· ' + esc(x['for']) + '</span>' : '') + '</p>' +
+      '<p class="pb-do">' + esc(x['do']) + '</p>' +
+      (x.hours ? '<p class="pb-m">' + ic('🕘') + esc(x.hours) + '</p>' : '') +
+      (x.elly ? '<p class="pb-m pb-elly">' + ic('⚠️') + 'Elly: ' + esc(x.elly) + '</p>' : '') +
+      ((go || src) ? '<p class="pb-lk">' + go + src + '</p>' : '') + '</li>';
+  }
+  V.planBFor = function (day, name) { return (P.planB || []).filter(function (x) { return x.day === day && (!name || x['for'] === name); }); };
+  V.planBHTML = function (day) {
+    var items = V.planBFor(day); if (!items.length) return '';
+    var h = '<details class="dnotes planb" id="planb-' + day + '"><summary>' + ic('🛟') + 'Plan B · if something goes wrong <span class="pb-n">' + items.length + '</span></summary><div class="more-b">';
+    ['transit', 'closure', 'meal', 'weather'].forEach(function (k) {
+      var l = items.filter(function (x) { return x.kind === k; }); if (!l.length) return;
+      h += '<h3 class="inf-s">' + ic(PB_KIND[k][0]) + esc(PB_KIND[k][1]) + '</h3><ul class="pb-l">' + l.map(function (x) { return pbItemHTML(x, false); }).join('') + '</ul>';
+    });
+    return h + '</div></details>';
+  };
+
   /* ---------------- booking windows ---------------- */
   var dlItemHTML = V.dlItemHTML = function (x) {
     return '<li class="' + (x.b.urgent || x.open ? 'urgent' : '') + '"><span class="dl-w">' + ic('⏰') + (x.open ? '<b class="dl-open">' + (/open/i.test(x.b.when || '') ? 'Open now' : 'Due now') + '</b> · ' : '') + esc(x.b.when) + '</span><span class="dl-t">' + esc(x.b.what) + '</span></li>';
@@ -153,7 +177,7 @@
     if (!V.hasInfo(s)) return esc(s.name);
     return '<button type="button" class="s-nb" data-act="info" data-k="' + esc(s._uid || s.name) + '" aria-haspopup="dialog">' + esc(s.name) + '<span class="s-nb-c" aria-hidden="true">›</span></button>';
   };
-  V.hasInfo = function (s) { return !!((P.info && P.info[s.name]) || (s.details && s.details.length) || sheetLinks(s).length || (P.panelRefs && P.panelRefs[s.name])); };
+  V.hasInfo = function (s) { return !!((P.info && P.info[s.name]) || (s.details && s.details.length) || sheetLinks(s).length || (P.panelRefs && P.panelRefs[s.name]) || (s._day && V.planBFor(s._day, s.name).length)); };
   V.stopByKey = function (k) { return BY_UID[k] || null; };
   /* Google Maps search by the verified name + address (places.json). Its place page carries the photos and reviews;
      we link there rather than copy Google's photos into the app. */
@@ -173,6 +197,8 @@
     if (meta || s.status) h += '<p class="inf-meta">' + (s.status ? '<span class="st st-' + esc(s.status.kind) + '">' + esc(s.status.text) + '</span>' : '') + meta + '</p>';
     if (s.action) h += '<p class="inf-act">' + esc(s.action) + '</p>';
     h += V.dietChip(s, true);
+    var pbs = s._day ? V.planBFor(s._day, s.name) : [];
+    if (pbs.length) h += '<h3 class="inf-s">' + ic('🛟') + 'Plan B</h3><ul class="pb-l">' + pbs.map(function (x) { return pbItemHTML(x, true); }).join('') + '</ul>';
     var refs = R.refsOf(s), pf = (s.flags || []).filter(function (f) { return !(f.kind === 'diet' && R.isFood(s)); }), // the diet line is the chip above
       plan = (pf.length ? '<div class="fls">' + flagsHTML(pf) + '</div>' : '') + (refs.length ? '<p class="s-refs">' + refs.map(copyRefHTML).join('') + '</p>' : '');
     if (inf) {
@@ -242,7 +268,7 @@
         return '<div class="it full rv"><div class="nt nt-' + esc(it.tone) + '">' + (it.key ? '<p class="nt-k">' + (nic ? ic(nic) : '') + esc(it.key) + (it._upd ? ' ' + updTag(it) : '') + '</p>' : (it._upd ? '<div class="s-tags" style="margin:0 0 6px">' + updTag(it) + '</div>' : '')) +
           stepsHTML(it.html, 'nt', it.key ? '' : nic) + (it.more ? '<details class="more"><summary>More</summary><div class="more-b"><p class="nt-t">' + it.more + '</p></div></details>' : '') + '</div></div>';
       case 'nearby':
-        return '<div class="it full"><p class="nearby"><b>' + esc(it.label) + '</b>' + it.html + '</p></div>';
+        return '<div class="it full"><p class="nearby"><b>' + esc(it.label) + '</b> ' + it.html + '</p></div>';
       case 'party':
         // shared stops ("Nic + Elly") leave the lane for a block no filter hides; the walk chip that led into one is dropped (it was one person's walk)
         var own = [], both = [];
@@ -251,9 +277,9 @@
           if (x.kind === 'stop' && P.shared(x)) both.push(x);
           else if (!(x.kind === 'walk' && nx && nx.kind === 'stop' && P.shared(nx))) own.push(x);
         });
-        return '<div class="party p-' + esc(it.party) + '" data-party="' + esc(it.party) + '"><p class="party-h"><span class="who w-' + esc(it.party) + '">' + esc(it.who) + '</span>' + esc(it.heading) + '</p>' +
+        return '<div class="party p-' + esc(it.party) + '" data-party="' + esc(it.party) + '"><p class="party-h"><span class="who w-' + esc(it.party) + '">' + esc(it.who) + '</span> ' + esc(it.heading) + '</p>' +
           visible(own).map(itemHTML).join('') + '</div>' +
-          (both.length ? '<div class="party p-both"><p class="party-h"><span class="who">Nic + Elly</span>Together</p>' + both.map(itemHTML).join('') + '</div>' : ''); // GEN: "Together" label
+          (both.length ? '<div class="party p-both"><p class="party-h"><span class="who">Nic + Elly</span> Together</p>' + both.map(itemHTML).join('') + '</div>' : ''); // GEN: "Together" label
       default:
         return '<div class="it full prose">' + (it.html || '') + '</div>';
     }
@@ -290,7 +316,7 @@
     var pf = V.partyFilterHTML(d), stT = N.state();
     if (pf && stT.phase === 'trip' && stT.day === d.day) pf = pf.replace('class="party-f"', 'class="party-f pf-hero-today"');
     var h = '<header class="d-hero"><p class="d-eyebrow">' + esc(d.eyebrow) + '</p><h1 class="d-title">' + esc(d.title) + '</h1>' + pf +
-      '<p class="d-start"><span class="k">' + esc(d.start.label) + '</span>' + d.start.html + ' <span class="tz">' + esc(d.start.tz) + '</span></p>' +
+      '<p class="d-start"><span class="k">' + esc(d.start.label) + '</span> ' + d.start.html + ' <span class="tz">' + esc(d.start.tz) + '</span></p>' +
       d.start2.map(function (s) { return '<p class="d-start2">' + s + '</p>'; }).join('');
     if (d.glance) h += glanceHTML(d.glance);
     h += optSummaryHTML(d) + '</header>';
@@ -303,6 +329,7 @@
       if (b.optional) h += '<details class="blk opt"><summary><span class="ok">' + esc(b.optKey) + '</span><span>' + esc(b.heading) + '</span></summary>' + inner + '</details>';
       else h += '<section class="blk' + (allOptional(b) ? ' blk-allopt' : '') + '"><h2 class="blk-h">' + esc(b.heading) + (allOptional(b) ? ' ' + OPT_PILL : '') + '</h2>' + inner + '</section>';
     });
+    h += V.planBHTML(d.day);
     if (d.notes) {
       h += '<details class="dnotes"><summary>' + esc(d.notes.summary) + (d._upd ? ' ' + updTag(d) : '') + '</summary><div class="more-b">' + rowsHTML(d.notes.rows) +
         (d.notes.figure ? '<figure class="fig" role="group" aria-label="' + esc(d.notes.figure.label) + '" style="margin:0">' + d.notes.figure.svg + (d.notes.figure.caption ? '<figcaption>' + esc(d.notes.figure.caption) + '</figcaption>' : '') + '</figure>' : '') +
@@ -455,7 +482,19 @@
       row('#sources', '📚', 'Sources', 'Where the facts come from') +
       row('', '⚠️', 'Elly’s diet card', 'Show it at restaurants', 'diet') +
       row('', '🔔', 'You & alerts', 'Link this phone, location', 'me') +
-      '</nav><p class="fine">Booking notes, desk questions and phone calls also sit on each stop: tap a stop’s name or Tips.</p>';
+      '</nav>' + V.helpHTML() + '<p class="fine">Booking notes, desk questions and phone calls also sit on each stop: tap a stop’s name or Tips.</p>';
+  };
+  /* trip-wide help (overrides.json planB items with day 0): emergency numbers, train status pages, today's Plan B */
+  V.helpHTML = function () {
+    var items = V.planBFor(0); if (!items.length) return '';
+    var st = N.state(), today = st && st.phase === 'trip' ? st.day : null, pbN = today ? V.planBFor(today).length : 0;
+    return '<section class="help" aria-labelledby="help-h"><h2 id="help-h" class="inf-s">' + ic('🛟') + 'If something goes wrong</h2>' +
+      (pbN ? '<p><a class="lk lk-b" href="#d' + today + '" data-planb="' + today + '">Today’s Plan B (' + pbN + ')</a></p>' : '') +
+      '<ul class="pb-l">' + items.map(function (x) {
+        var tel = x.tel ? '<a class="lk lk-b" href="tel:' + esc(x.tel.replace(/[^0-9+]/g, '')) + '">Call ' + esc(x.tel) + '</a>' : '';
+        var src = (x.sources || []).map(function (s) { var u = Array.isArray(s) ? s[1] : s, l = Array.isArray(s) ? s[0] : hostOf(u); return '<a class="lk" href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(l) + ' ↗</a>'; }).join('');
+        return '<li class="pb-i"><p class="pb-if"><b>' + esc(x.name) + '</b></p><p class="pb-do">' + esc(x['do']) + '</p>' + ((tel || src) ? '<p class="pb-lk">' + tel + src + '</p>' : '') + '</li>';
+      }).join('') + '</ul></section>';
   };
 
   /* ---------------- diet sheet: the planner's allergy card + the diet flags of the day on screen ---------------- */

@@ -5,7 +5,7 @@
   'use strict';
   var P = T.plan = {
     trip: null, days: [], stops: {}, flat: {}, // stops[day] = [{uid, stop, party, ob, day, t(ms|null)}]; flat[day] = stops + routes in planner order
-    places: {}, cities: {}, info: {}, panelRefs: {}, overrides: [], confs: null, optionalStops: [], moveStops: [], dropStops: [], mealBlocks: {}, addStops: [], splitDays: []
+    places: {}, cities: {}, info: {}, panelRefs: {}, overrides: [], confs: null, optionalStops: [], moveStops: [], dropStops: [], mealBlocks: {}, addStops: [], splitDays: [], planB: []
   };
 
   /* Accepts the whole overrides.json / places.json objects (static files or backend.loadTrip()), {} or a legacy
@@ -20,6 +20,7 @@
     P.mealBlocks = (overrides && !Array.isArray(overrides) && overrides.mealBlocks) || {};
     P.addStops = (overrides && !Array.isArray(overrides) && overrides.addStops && overrides.addStops.items) || [];
     P.splitDays = (overrides && !Array.isArray(overrides) && overrides.splitDays && overrides.splitDays.items) || [];
+    P.planB = (overrides && !Array.isArray(overrides) && overrides.planB && overrides.planB.items) || [];
     if (places && places.places) { P.places = places.places; P.cities = places.cities || P.cities || {}; P.info = places.info || {}; P.panelRefs = places.panelRefs || {}; }
     else { P.places = places || P.places || {}; }
     applyOverrides(); index();
@@ -71,7 +72,9 @@
           var v = o[k], h = Array.isArray(o) ? isHtml : !!HTML_KEYS[k];
           if (typeof v === 'string') {
             if (v.indexOf(ov.find) >= 0 && (!ov.occurrence || ++seen === ov.occurrence)) {
-              o[k] = v.split(ov.find).join(h ? repHtml : ov.replace);
+              o[k] = v.split(ov.find).join(h && k !== 'title' ? repHtml : ov.replace); // titles render as text (esc), so no <mark>
+              // optional: a route leg's line diagram can be swapped with the text that describes it
+              if (ov.rail && k === 'html' && Array.isArray(o.rail)) o.rail = ov.rail;
               hits++; tag(owner); if (row) tag(row);
             }
           } else if (v && typeof v === 'object') {
@@ -215,7 +218,7 @@
       var h = find(m.day, m.stop), ok = h.length === 1;
       if (ok) {
         var s = h[0].it;
-        s.flags = (s.flags || []).concat([mealFlag('Protected sit-down meal · ' + (m.minutes ? 'about ' + mealDur(m.minutes) : s.time))]);
+        s.flags = (s.flags || []).concat([mealFlag((m.label || 'Protected sit-down meal') + ' · ' + (m.minutes ? 'about ' + mealDur(m.minutes) : s.time))]);
         mealMark(s, { id: m.id, minutes: m.minutes, date: m.date || '2026-12-08', reason: m.reason });
       }
       report.push({ id: m.id, protect: ok, found: h.length });
@@ -255,13 +258,14 @@
 
   /* Stops Nic asked for that the planner doesn't have (overrides.json "addStops", Nic, Dec 10 2026). After meals.
      items: [{id, day, after | before, walk?, time, name, typeLabel, action, who?, whoKey?, meta?, getThere?, address?, links?,
-       about?, hours?, notes?, lat?, lng?, placeLabel?, placeSource?, status?, reason, date}] inserts a walk-in stop straight after
+       about?, hours?, notes?, lat?, lng?, placeLabel?, placeSource?, status?, optional?, reason, date}] inserts a walk-in stop
+       (`optional: true` = an optional one, e.g. a backup: Optional pill, out of Now/Next, hollow map pin) straight after
        `after`, or in front of `before` and the walk line in front of it (exactly one stop by exact name on that day;
        `walk` becomes the walk line in front of the new stop), in the same list,
        so it joins that stop's party lane, with the "updated" tag. Its text is app text, escaped here; lat/lng go into
        P.places under the new name (places.json is never overwritten). Anything else is left alone and reported. */
   function addedStop(a, status) {
-    var esc = T.esc, st = { kind: 'stop', variant: 'card', time: a.time || '', optional: false, moved: false, name: a.name, typeLabel: a.typeLabel || '',
+    var esc = T.esc, st = { kind: 'stop', variant: 'card', time: a.time || '', optional: !!a.optional, moved: false, name: a.name, typeLabel: a.typeLabel || '',
       status: status || { text: 'Walk-in', kind: 'walkin' }, action: a.action || '', flags: [], meta: [], links: [], id: a.id, details: [] };
     if (a.who) st.meta.push({ text: a.who, who: a.whoKey || '' });
     (a.meta || []).forEach(function (t) { st.meta.push({ text: t }); });
