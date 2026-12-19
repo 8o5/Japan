@@ -337,7 +337,25 @@
     if (!BY_ID[id] || (who !== 'nic' && who !== 'elly')) return;
     var a = all(); if (v === null) delete a[who][id]; else a[who][id] = Math.max(0, Math.min(3, Math.round(v)));
     LS.set('foodRatings', a);
-    if (F.onLocal) try { F.onLocal(who, id, v === null ? null : a[who][id]); } catch (e) {}
+    var nv = v === null ? null : a[who][id], d = dirtyAll(); d[who][id] = nv; LS.set('foodDirty', d);
+    if (F.onLocal) try { F.onLocal(who, id, nv); } catch (e) {}
+  };
+  /* jp27.foodDirty = {nic: {id: 0-3|null}, elly: {…}}: this phone's edits the linked phones haven't confirmed yet
+     (null = cleared). It survives a reload or a killed app, so an edit made offline, before sync starts, or in the
+     700 ms before a send is uploaded on the next launch instead of being overwritten by the server copy. */
+  function dirtyAll() { var d = LS.get('foodDirty', null); d = d && typeof d === 'object' ? d : {}; d.nic = d.nic || {}; d.elly = d.elly || {}; return d; }
+  F.dirty = function (who) { var m = dirtyAll()[who] || {}, o = {}; Object.keys(m).forEach(function (k) { if (BY_ID[k] && (m[k] === null || typeof m[k] === 'number')) o[k] = m[k]; }); return o; };
+  F.clean = function (who, sent) {
+    var d = dirtyAll(), m = d[who]; if (!m) return;
+    Object.keys(sent || {}).forEach(function (k) { if (k in m && m[k] === sent[k]) delete m[k]; });
+    LS.set('foodDirty', d);
+  };
+  /* after a backup restore: the restored ratings win, so all of them are queued for upload (and sent now if sync runs) */
+  F.markRestored = function () {
+    var a = all(), d = dirtyAll();
+    ['nic', 'elly'].forEach(function (w) { Object.keys(a[w]).forEach(function (k) { if (BY_ID[k] && typeof a[w][k] === 'number') d[w][k] = a[w][k]; }); });
+    LS.set('foodDirty', d);
+    if (F.onLocal) ['nic', 'elly'].forEach(function (w) { var m = F.dirty(w); Object.keys(m).forEach(function (k) { try { F.onLocal(w, k, m[k]); } catch (e) {} }); });
   };
   /* sync (js/live.js through JP27.food): onLocal(who, id, v|null) hears this phone's edits; ratings(who) is a copy of
      one person's map; replace(who, map) takes the linked phones' copy and returns the ids that changed. */

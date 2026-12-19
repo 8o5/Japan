@@ -638,6 +638,8 @@
      with the linked phones' copy; the Food view repaints only the cards that changed. */
   JP27.food = {
     ratings: function (who) { return T.food.ratings(who); },
+    dirty: function (who) { return T.food.dirty(who); },
+    clean: function (who, sent) { T.food.clean(who, sent); },
     set onLocal(cb) { T.food.onLocal = cb; },
     synced: function () { repaintFood(); },
     applyRemote: function (who, map) {

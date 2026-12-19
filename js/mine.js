@@ -64,6 +64,7 @@
     if (!o || o.app !== 'jp27' || !o.keys || typeof o.keys !== 'object') return -1;
     var n = 0;
     PERSONAL.forEach(function (k) { if (Object.prototype.hasOwnProperty.call(o.keys, k)) { LS.set(k, o.keys[k]); n++; } });
+    if (Object.prototype.hasOwnProperty.call(o.keys, 'foodRatings') && T.food && T.food.markRestored) T.food.markRestored(); // restored ratings go to the linked phones too
     return n;
   };
 })(window.TripApp);

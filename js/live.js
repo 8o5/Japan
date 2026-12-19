@@ -104,8 +104,8 @@ function startWatches() {
 /* ---------------- food ratings: foodRatings/{nic|elly} = { ratings: {foodId: 0-3}, updatedAt } ----------------
    Both linked phones read and write both people's ratings (the Food view's Elly | Nic switch rates either person).
    This module reuses the Firebase app and Firestore instance backend.js already started (same vendored SDK URLs),
-   so backend/ stays untouched. First snapshot per person: anything rated on this phone that the server doesn't
-   have yet is uploaded (that recovers ratings made before sync existed); otherwise the server copy wins. */
+   so backend/ stays untouched. First snapshot per person: this phone's unconfirmed edits (jp27.foodDirty) and
+   anything rated here that the server doesn't have yet are uploaded; otherwise the server copy wins. */
 let foodSync = null;
 function startFoodSync() {
   if (foodSync || !S.who) return;
@@ -126,6 +126,7 @@ function startFoodSync() {
       try {
         await fs.setDoc(ref(who), { ratings, updatedAt: fs.serverTimestamp() }, { merge: true });
         ids.forEach(id => { if (id in p && p[id] === sent[id]) delete p[id]; });
+        if (J.clean) J.clean(who, sent);   // confirmed by the server: no longer needs re-sending after a relaunch
       } catch (e) { console.warn('food sync', e && e.code); setTimeout(() => flush(who), 15000); }
     }
     J.onLocal = (who, id, v) => { if (!pending[who]) return; pending[who][id] = v; schedule(who); };
@@ -134,7 +135,9 @@ function startFoodSync() {
       Object.keys(raw).forEach(id => { if (typeof raw[id] === 'number') server[id] = raw[id]; });
       if (!seen[who]) {
         seen[who] = true;
-        const local = J.ratings(who);
+        const local = J.ratings(who), dirty = J.dirty ? J.dirty(who) : {};
+        // edits this phone made that the server never confirmed (offline, before sync started, app closed mid-send) win
+        Object.keys(dirty).forEach(id => { if (!(id in pending[who])) pending[who][id] = dirty[id]; });
         Object.keys(local).forEach(id => { if (!(id in server) && !(id in pending[who])) pending[who][id] = local[id]; });
       }
       const merged = Object.assign({}, server);
