@@ -35,6 +35,7 @@
       return { view: 'map', day: md };
     }
     if (/^(bookings|watch|prep|sources|trip|food|more|mine|changes)$/.test(h)) return { view: h };
+    if (h === 'picks') return { view: 'food', picks: true };
     if (h === 'today') return { view: 'day', day: defaultDay(), today: true };
     return { view: 'day', day: RT.lastDay || defaultDay() };
   }
@@ -67,6 +68,25 @@
       el.style.display = 'none'; void el.offsetHeight; el.style.display = '';
     });
   }
+  /* The route map's own code (js/mapview.js) loads when the Map tab first opens, like MapLibre itself.
+     Both are in the service-worker shell, so the map still opens offline after one visit. */
+  var mapP = null;
+  function mapReady() {
+    if (T.mapview) return Promise.resolve();
+    if (!mapP) mapP = new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = 'js/mapview.js';
+      s.onload = function () { res(); };
+      s.onerror = function () { mapP = null; s.remove(); rej(new Error('map')); };
+      document.head.appendChild(s);
+    });
+    return mapP;
+  }
+  function showMap(day) {
+    var v = $('#view');
+    if (!v.querySelector('[data-rmap]')) v.innerHTML = T.mapview.shell();
+    T.mapview.show(day);
+  }
   function paint(prev, animate) {
     var v = $('#view'), ROUTE = RT.route, title = CFG.title || 'Japan 2027';
     if (swipeHold) { swipeHold = false; v.style.transition = 'none'; v.style.transform = ''; void v.offsetWidth; v.style.transition = ''; }
@@ -81,13 +101,18 @@
       V.applyParty();
     } else if (ROUTE.view === 'map') {
       RT.lastDay = ROUTE.day;
-      if (!v.querySelector('[data-rmap]')) v.innerHTML = T.mapview.shell();
       document.title = 'Map · ' + P.dayLabel(P.day(ROUTE.day)) + ' · ' + title;
-      T.mapview.show(ROUTE.day);
+      if (T.mapview) showMap(ROUTE.day);
+      else {
+        v.innerHTML = '<div class="skel" role="status" aria-label="Loading the map"><span></span><span></span><span></span></div>';
+        mapReady().then(function () { if (RT.route.view === 'map') showMap(RT.route.day); },
+          function () { if (RT.route.view === 'map') $('#view').innerHTML = '<p class="loading" role="alert">Map did not load. Open it again when online.</p>'; });
+      }
     } else if (ROUTE.view === 'trip') {
       v.innerHTML = V.tripHTML();
       document.title = 'The trip · ' + title;
     } else if (ROUTE.view === 'food') {
+      T.food.tab = ROUTE.picks ? 'picks' : 'rate';
       v.innerHTML = T.food.html();
       document.title = 'Food · ' + title;
     } else if (ROUTE.view === 'more') {
@@ -121,7 +146,7 @@
       V.openOptFold(el);
       if (el) { setTimeout(function () { el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' }); }, 60); return; }
     }
-    if (!RT.quiet && (prev.view !== ROUTE.view || prev.day !== ROUTE.day)) window.scrollTo(0, 0);
+    if (JP27.ready && !RT.quiet && (prev.view !== ROUTE.view || prev.day !== ROUTE.day)) window.scrollTo(0, 0);
   }
   /* nav state: Today = today's day view; Days = the trip overview or any other day; strip/rail = the day on screen */
   function markCurrent() {
@@ -138,7 +163,11 @@
       cur(a, (ROUTE.view === 'day' || ROUTE.view === 'map') && +n === ROUTE.day);
     });
     var sc = $('#strip a[aria-current]');
-    if (sc) { var s = $('#strip'); s.scrollTo({ left: sc.offsetLeft - s.clientWidth / 2 + sc.clientWidth / 2, behavior: reduceMotion ? 'auto' : 'smooth' }); }
+    if (sc) requestAnimationFrame(function () {
+      if (!sc.isConnected || !sc.hasAttribute('aria-current')) return;
+      var s = $('#strip');
+      s.scrollTo({ left: sc.offsetLeft - s.clientWidth / 2 + sc.clientWidth / 2, behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
   }
   function go(delta) {
     var view = RT.route.view;
@@ -157,13 +186,14 @@
   var io = null;
   function reveal() {
     var els = $$('.rv');
-    if (reduceMotion || !('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
+    if (!JP27.ready || reduceMotion || !('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
     if (io) io.disconnect();
     io = new IntersectionObserver(function (ents) {
       ents.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
     }, { rootMargin: '0px 0px -6% 0px', threshold: 0.01 });
-    var vh = innerHeight;
-    els.forEach(function (e) { if (e.getBoundingClientRect().top < vh) e.classList.add('in'); else io.observe(e); });
+    // Measure together so adding the animation class can't force a layout per stop.
+    var vh = innerHeight, visible = els.map(function (e) { return e.getBoundingClientRect().top < vh; });
+    els.forEach(function (e, i) { if (visible[i]) e.classList.add('in'); else io.observe(e); });
   }
 
   /* ---------------- sheets (diet, You & alerts, weather): bottom sheets on phone, centred on desktop ---------------- */
@@ -184,20 +214,24 @@
     var d = $('#mesheet'), WX = W.get(); T.sheet.open = kind;
     $('#me-h').textContent = kind === 'wx' ? 'Weather' + (WX.city ? ' · ' + WX.city : '') : 'You & alerts';
     d.classList.toggle('is-wx', kind === 'wx');
-    $('#me-b').innerHTML = kind === 'wx' ? W.html(false) : C.liveSlot() + V.meLinks();
+    T.paintSlot($('#me-b'), kind === 'wx' ? W.html(false) : C.liveSlot() + V.meLinks());
     if (kind === 'wx' && !WX.data && !WX.loading) W.load(true);
     showSheet(d);
   }
   /* "?" on a stop: what the place is, plus links (the stop name is the key into places.json "info") */
   function openStopInfo(k) {
-    var d = $('#infosheet'), s = V.stopByKey(k); if (!d || !s) return;
-    $('#info-h').textContent = s.name;
-    $('#info-b').innerHTML = V.infoHTML(s);
+    var d = $('#infosheet'), s = V.stopByKey(k), ticket = P.ticketSheets[k];
+    if (!d || (!s && !ticket)) return;
+    if (s && P.parent[k] && P.brief(P.parent[k]).transit) s = P.parent[k];
+    V.sheetTitle($('#info-h'), ticket || s);
+    $('#info-b').innerHTML = ticket ? V.ticketHTML(ticket) : V.infoHTML(s);
     d.querySelector('.sheet-in').scrollTop = 0;
     d.classList.add('is-mid'); // opens at the medium detent; scroll or pull up for the full card
     showSheet(d);
   }
-  function openDiet() { $('#diet-b').innerHTML = V.dietHTML(); showSheet($('#dietsheet')); }
+  function openDiet(reason) {
+    $('#diet-b').innerHTML = (reason ? '<p class="inf-act">' + esc(reason) + '</p>' : '') + V.dietHTML(); showSheet($('#dietsheet'));
+  }
   /* Swipe-to-dismiss: from the handle / header any time, or from the content when it is scrolled to the top and the
      first move is downward (an upward first move scrolls as usual). Grabbing a sheet mid-animation takes it from where
      it is (interruptible). Release: > 90 px or a quick flick closes; otherwise it eases back. */
@@ -302,7 +336,27 @@
   /* ---------------- events ---------------- */
   var ACTIONS = { // data-act="…" buttons rendered by the views
     me: function () { openInfo('me'); },
-    diet: function (a, e) { e.preventDefault(); $('#dietbtn').click(); },
+    diet: function (a, e) { e.preventDefault(); openDiet(a.dataset.reason); },
+    menu: function (a) {
+      var stop = V.stopByKey(a.dataset.k), sheet = $('#menusheet'), body = $('#menu-b');
+      if (!T.menus.id(stop)) return;
+      $('#menu-h').textContent = stop.name;
+      body.textContent = 'Loading menu…';
+      showSheet(sheet);
+      sheet.querySelector('.sheet-in').scrollTop = 0;
+      T.menus.load().then(function () {
+        var menu = T.menus.get(stop);
+        if (!menu) { body.textContent = 'Menu unavailable'; return; }
+        $('#menu-h').textContent = menu.name;
+        body.innerHTML = T.menus.html(menu);
+      }, function () { body.textContent = 'Menu unavailable'; });
+    },
+    dish: function (a) {
+      var img = a.querySelector('img');
+      $('#dish-h').textContent = img.alt;
+      $('#dish-b').innerHTML = '<img alt="' + esc(img.alt) + '" referrerpolicy="no-referrer" src="' + esc(img.src) + '">';
+      showSheet($('#dishsheet'));
+    },
     wxsheet: function () { openInfo('wx'); },
     info: function (a, e) { e.preventDefault(); e.stopPropagation(); openStopInfo(a.getAttribute('data-k')); },
     askbig: function (a) { var on = a.getAttribute('aria-pressed') !== 'true'; $$('.ask[aria-pressed="true"]').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); }); a.setAttribute('aria-pressed', on ? 'true' : 'false'); if (on) { var d = a.closest('dialog'); if (d) d.classList.remove('is-mid'); } },
@@ -314,7 +368,7 @@
     mapfit: function () { if (T.mapview) T.mapview.fit(); },
     mapzin: function () { if (T.mapview && T.mapview.zoom) T.mapview.zoom(1); },
     mapzout: function () { if (T.mapview && T.mapview.zoom) T.mapview.zoom(-1); },
-    foodtab: function (a) { T.food.tab = a.getAttribute('data-tab'); repaintFood(); },
+    foodtab: function (a) { location.hash = a.getAttribute('data-tab') === 'picks' ? 'picks' : 'food'; },
     foodwho: function (a) { T.food.setRater(a.getAttribute('data-who')); repaintFood(); },
     foodset: function (a) { rateFood(a.getAttribute('data-food'), +a.getAttribute('data-v')); },
     /* My controls (js/mine.js + js/control.js): marks, notes, requests, settings, backup. All on this phone only. */
@@ -374,7 +428,7 @@
   function openStopCtl(k) {
     var d = $('#ctlsheet'), s = V.stopByKey(k); if (!d || !s) return;
     ctlKey = k; d.classList.remove('is-srch');
-    $('#ctl-h').textContent = s.name;
+    V.sheetTitle($('#ctl-h'), s);
     $('#ctl-b').innerHTML = K.stopSheetHTML(s);
     d.querySelector('.sheet-in').scrollTop = 0;
     showSheet(d);
@@ -484,7 +538,7 @@
     document.addEventListener('keydown', onKey);
     daySwipe();
     foodSliders();
-    $('#dietbtn').addEventListener('click', openDiet);
+    $('#dietbtn').addEventListener('click', function () { openDiet(); });
     $('#mebtn').addEventListener('click', function () { openInfo('me'); });
     $('#srchbtn').addEventListener('click', openSearch);
     applyPrefs();
@@ -596,8 +650,15 @@
   /* ---------------- plan intake ----------------
      Two adapters feed the same Plan.set(): static data/*.json (fetched here, refreshed by the service worker's
      stale-while-revalidate) and app-shell mode, where js/live.js hands over the Firestore copy via JP27.provideData(). */
+  function read(url) {
+    var link = document.querySelector('link[rel=preload][href="' + url + '"]');
+    var pending = link && link.initialJSON;
+    if (!pending) return T.getJSON(url);
+    delete link.initialJSON; // future SW updates must read the new response
+    return pending;
+  }
   function loadStatic() {
-    return Promise.all([T.getJSON('data/trip.json'), T.getJSON('data/overrides.json').catch(function () { return { overrides: [] }; }), T.getJSON('data/places.json').catch(function () { return {}; })]);
+    return Promise.all([read('data/trip.json'), read('data/overrides.json').catch(function () { return { overrides: [] }; }), read('data/places.json').catch(function () { return {}; })]);
   }
   function fromPayload(d) { return [d.trip, d.overrides || [], d.places || {}]; }
   function exposeTrip() { window.__trip = { trip: P.trip, state: N.state, overrides: function () { return P.trip._overrideReport; } }; }
@@ -605,6 +666,7 @@
   function ingest(r, opts) {
     opts = opts || {};
     P.set(r[0], r[1], r[2]);
+    V.prepareLegs();
     if (!window.JP27.ready) return;
     RT.quiet = true; A.buildNav(); render(); RT.quiet = false;
     var sheet = $('#dietsheet');
@@ -682,6 +744,7 @@
     if (JP27._pending) return Promise.resolve(fromPayload(JP27._pending.d));
     var saved = savedPlan();
     if (saved) return Promise.resolve(saved);
+    endLoading();
     $('#view').innerHTML = '<div class="shell-wait"><span class="sun big" aria-hidden="true"></span><h1>Japan 2027</h1><p class="shell-sub">Nic &amp; Elly · 9–21 January</p><div class="live-slot" id="shell-slot"></div></div>';
     document.body.classList.add('v-shell');
     return new Promise(function (res) {
@@ -692,17 +755,31 @@
   function mockBar() { $('#mockbar').textContent = 'Mock clock · ' + T.fmtDayJST(now()) + ' · ' + T.fmtJST(now()) + ' JST'; }
 
   /* ---------------- boot ---------------- */
+  function endLoading() {
+    // The skeleton fills the whole column, including the future Now slot. Remove it
+    // before adding either screen so it never moves below a newly rendered card.
+    var el = $('#loading-plan');
+    if (el) el.remove();
+  }
   function start(r) {
     document.body.classList.remove('v-shell');
     if (CFG.dataSource !== 'firestore') DATA_FP = dataFp(r);
     SHOWN = r; SHOWN_FP = null;
     P.set(r[0], r[1], r[2]);
-    A.buildNav(); bind(); render();
-    $('#dietbtn').hidden = false; // only once a plan is loaded (app-shell mode starts without one)
+    V.prepareLegs();
+    endLoading();
+    $('#dietbtn').style.visibility = ''; // reserve the header space through first paint
     document.body.classList.add('has-plan');
+    A.buildNav(); bind(); render();
     if (W.wanted()) W.load(); else W.render();
-    setInterval(function () { if (T.MOCK) mockBar(); C.renderLive(); }, 30000);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) C.renderLive(); });
+    function tick() {
+      if (document.hidden) return;
+      if (T.MOCK) mockBar();
+      C.renderLive();
+      W.refresh();
+    }
+    setInterval(tick, 30000);
+    document.addEventListener('visibilitychange', tick);
     if (/[?&]qa=1/.test(location.search)) setTimeout(qaReport, 1200);
     JP27.ready = true; waiter = null;
     if (JP27._pending) take(JP27._pending.d, JP27._pending.opts || {});
@@ -710,6 +787,7 @@
     exposeTrip();
   }
   function failed(e) {
+    endLoading();
     $('#view').innerHTML = '<div class="empty"><span class="sun big" aria-hidden="true"></span><h2>Couldn’t load the plan</h2><p>' + (navigator.onLine ? 'Something went wrong — try again.' : 'You’re offline and this device hasn’t saved the plan yet. Open it once with internet.') + '</p><button class="btn btn-p" onclick="location.reload()">Try again</button><p class="fine">' + esc(e.message) + '</p></div>';
   }
   function serviceWorker() {
@@ -734,7 +812,9 @@
   function boot() {
     if (T.IS_IOS) document.documentElement.classList.add('ios');
     if (T.MOCK) { $('#mockbar').hidden = false; mockBar(); }
-    gate().then(function () { return CFG.dataSource === 'firestore' ? shellPlan() : loadStatic(); }).then(start).catch(failed);
+    gate().then(function () {
+      return CFG.dataSource === 'firestore' ? shellPlan() : loadStatic();
+    }).then(start).catch(failed);
     serviceWorker();
   }
   boot();

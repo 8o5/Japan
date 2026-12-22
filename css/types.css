@@ -1,0 +1,163 @@
+/* types: the one look of each kind of thing (docs/DESIGN-RULES.md 4b, table in docs/VISUAL-TYPES.md).
+   js/views.js gives every item exactly one vt-* class (V.face); this file is the only place those looks live.
+   Loaded last, so a type look beats the screen it sits on. tools/ux_check checks 21 to 24 hold it in place. */
+:root{ --food:#665800; --food-bg:#F5EFCB; --on-ok:#FFFFFF; --family:#56596A; }
+:root[data-theme="dark"]{ --food:#E3D27A; --food-bg:#2E2A12; --on-ok:#0E2417; --family:#B9BECB; }
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){ --food:#E3D27A; --food-bg:#2E2A12; --on-ok:#0E2417; --family:#B9BECB; }
+}
+
+/* ---------- Stop: the full card (.stop in views.css). Nothing added. ---------- */
+
+/* ---------- Section header: a small label, never a card ---------- */
+#view .vt-section{margin:0 0 8px;font-size:var(--fs-caption);line-height:1.3;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2)}
+#view .p-h.vt-section{margin-top:28px}
+
+/* ---------- Booked: the time block on the card's left edge, with the Booked mark ---------- */
+.it-t .s-booked{margin-left:8px}
+#view .it.vt-booked>.it-t{display:flex;align-items:center;gap:8px;background:var(--ok);color:var(--on-ok);font-weight:700;font-variant-numeric:tabular-nums}
+.it.vt-booked>.it-t .s-booked{margin:0;color:inherit}
+.it.vt-booked>.it-t .s-booked::before{content:"✓ "}
+#view .it.vt-booked .stop{border-color:var(--ok)}
+.it.vt-booked.is-next>.it-t::after{color:inherit}
+.it.vt-booked.is-now>.it-t::after{background:var(--on-ok);color:var(--ok)}
+@media (max-width:520px){
+  #view .it.vt-booked{gap:0}
+  #view .it.vt-booked>.it-t{width:max-content;max-width:100%;padding:5px 12px;border-radius:12px 12px 0 0;font-size:var(--fs-caption)}
+  #view .it.vt-booked .stop{border-top-left-radius:0}
+}
+@media (min-width:521px){
+  #view .it.vt-booked>.it-t{flex-direction:column;gap:2px;padding:12px 6px;border-radius:12px;text-align:center}
+}
+.nc-m .s-booked{margin-left:6px}
+/* Bookings: one row per reservation, the day in the same block */
+.ticket.vt-booked{grid-template-columns:44px minmax(0,1fr);column-gap:12px}
+.ticket-day{grid-row:1 / span 3;align-self:start;display:grid;place-items:center;align-content:center;width:44px;min-height:44px;border-radius:10px;
+  background:var(--ok);color:var(--on-ok);font-size:var(--fs-caption);font-weight:700;line-height:1.15;text-transform:uppercase;letter-spacing:.04em}
+.ticket-day[data-d]::before{content:attr(data-d);font-size:var(--fs-title);letter-spacing:0;font-variant-numeric:tabular-nums}
+.ticket-day[data-w]::after{content:attr(data-w)}
+.ticket-day .i{width:20px;height:20px}
+.ticket.vt-booked .ticket-body{grid-column:2 / -1}
+
+/* ---------- Food: the food edge on the card, and Elly's mark ---------- */
+#view .it.vt-food .stop,#view .it.vt-booked.has-food .stop{border-left:4px solid var(--food)}
+.elly-mark{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 13px 0 10px;border:1.5px solid var(--food);border-radius:999px;
+  background:var(--food-bg);color:var(--food);font:inherit;font-weight:600;font-size:var(--fs-body);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.elly-mark .i{width:18px;height:18px}
+.elly-mark:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fd-txt .elly-mark{margin-top:6px}
+
+/* ---------- Optional and backup: dashed, see-through, muted. Never the plan card. ---------- */
+#view .alternative,.sub-item.vt-optional,.s-fallback.vt-optional,.pb-l>.pb-i.vt-optional{border:1.5px dashed var(--ink-3);border-radius:14px;background:transparent;box-shadow:none;padding:10px 14px}
+.pb-l>.pb-i.vt-optional+.pb-i{padding-top:10px}
+#view .alternative .s-name,.sub-item.vt-optional>.inf-h{color:var(--ink-2)}
+.sub-item.vt-optional{margin-top:14px}
+.sub-item.vt-optional>.inf-h{margin-top:0;padding-top:0;border-top:0}
+.opt-row .elly-mark{margin-right:2px}
+
+/* ---------- Free time and bookends: rows, no card ---------- */
+#view .it>.type-row{grid-column:1 / -1}
+.type-row{display:flex;align-items:center;gap:8px;min-height:44px;min-width:0}
+.row-main{flex:1 1 auto;min-width:0;min-height:44px;display:grid;align-content:center;gap:1px;padding:6px 0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.row-main:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+.row-n{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:var(--fs-body);line-height:1.3;font-weight:600}
+.row-n .when{font-size:var(--fs-caption);font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.row-n .s-booked{margin-left:0}
+.row-a{font-size:var(--fs-body);line-height:1.35;color:var(--ink-2)}
+.row-ic{flex:none;width:28px;display:grid;place-items:center;color:var(--ink-2)}
+.row-ic .i{width:20px;height:20px}
+.row-nav{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--on-accent)}
+.row-nav .i{width:20px;height:20px}
+#view .type-row .s-ctl{margin:0 -6px 0 0}
+.type-row.is-done .row-name{text-decoration:line-through;text-decoration-color:var(--ink-3)}
+/* free time: plain text */
+.it.vt-loose .type-row{padding:0 4px}
+.it.vt-loose .row-name{font-weight:500}
+/* bookend: a thin ruled row that frames the day */
+.it.vt-anchor .type-row,.d-start.vt-anchor{padding:2px 10px;border-block:1px solid var(--line-2);background:var(--canvas-2)}
+.d-start.vt-anchor{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;min-height:44px;margin:14px 0 0;font-size:var(--fs-body);line-height:1.3;font-weight:600}
+.d-start.vt-anchor .k{margin:0;color:var(--ink-2);font-size:var(--fs-caption);letter-spacing:.07em}
+.d-start-t{flex:1 1 12em;min-width:0;font-size:var(--fs-body)}
+
+/* ---------- Apart: lane tag, indent, one fixed colour per person ---------- */
+.p-nic{--lane:var(--nic)} .p-elly{--lane:var(--elly)} .p-family{--lane:var(--family)} .p-both{--lane:var(--ink-3)}
+.party.vt-lane{border-left:3px solid var(--lane);padding-left:14px}
+.vt-lane .party-h .who{display:inline-block;margin-right:8px;padding:2px 10px;border-radius:999px;background:var(--lane);color:var(--card);font-size:var(--fs-caption);font-weight:700;line-height:1.5}
+.w-family{color:var(--family)}
+
+/* ---------- Warning: one style, only on a real risk (data-risk = diet, deadline or late) ---------- */
+.vt-warning,.inf .fl.vt-warning,.leave.go.vt-warning{border:1.5px solid var(--alert);background:var(--alert-bg);color:var(--alert);box-shadow:none;font-weight:650}
+.inf .fl.vt-warning{padding:8px 12px;border-radius:12px}
+.vt-warning .fl-k,.vt-warning .fl-t,.leave.go.vt-warning small{color:inherit}
+/* what is not a risk carries no alarm colour: tips, diet how-to-order lines, plan notes, to-do dates */
+.fl-diet .fl-t,.fl-alert .fl-t{color:var(--ink);font-weight:600}
+.fl-diet .fl-k{color:var(--food)}
+.fl-alert .fl-k,.fl-act .fl-k,.fl-deadline .fl-k,.fl-time .fl-k{color:var(--ink-3)}
+.nt-plan{background:transparent;border:1px solid var(--line);color:var(--ink-2)}
+.nt-plan .nt-k{color:var(--ink-2)}
+.nt-plan .steps li::before{background:currentColor;opacity:.35}
+.bk-when,.bk.urgent .bk-when{color:var(--ink-2)}
+.bk.urgent .bk-when{color:var(--ink);font-weight:700}
+.dl-list .dl-w,.dl-list li.urgent .dl-w:not(.vt-warning){color:var(--ink-2)}
+.bk .bk-when.vt-warning,.inf-bk .bk-when.vt-warning,.dl-list .dl-w.vt-warning{color:var(--alert);border:0;background:none;font-weight:700}
+.bk.urgent{border-color:var(--line);box-shadow:none}
+.chg-cut{background:var(--canvas-2);color:var(--ink-2)}
+.fd-risk.vt-warning{padding:6px 10px;border-radius:10px}
+
+/* ---------- State: now is ringed, past is flat and quiet, cut is not rendered ---------- */
+.it.is-now .type-row{box-shadow:0 0 0 2px var(--accent)}
+#view .it.is-past .stop{background:var(--canvas-2)}
+.it.is-past .s-q{background:var(--card)}
+.it.is-past .s-name,.it.is-past .row-name{color:var(--ink-2)}
+
+/* ---------- Map pins: the same types (js/mapview.js pinEl) ---------- */
+.rmap-pin.vt-booked:not(.is-cluster):not(.is-opt) i{border-radius:9px;background:var(--ok);color:var(--on-ok);box-shadow:0 0 0 2px var(--on-ok),0 6px 16px rgba(0,0,0,.2)}
+.rmap-pin.vt-food:not(.is-cluster):not(.is-opt) i{background:var(--food-bg);color:var(--food);box-shadow:0 0 0 3px var(--food),0 6px 16px rgba(0,0,0,.2)}
+.rmap-pin.vt-anchor:not(.is-cluster):not(.is-opt) i{border-radius:10px;font-size:13px;background:#1c1c1e;color:#fff;box-shadow:0 0 0 2px #fff,0 6px 16px rgba(0,0,0,.25)}
+.rmap-pin.vt-loose:not(.is-cluster):not(.is-opt) i{transform:scale(.8);box-shadow:0 0 0 1px var(--ink-3),0 2px 6px rgba(0,0,0,.15)}
+.rmap-pin.is-nic:not(.is-cluster) i{outline:3px solid var(--nic);outline-offset:3px}
+.rmap-pin.is-elly:not(.is-cluster) i{outline:3px solid var(--elly);outline-offset:3px}
+.rmap-pin.is-on:not(.is-cluster):not(.is-opt) i{transform:scale(1.16);box-shadow:0 0 0 3.5px #0A84FF,0 8px 20px rgba(0,0,0,.25)}
+
+/* ---------- Legend (Settings): one swatch per type, drawn with the tokens above ---------- */
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.legend li{display:flex;align-items:center;gap:12px}
+.lg-sw{flex:none;box-sizing:border-box;width:44px;height:28px;border-radius:8px}
+.lg-t{display:grid;font-size:var(--fs-body);line-height:1.3}
+.lg-t span{font-size:var(--fs-caption);color:var(--ink-2)}
+.lg-stop{background:var(--card);border:1px solid var(--line-2)}
+.lg-transit{border-radius:0;background:linear-gradient(#0077C8,#0077C8) center / 3px 100% no-repeat}
+.lg-booked{border:1px solid var(--ok);border-top-left-radius:0;background:linear-gradient(var(--ok),var(--ok)) left top / 26px 10px no-repeat,var(--card)}
+.lg-food{background:var(--card);border:1px solid var(--line-2);border-left:4px solid var(--food)}
+.lg-optional{border:1.5px dashed var(--ink-3)}
+.lg-loose{border-radius:0;background:linear-gradient(var(--ink-2),var(--ink-2)) left 9px / 30px 2px no-repeat,linear-gradient(var(--ink-3),var(--ink-3)) left 17px / 20px 2px no-repeat}
+.lg-anchor{border-radius:0;border-block:1px solid var(--line-2);background:var(--canvas-2)}
+.lg-lane{border-radius:0;background:linear-gradient(90deg,var(--nic) 0 3px,transparent 3px 22px,var(--elly) 22px 25px,transparent 25px)}
+.lg-warning{border:1.5px solid var(--alert);background:var(--alert-bg)}
+
+/* Elly's mark in a row sits under the name, so the name keeps its width */
+.opt-row,.type-row{flex-wrap:wrap}
+.opt-row>.opt-row-t,.type-row>.row-main{flex:1 1 55%}
+.opt-row>.s-ctl,.type-row>.s-ctl,.type-row>.row-nav{order:2}
+.opt-row>.elly-mark,.type-row>.elly-mark{order:3;margin:0 0 4px}
+.fd-bib{color:var(--ink-2);border-color:var(--ink-3)}
+.fd-bib{background:var(--canvas-2)}
+
+/* Keep all four stop actions together. The map icon retains its accessible name. */
+#view .s-links.has-menu .lk-nav span{display:none}
+#view .s-links.has-menu .lk-nav{width:44px;padding:0}
+#view .s-links.has-menu .s-q,.inf-go .menu-btn{padding:0 8px}
+#view .s-links.has-menu .elly-mark{padding:0 8px;gap:4px}
+.fd-pk .menu-btn{margin:6px 0 6px 6px}
+.menu-list{list-style:none;margin:0;padding:0}
+.menu-row{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.menu-item{min-width:0;flex:1;overflow-wrap:anywhere}
+.menu-item [lang]{font-size:var(--fs-body);line-height:1.5;margin:3px 0 6px;color:var(--ink-2)}
+.menu-order{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.menu-order b{font-variant-numeric:tabular-nums}
+.menu-thumb{flex:none;width:76px;height:76px;border:0;border-radius:12px;padding:0;cursor:zoom-in;background:var(--canvas-2)}
+.menu-thumb img{width:100%;height:100%;display:block;object-fit:cover;border-radius:inherit}
+#dish-b img{display:block;width:100%;max-height:65dvh;object-fit:contain}
+#menu-b .fd-lk{display:flex;align-items:center;min-height:44px;justify-content:center}
+#menu-b .p-h{margin:16px 0 6px;color:var(--food)}
+#menu-b .p-h:first-child{margin-top:0}

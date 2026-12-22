@@ -8,7 +8,7 @@
   var LIGHT = 'https://tiles.openfreemap.org/styles/liberty';
   var DARK = 'https://tiles.openfreemap.org/styles/dark';
   var map = null, markers = [], pinEls = [], model = null, GEOM = null, geomP = null, libP = null;
-  var wired = false, booting = false, styled = '', restyling = false, away = 0;
+  var wired = false, booting = false, styled = '', restyling = false, away = 0, resize = null;
 
   function isDark() {
     var t = document.documentElement.getAttribute('data-theme');
@@ -165,14 +165,14 @@
     fail('');
     place();
     listen();
-    libReady().then(function () { return geomReady(); }).then(function () {
+    Promise.all([libReady(), geomReady()]).then(function () {
       booting = false;
       var canvas = document.querySelector('[data-canvas]');
       if (!canvas || map || !window.maplibregl || !window.maplibregl.Map) return;
       styled = styleUrl();
       try {
       map = new window.maplibregl.Map({
-        container: canvas, style: styled, attributionControl: false,
+        container: canvas, style: null, attributionControl: false,
         dragRotate: false, pitchWithRotate: false, touchPitch: false, doubleClickZoom: true,
         /* the map tab is a full-screen view (body.v-map doesn't scroll), so one finger pans the map and nothing is trapped */
         cooperativeGestures: false,
@@ -181,6 +181,8 @@
       map.addControl(new window.maplibregl.AttributionControl({ compact: true }), 'bottom-left');
       /* start collapsed to the small (i) button so it never sits under the zoom and Fit buttons */
       map.once('load', function () { T.$$('.maplibregl-ctrl-attrib').forEach(function (a) { a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); }); });
+      /* the hosted style names a sprite image it does not ship ("wood-pattern"): give it a blank one, no console warning */
+      map.on('styleimagemissing', function (e) { if (!map.hasImage(e.id)) map.addImage(e.id, { width: 1, height: 1, data: new Uint8Array(4) }); });
       map.touchZoomRotate.disableRotation();
       /* A new style (theme switch, back online) starts with none of our layers. Re-add them from whichever event arrives
          first, and keep the camera and the open card where they were. */
@@ -190,8 +192,14 @@
       map.on('moveend', layoutBadges);
       map.on('move', schedulePins);
       map.on('zoomend', layoutPins);
-      if (window.ResizeObserver) { new ResizeObserver(function () { if (map) map.resize(); }).observe(canvas); }
-      map.on('error', function () {});
+      if (window.ResizeObserver) { resize = new ResizeObserver(onResize); resize.observe(canvas); }
+      map.on('error', function (e) {
+        if (!map || !map.getStyle()) {
+          if (map) setBaseStyle(null);
+          fail('Street map unavailable. Showing saved routes.');
+        } else if (!e.sourceId && !e.tile) fail('Some map details are unavailable.');
+      });
+      setBaseStyle(styled);
       requestAnimationFrame(function () { if (map) map.resize(); });
       net();
       } catch (err) { fail('This browser can’t show the live map.'); return; }
@@ -199,6 +207,23 @@
       booting = false;
       fail('The map couldn’t load. Check your connection and open this tab again.');
     });
+  }
+  /* Some OpenFreeMap road features have no reference. Its shield filters
+     compare the missing ref_length to a number. Guard the comparison at
+     style load, before any tile workers evaluate it. */
+  function guardShields(previous, style) {
+    style.layers.forEach(function (layer) {
+      var f = layer.filter, cmp = f && f[1], field = cmp && cmp[1];
+      if (f && f[0] === 'all' && cmp && cmp[0] === '<=' && field && field[0] === 'get' && field[1] === 'ref_length') {
+        f.splice(1, 0, ['==', ['typeof', field], 'number']);
+      }
+    });
+    return style;
+  }
+  function setBaseStyle(url) {
+    // The saved route and pins can render without a network style or tiles.
+    var base = url && navigator.onLine ? url : { version: 8, sources: {}, layers: [] };
+    map.setStyle(base, { diff: false, transformStyle: guardShields });
   }
   function applyStyle(force) {
     if (!map) return;
@@ -208,7 +233,8 @@
     restyling = true;
     /* diff:false → a full style swap, so 'style.load' fires again and the route layers are rebuilt. With the default diff
        MapLibre only patches the old style, silently drops our route source and layers, and never fires style.load. */
-    map.setStyle(u, { diff: false });
+    fail('');
+    setBaseStyle(u);
   }
   function onStyleReady() {
     if (!map) return;
@@ -448,10 +474,11 @@
     var b = document.createElement('button');
     b.type = 'button';
     var kind = s.stay ? 'stay' : (s.statusKind || 'stop');
-    b.className = 'rmap-pin is-' + kind + (s.optional ? ' is-opt' : '') + (s.party ? ' is-' + s.party : '') + (s.stacked ? ' is-stack' : '');
+    var f = s.stay ? V.makeFace('anchor') : V.face(P.byUid[s.id] || {});
+    b.className = 'rmap-pin ' + f.cls.split(' ')[0] + ' is-' + kind + (s.optional ? ' is-opt' : '') + (s.party ? ' is-' + s.party : '') + (s.stacked ? ' is-stack' : '');
     var num = s.stay ? 'H' : (s.n ? String(s.n) : '·');
     b.innerHTML = '<i>' + num + '</i>';
-    var label = (s.n ? s.n + '. ' : '') + (s.short || s.name) + (s.optional ? ', optional' : '') + (s.time ? ', ' + s.time : '');
+    var label = (s.optional ? 'Optional' : f.label) + ', ' + (s.n ? s.n + '. ' : '') + (s.short || s.name) + (f.booked && f.type !== 'booked' ? ', booked' : '') + (s.time ? ', ' + s.time : '');
     b.setAttribute('aria-label', label);
     b.setAttribute('data-pid', s.id);
     var rec = { el: b, s: s, num: num, cluster: null };
@@ -763,6 +790,7 @@
   M.hide = function () {
     closeCard(true);
     clearMarkers();
+    if (resize) { resize.disconnect(); resize = null; }
     if (map) { map.remove(); map = null; }
     booting = false;
     model = null;

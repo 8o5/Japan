@@ -16,6 +16,53 @@
     if (acc !== null) out.push(acc);
     return out;
   };
+  /* Planner prose → short lines, same words in the same order: one line per <br>, per " · " step and per sentence.
+     A line still longer than `max` characters also breaks at its clause marks (" — ", "; ", ": ", ", and ", ", but ",
+     ", so ", ", then "), and one still too long at a bracket or a comma. Never splits inside a tag pair. */
+  function tagOpen(s) { return (s.match(/<[a-z][^>]*>/gi) || []).filter(function (t) { return !/\/>$|^<br/i.test(t); }).length - (s.match(/<\/[a-z]+>/gi) || []).length; }
+  var ABBR = /(?:^|[\s(])(?:arr|alt|approx|no|st|mt|min|max|incl|excl|tel|ext|est|vs|e\.g|i\.e|a\.m|p\.m|hrs?|ca|dept)\.$|(?:^|[\s(.])[A-Z]\.$/;
+  function sentences(html) {
+    var out = [], last = 0, m, rx = /[.!?](?:<\/b>|<\/mark>|[”"')])*\s+(?=(?:<b>|<mark[^>]*>|<a\s[^>]*>|[“"(])*[A-Z0-9¥~])/g;
+    while ((m = rx.exec(html))) {
+      var end = m.index + m[0].length, head = html.slice(last, m.index + 1);
+      if (ABBR.test(head.replace(/<[^>]+>/g, '')) || tagOpen(html.slice(last, end)) > 0) continue;
+      out.push(html.slice(last, end).trim()); last = end;
+    }
+    out.push(html.slice(last).trim());
+    return out.filter(Boolean);
+  }
+  var CUTS = [/( — |; |: (?=[^\s])|:<\/(?:b|mark)> |, (?=(?:and|but|so|then|or) ))/, /( (?=\())/, /(, )/];
+  function cut(s, max, level) {
+    if (level >= CUTS.length || plain(s).length <= max) return [s];
+    var bits = s.split(CUTS[level]), out = [], acc = bits[0];
+    for (var i = 1; i < bits.length; i += 2) {
+      var sep = bits[i], next = bits[i + 1];
+      // ":</b> " closes its tag on the left line; ":" and ";" stay with the left line; a dash or comma is dropped
+      var left = acc + (/^:</.test(sep) ? sep.trim() : /^[:;]/.test(sep) ? sep.trim() : '');
+      // keep a short lead or tail with its neighbour, and never leave a tag or a bracket open
+      if (tagOpen(left) > 0 || plain(acc).length < 12 || plain(next).length < 12 || left.split('(').length > left.split(')').length) acc += sep + next;
+      else { out.push(left); acc = next; }
+    }
+    out.push(acc);
+    return out.reduce(function (all, part) { return all.concat(cut(part.trim(), max, level + 1)); }, []);
+  }
+  function lines(html, max) {
+    var out = [];
+    R.splitDots(html).forEach(function (step) {
+      sentences(step).forEach(function (s) { out = out.concat(cut(s, max, 0)); });
+    });
+    return out;
+  }
+  R.splitLines = function (html, max) {
+    var out = []; max = max || 72;
+    // a long run inside one <b> or <mark> (an override's "updated" highlight) breaks too: each line keeps the tag
+    html = String(html || '').replace(/<b>([^<]*)<b>([^<]*)<\/b>([^<]*)<\/b>/gi, '<b>$1$2$3</b>') // bold inside bold
+      .replace(/<(b|mark)(\s[^>]*)?>([^<]{73,})<\/\1>/gi, function (_, tag, attrs, inner) {
+      return lines(inner, max).map(function (l) { return '<' + tag + (attrs || '') + '>' + l + '</' + tag + '>'; }).join('\u0001');
+    });
+    html.split(/<br\s*\/?>|\u0001/i).forEach(function (seg) { out = out.concat(lines(seg, max)); });
+    return out.filter(Boolean);
+  };
   var _tx = document.createElement('div');
   /* planner HTML → one line of text, block breaks become " · " */
   var plain = R.plain = function (h) { _tx.innerHTML = String(h || '').replace(/<br\s*\/?>|<\/(p|div|li)>/gi, ' · '); return (_tx.textContent || '').replace(/\s+/g, ' ').replace(/^( · )+|( · )+$/g, '').replace(/( · ){2,}/g, ' · ').trim(); };
@@ -38,7 +85,7 @@
   R.shortName = function (n) { return String(n || '').split(' · ')[0].trim(); };
 
   /* ---------------- bags: the day's "Luggage" / "Hotel move" stop ---------------- */
-  R.BAG_RX = /\bbefore\b|\bcollect\b|hand-over|\bby \d/i;
+  R.BAG_RX = /\bbefore\b|\bcollect\b|hand-over|\b(?:by|after) \d/i; // a clause that says when: "by 2:00 PM", "after 5:00 PM"
   R.isBag = function (stop) { return /^luggage$/i.test(stop.name || '') || /hotel move/i.test(stop.typeLabel || ''); };
 
   /* ---------------- trains: boarding platform, line, gates and exits ---------------- */
@@ -77,7 +124,7 @@
 
   /* ---------------- Elly's diet on food stops ---------------- */
   /* the stop's own diet line, else the app's standing summary of the diet card */
-  var DIET_GENERIC = 'Elly: allergic to garlic and onion · avoids tomato, celery, cilantro and pickles · prefers no cabbage · eggs: scrambled only (custard pudding OK) · cooked salmon is the only fish, shrimp the only other seafood · no matcha, no alcohol'; // app summary of the diet card (generated — flagged for Nic)
+  var DIET_GENERIC = 'Elly: garlic and onion allergy (green onion OK) · check sauces and broth · no tomato, matcha or alcohol · fully cooked meat · eggs scrambled only · no raw fish except spicy tuna rolls · cooked salmon and cooked shrimp OK · avoids celery, cilantro and pickles · prefers no cabbage'; // app summary of the diet card (generated — flagged for Nic)
   var FOOD_RX = /restaurant|ramen|noodle|tsukemen|katsudon|yakitori|skewer|taco|steak|wagyu|food|dinner|lunch|breakfast|kaiseki|okonomiyaki|pancake|café|cafe|bakery|crêpe|ekiben|konbini|counter|izakaya|sushi|tonkatsu/i;
   function ownDiet(stop) { return (stop.flags || []).filter(function (x) { return x.kind === 'diet'; })[0]; }
   R.isFood = function (stop) {
@@ -98,14 +145,31 @@
     while ((m = REF_RX.exec(txt))) { if (!codes[m[2]]) { codes[m[2]] = 1; out.push({ label: m[1], code: m[2], text: m[0] }); } }
     return out;
   };
+  R.cardRefs = function (s) {
+    var b = P.brief(s), list = [];
+    (b.tickets || []).forEach(function (c) {
+      (c.refs || []).forEach(function (r) {
+        if (!/^(EMot|Booked)$/i.test(r.code) && !/seats|^Train$|booked under|operator order/i.test(r.label)) list.push(r);
+      });
+    });
+    R.refsOf(s).forEach(function (r) {
+      if (!list.some(function (prev) { return prev.code === r.code; }) && !/^EMot$/i.test(r.code)) list.push(r);
+    });
+    return list.map(function (r, i) {
+      return { code: r.code, label: (b.labels || [])[i] || (list.length > 1 ? r.label : 'Ref') };
+    });
+  };
+  R.cardAction = function (s) {
+    return P.brief(s).action || (s.action || '').split(' · ')[0];
+  };
   R.allRefs = function () {
     var out = [];
     P.days.forEach(function (n) { (P.stops[n] || []).forEach(function (s) { var r = R.refsOf(s.stop); if (r.length) out.push({ s: s, day: n, refs: r }); }); });
     return out;
   };
   /* Confirmation codes, display only (Miller's law): codes that already carry "-" or spaces stay as written; others
-     (6+ chars) split into the fewest groups of ≤ 4, as even as possible, longer groups first: FBGFCR → FBG FCR,
-     3523223096 → 3523 223 096. The gap is CSS margin between spans, so selecting / copying still gives the raw code. */
+     (6+ chars) split into the fewest groups of ≤ 4, as even as possible, longer groups first.
+     The gap is CSS margin between spans, so selecting / copying still gives the raw code. */
   R.chunkCode = function (code) {
     code = String(code == null ? '' : code);
     if (/[\s-]/.test(code) || code.length < 6) return [code];
@@ -114,16 +178,27 @@
     return out;
   };
 
+  /* ---------------- status: the four fixed words (design rule 4) ---------------- */
+  /* Booked, Walk-in, Optional, Cut. Anything else the planner wrote beside the status ("5 adults", "paid",
+     "Meal block", "Backup") is a fact, not a status, and comes back as `rest`. */
+  R.status = function (stop) {
+    var st = (stop && stop.status) || {}, text = st.text || '';
+    var word = stop && stop.optional ? 'Optional' : st.kind === 'booked' ? 'Booked' : (st.kind === 'walkin') ? 'Walk-in' : /^cut\b/i.test(text) ? 'Cut' : '';
+    var rest = text.split(' · ').map(function (p) { return p.replace(/^booked\s+(?=\d)/i, '').trim(); })
+      .filter(function (p) { return p && !/^(booked|walk-in|optional|not booked|plan|target)$/i.test(p); }).join(' · ');
+    return { word: word, kind: word.toLowerCase().replace(/[^a-z]/g, ''), rest: rest === stop.time || /^[—–-]$/.test(rest) ? '' : rest };
+  };
+
   /* ---------------- place-type icon (presentation only) ---------------- */
   var TYPE_IC = [
-    [/airport|narita|arrival formalities/i, '✈️'], [/hotel|ryokan|inn\b/i, '🏨'],
-    [/train|express|shinkansen|romancecar|bus\b|transit card/i, '🚆'],
-    [/museum|art\b/i, '🏛️'], [/tower|observation|deck|viewpoint|valley/i, '🗼'], [/shrine|temple/i, '⛩️'],
-    [/salon|spa|scalp|nail/i, '💆'], [/workshop|shoemaker|embroidery/i, '🧵'],
-    [/café|cafe|coffee|bakery|tea\b|teahouse|tea shop|ice cream|soft-serve|crêpe/i, '☕'],
-    [/restaurant|ramen|noodle|tsukemen|katsudon|yakitori|skewer|taco|steak|wagyu|food|market|dinner|counter|pancake|kaiseki/i, '🍣'],
-    [/store|shop|boutique|mall|dealer|arcade|street|maker|capsule|goods|flagship/i, '🛍️'],
-    [/evening|task|move/i, '🌙']
+    [/airport|narita|arrival formalities/i, 'plane'], [/hotel|ryokan|inn\b/i, 'bed'],
+    [/train|express|shinkansen|romancecar|bus\b|transit card/i, 'train'],
+    [/museum|art\b/i, 'sight'], [/tower|observation|deck|viewpoint|valley/i, 'sight'], [/shrine|temple/i, 'sight'],
+    [/salon|spa|scalp|nail/i, 'spark'], [/workshop|shoemaker|embroidery/i, 'spark'],
+    [/café|cafe|coffee|bakery|tea\b|teahouse|tea shop|ice cream|soft-serve|crêpe/i, 'cup'],
+    [/restaurant|ramen|noodle|tsukemen|katsudon|yakitori|skewer|taco|steak|wagyu|food|market|dinner|counter|pancake|kaiseki/i, 'food'],
+    [/store|shop|boutique|mall|dealer|arcade|street|maker|capsule|goods|flagship/i, 'shop'],
+    [/evening|task|move/i, 'moon']
   ];
   R.typeIcon = function (t) { for (var i = 0; i < TYPE_IC.length; i++) if (TYPE_IC[i][0].test(t || '')) return TYPE_IC[i][1]; return ''; };
 
@@ -134,7 +209,7 @@
     (P.stops[d.day] || []).forEach(function (x) { if (TRAIN_RX.test(x.stop.typeLabel || '') && /→/.test(x.stop.name) && !x.stop.optional && !x.party) out.push({ t: x.stop.name, sub: x.stop.typeLabel, s: x }); });
     return out;
   };
-  /* The day's stops the planner itself names in the day title ("teamLab, Tsukiji, Pokémon Café, Tokyo Tower"), in
+  /* The day's stops the planner itself names in the day title, in
      planner order, one per title word. Selection only: the names are planner text. */
   var fold = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
   R.titleStops = function (d) {

@@ -23,7 +23,33 @@
     P.planB = (overrides && !Array.isArray(overrides) && overrides.planB && overrides.planB.items) || [];
     if (places && places.places) { P.places = places.places; P.cities = places.cities || P.cities || {}; P.info = places.info || {}; P.panelRefs = places.panelRefs || {}; }
     else { P.places = places || P.places || {}; }
+    var settings = (overrides && overrides.planner) || {};
+    P.picks = settings.picks || {};
+    T.CFG.budget = settings.budget || {};
+    T.CFG.departure = settings.departure || { iso: '', label: '', when: '' };
+    T.CFG.tripEnd = settings.tripEnd || '';
+    T.CFG.title = settings.title;
+    P.display = (overrides && overrides.display) || {};
+    P.byUid = Object.create(null);
+    P.stops = {}; P.flat = {};
     applyOverrides(); index();
+    indexDisplay();
+    // Place data is shared with the loader's copy. Clone only the changed links.
+    var fixes = (overrides && overrides.placeLinks) || [];
+    var tips = (overrides && overrides.placeTips) || [];
+    if (fixes.length || tips.length) P.info = Object.assign({}, P.info);
+    tips.forEach(function (o) {
+      var info = P.info[o.name];
+      if (!info || info.tip !== o.find) console.warn('Unmatched place tip', o.id);
+      else P.info[o.name] = Object.assign({}, info, { tip: o.replace });
+    });
+    fixes.forEach(function (o) {
+      var info = P.info[o.name];
+      if (!info || !info.links) return;
+      P.info[o.name] = Object.assign({}, info, { links: info.links.map(function (pair) {
+        return pair[1] === o.find ? [o.label || pair[0], o.replace] : pair;
+      }) });
+    });
   };
   P.day = function (n) { return P.trip.days.filter(function (d) { return d.day === n; })[0]; };
   P.panel = function (id) { return P.trip.panels.filter(function (p) { return p.id === id; })[0]; };
@@ -46,15 +72,39 @@
   }
   function applyOverrides() {
     var TRIP = P.trip, applied = [];
+    // Reuse document order across edits. Read the current string from its
+    // parent each time so overlapping overrides and occurrence counts agree.
+    var fields = new WeakMap();
+    function inventory(root) {
+      if (fields.has(root)) return fields.get(root);
+      var list = [], stops = [];
+      function walk(o, owner, row, isHtml) {
+        if (o.kind === 'stop') stops.push(o);
+        var array = Array.isArray(o);
+        Object.keys(o).forEach(function (k) {
+          if (k[0] === '_') return;
+          var v = o[k], html = array ? isHtml : !!HTML_KEYS[k];
+          if (typeof v === 'string') {
+            list.push({ o: o, key: k, html: html && k !== 'title', owner: owner, row: row });
+          } else if (v && typeof v === 'object') {
+            walk(v, OWNER_KINDS[v.kind] ? v : owner, v.key !== undefined && v.html !== undefined ? v : row, html);
+          }
+        });
+      }
+      walk(root, root, null, false);
+      var result = { strings: list, stops: stops };
+      fields.set(root, result);
+      return result;
+    }
     P.overrides.forEach(function (ov) {
       var roots = typeof ov.day === 'number' ? TRIP.days.filter(function (d) { return d.day === ov.day; })
         : TRIP.panels.filter(function (p) { return p.id === ov.day; });
       if (ov.stop) {
         var found = [];
-        (function rec(o) {
-          if (Array.isArray(o)) o.forEach(rec);
-          else if (o && typeof o === 'object') { if (o.kind === 'stop' && o.name === ov.stop) found.push(o); for (var k in o) if (k[0] !== '_') rec(o[k]); }
-        })(roots);
+        // Match the current name, since an earlier edit may have renamed a stop.
+        roots.forEach(function (root) {
+          inventory(root).stops.forEach(function (s) { if (s.name === ov.stop) found.push(s); });
+        });
         roots = found;
       }
       var hits = 0, seen = 0, info = { id: ov.id, date: ov.date, reason: ov.reason };
@@ -63,27 +113,25 @@
         if (!o._upd) Object.defineProperty(o, '_upd', { value: [], enumerable: false, writable: true });
         if (o._upd.indexOf(info) < 0) o._upd.push(info);
       }
-      // owner = nearest object with a `kind` (stop, notice, booking, group…) or the day/panel root;
-      // row = nearest detail row ({key, html}) — both get the "updated" tag.
-      function walk(o, owner, row, isHtml) {
-        var keys = Array.isArray(o) ? o.map(function (_, i) { return i; }) : Object.keys(o);
-        keys.forEach(function (k) {
-          if (typeof k === 'string' && k[0] === '_') return;
-          var v = o[k], h = Array.isArray(o) ? isHtml : !!HTML_KEYS[k];
-          if (typeof v === 'string') {
-            if (v.indexOf(ov.find) >= 0 && (!ov.occurrence || ++seen === ov.occurrence)) {
-              o[k] = v.split(ov.find).join(h && k !== 'title' ? repHtml : ov.replace); // titles render as text (esc), so no <mark>
-              // optional: a route leg's line diagram can be swapped with the text that describes it
-              if (ov.rail && k === 'html' && Array.isArray(o.rail)) o.rail = ov.rail;
-              hits++; tag(owner); if (row) tag(row);
-            }
-          } else if (v && typeof v === 'object') {
-            var isObj = !Array.isArray(v);
-            walk(v, isObj && OWNER_KINDS[v.kind] ? v : owner, isObj && v.key !== undefined && v.html !== undefined ? v : row, h);
+      roots.forEach(function (r) {
+        // A status token like "target" can also occur in a time or an HTML attribute.
+        if (ov.field === 'status.kind') {
+          if (ov.stop && r.status && r.status.kind === ov.find) {
+            r.status.kind = ov.replace; tag(r); hits++;
           }
-        });
-      }
-      roots.forEach(function (r) { walk(r, r, null, false); });
+        } else if (!ov.field) {
+          inventory(r).strings.forEach(function (slot) {
+            var o = slot.o, k = slot.key, v = o[k];
+            if (v.indexOf(ov.find) < 0 || (ov.occurrence && ++seen !== ov.occurrence)) return;
+            o[k] = v.split(ov.find).join(slot.html ? repHtml : ov.replace);
+            if (ov.rail && k === 'html' && Array.isArray(o.rail)) {
+              o.rail = ov.rail;
+              fields = new WeakMap(); // changing the subtree invalidates parent indexes too
+            }
+            hits++; tag(slot.owner); if (slot.row) tag(slot.row);
+          });
+        }
+      });
       applied.push({ id: ov.id, hits: hits });
     });
     TRIP._overrideReport = applied;
@@ -359,6 +407,70 @@
      every lane shows it, and the day view lifts it out of the block. */
   P.shared = function (stop) { return (stop.meta || []).some(function (m) { return m.who && /\bNic\b/.test(m.text) && /\bElly\b/.test(m.text); }); };
 
+  // A condensed face never changes timing, navigation, personal keys or the original details.
+  function indexDisplay() {
+    var refs = Object.create(null);
+    ((P.confs && P.confs.items) || []).forEach(function (c) { refs[c.id] = c; });
+    P.briefs = Object.create(null);
+    P.children = Object.create(null);
+    P.parent = Object.create(null);
+    P.foldedRoutes = Object.create(null);
+    P.fallbackRoutes = Object.create(null);
+    P.ticketSheets = Object.create(null);
+    P.transitBackups = Object.create(null);
+    (P.display.items || []).forEach(function (item) {
+      function lookup(name) {
+        var matches = (P.stops[item.day] || []).filter(function (x) { return x.stop.name === name; });
+        return matches.length === 1 && matches[0].stop;
+      }
+      var stop = lookup(item.stop), main = item.under && lookup(item.under);
+      if (!stop || (item.under && !main)) return; // show the full stop if the plan changes
+      P.briefs[stop._uid] = Object.assign({}, item);
+      if (main) {
+        (P.children[main._uid] || (P.children[main._uid] = [])).push(stop);
+        P.parent[stop._uid] = main;
+        if (item.routeAfter) {
+          var list = P.flat[item.day], route = list[list.indexOf(stop) + 1];
+          if (route && route.kind === 'route') {
+            P.foldedRoutes[route._uid] = true;
+            P.fallbackRoutes[main._uid] = route;
+          }
+        }
+      }
+    });
+    ((P.confs && P.confs.rows) || []).forEach(function (row) {
+      var tickets = (row.ids || []).map(function (id) { return refs[id]; }).filter(Boolean);
+      if (!row.stop) {
+        // A party travelling separately can have a ticket without a timed stop.
+        if (row.transit && tickets.length) P.ticketSheets[row.ids[0]] = { row: row, tickets: tickets };
+        return;
+      }
+      var stop = (P.stops[row.day] || []).find(function (x) { return x.stop.name === row.stop; });
+      if (!stop) return;
+      var b = P.briefs[stop.uid] || (P.briefs[stop.uid] = {});
+      b.tickets = tickets;
+      b.booking = { row: row, tickets: tickets, s: stop };
+      b.labels = row.labels || [];
+      b.seat = b.seat || row.seat;
+    });
+    // Anchor metro alternatives to the route before the named stop, even
+    // on split days. A folded stop shares its parent's single fallback list.
+    P.planB = P.planB.filter(function (x) {
+      if (!x.ifMissed) return true;
+      var list = P.flat[x.day] || [];
+      var stop = list.find(function (it) { return it.kind === 'stop' && it.name === (x.before || x['for']); });
+      var owner = x.before ? list[list.indexOf(stop) - 1] : stop && (P.parent[stop._uid] || stop);
+      if (!owner || !(x.before ? owner.kind === 'route' : P.brief(owner).transit)) {
+        console.warn('Unmatched transit alternative', x.id);
+        return true;
+      }
+      (P.transitBackups[owner._uid] || (P.transitBackups[owner._uid] = [])).push(x);
+      return false;
+    });
+  }
+  P.brief = function (s) { return P.briefs[s._uid] || {}; };
+  P.title = function (d) { return (P.display.titles || {})[d.day] || d.title; };
+
   /* ---------------- index stops & times ---------------- */
   function index() {
     var TRIP = P.trip;
@@ -371,7 +483,9 @@
           if (it.kind !== 'stop' && it.kind !== 'route') return;
           it._uid = 's' + d.day + '-' + (n++); flat.push(it);
           if (!it._day) Object.defineProperty(it, '_day', { value: d.day, enumerable: false, writable: true });
-          if (it.kind !== 'stop') return;
+          // Preserve the original UID sequence without indexing stale cards.
+          if (it.kind !== 'stop' || it.moved) return;
+          P.byUid[it._uid] = it;
           var mins = T.parseClock(it.time);
           list.push({ uid: it._uid, stop: it, party: (party && !P.shared(it)) ? party : '', ob: !!ob, day: d.day, t: (mins == null || it.optional || it.moved || ob) ? null : T.jstAt(d.day, mins) });
         });

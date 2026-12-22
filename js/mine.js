@@ -8,7 +8,7 @@
   var LS = T.LS, M = T.mine = {};
   var key = M.key = function (day, name) { return day + '|' + name; };
 
-  /* ---------------- marks: {"14|teamLab Borderless": {s: 'done'|'skip', at: ms}} ---------------- */
+  /* ---------------- marks: {"day|stop": {s: 'done'|'skip', at: ms}} ---------------- */
   M.marks = function () { return LS.get('marks', {}); };
   M.mark = function (day, name) { var m = M.marks()[key(day, name)]; return m ? m.s : null; };
   M.setMark = function (day, name, s) {
@@ -18,7 +18,7 @@
   };
   M.clearMarks = function () { LS.set('marks', {}); };
 
-  /* ---------------- my notes: {"14|teamLab Borderless": "text"} (plain text, always escaped when shown) ---------------- */
+  /* ---------------- my notes: {"day|stop": "text"} (plain text, always escaped when shown) ---------------- */
   M.notes = function () { return LS.get('notes', {}); };
   M.note = function (day, name) { return M.notes()[key(day, name)] || ''; };
   M.setNote = function (day, name, text) {

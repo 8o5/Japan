@@ -62,7 +62,15 @@ function withTimeout(p, ms, code) { return Promise.race([p, new Promise((_, rej)
 
 /* ---------------- start-up ---------------- */
 let watching = false;
-async function load() {
+// An unlinked static copy can run entirely without signing in to Firebase.
+// Shell mode, existing links, messages and incoming setup links still start it.
+const needsBackend = () => SHELL_MODE || S.who || pendingLink || pendingMsg || S.live;
+let connecting = null;
+function load() {
+  if (!connecting) connecting = connect().finally(() => { connecting = null; });
+  return connecting;
+}
+async function connect() {
   if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r => { S.reg = r || null; }).catch(() => {});
   // Offline-first: show the plan saved on this phone right away, before Firebase starts
   // (which can take up to ~15 s on weak signal). Live data still refreshes it afterwards.
@@ -148,7 +156,11 @@ function startFoodSync() {
     if (!LSg('foodSync', null)) { LSs('foodSync', 1); if (J.synced) J.synced(); }
   })().catch(e => { foodSync = null; console.warn('food sync', e && (e.code || e.message)); });
 }
-window.addEventListener('online', () => { S.online = true; if (!S.live || S.loadErr) load(); else { S.live.verify().catch(() => {}); rerender(); } });
+window.addEventListener('online', () => {
+  S.online = true;
+  if (needsBackend() && (!S.live || S.loadErr)) load();
+  else { if (S.live) S.live.verify().catch(() => {}); rerender(); }
+});
 window.addEventListener('offline', () => { S.online = false; rerender(); });
 
 /* App-shell mode: the itinerary comes from Firestore (linked phones only), cached for offline.
@@ -210,6 +222,7 @@ function handlePendingLink() {
   doLink(pendingLink);
 }
 async function doLink(text, person) {
+  if (!S.live && !SHELL_MODE && !pendingLink) await load();
   if (!S.live) return openSheet({ error: navigator.onLine ? 'Can’t reach the trip server right now. Try again in a minute.' : JOIN_ERR.offline, code: text });
   S.busy = true; openSheet({ code: text, note: 'Linking…' });
   try {
@@ -474,6 +487,7 @@ window.addEventListener('hashchange', () => {
   if (/(?:^#|&)join=/i.test(location.hash)) {   // setup link tapped while the app/tab is already open
     takeHash();
     if (S.live && pendingLink) handlePendingLink();
+    else if (pendingLink) load();
     if (pendingMsg) showPendingMsg();
     return;
   }
@@ -520,5 +534,8 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => { const t = e.target; if (t.matches && t.matches('[data-live="lead"]')) setLead(t.value); });
 
 window.JP27_LIVE = { html, summary, refresh: rerender, open: openSheet, showMessage: present, hideMessage: hideMsg };
-const start = () => (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => load());
+const start = () => {
+  if (needsBackend()) (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => load());
+  else LSs('foodSync', null);
+};
 if (SHELL_MODE || (window.JP27 && window.JP27.ready)) start(); else document.addEventListener('jp27:ready', start, { once: true });

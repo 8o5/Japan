@@ -191,7 +191,7 @@
       var node = {
         id: stop._uid, n: 0, name: stop.name, short: R.shortName(stop.name),
         time: stop.time || '', typeLabel: stop.typeLabel || '', action: stop.action || '',
-        status: (stop.status && stop.status.text) || '', statusKind: (stop.status && stop.status.kind) || '',
+        status: T.reading.status(stop).word, statusKind: (stop.status && stop.status.kind) || '',
         party: party || '', optional: !!(stop.optional || optBlock), optBlock: !!optBlock, stay: false,
         area: (pl && pl.label) || day.city || '', lat: pl ? pl.lat : null, lng: pl ? pl.lng : null,
         q: pl ? (pl.q || pl.label || stop.name) : stop.name, label: pl ? (pl.label || stop.name) : stop.name,

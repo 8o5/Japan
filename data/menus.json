@@ -1,0 +1,1220 @@
+{
+  "dtf-tobu": {
+    "name": "Din Tai Fung · Tobu",
+    "source": "https://d.rt-c.co.jp/ikebukuro/",
+    "checked": "2026-12-20",
+    "items": [
+      {
+        "ja": "小籠包（4個）",
+        "en": "Pork soup dumplings (4)",
+        "price_yen": 780,
+        "section": "Dumplings",
+        "photo": "https://d.rt-c.co.jp/wordpress/wp-content/uploads/kurobuta.jpg",
+        "photo_source": "https://d.rt-c.co.jp/ikebukuro/"
+      },
+      {
+        "ja": "えびと豚肉入り焼売（4個）",
+        "en": "Shrimp & pork shumai (4)",
+        "price_yen": 980,
+        "section": "Dumplings",
+        "photo": "https://d.rt-c.co.jp/wordpress/wp-content/uploads/071.jpg",
+        "photo_source": "https://d.rt-c.co.jp/ikebukuro/"
+      },
+      {
+        "ja": "野菜と豚肉入り蒸し餃子（4個）",
+        "en": "Steamed pork & vegetable dumplings (4)",
+        "price_yen": 940,
+        "section": "Dumplings",
+        "photo": "https://d.rt-c.co.jp/wordpress/wp-content/uploads/051.jpg",
+        "photo_source": "https://d.rt-c.co.jp/ikebukuro/"
+      },
+      {
+        "ja": "えびと豚肉入り焼き餃子（6個）",
+        "en": "Pan-fried shrimp & pork dumplings (6)",
+        "price_yen": 1380,
+        "section": "Dumplings",
+        "photo": "https://d.rt-c.co.jp/wordpress/wp-content/uploads/yakigyouza1.jpg",
+        "photo_source": "https://d.rt-c.co.jp/ikebukuro/"
+      },
+      {
+        "ja": "ピリ辛 ゆでワンタン（えび入り）",
+        "en": "Spicy shrimp & pork wontons",
+        "price_yen": 1180,
+        "section": "Dumplings",
+        "photo": "https://d.rt-c.co.jp/wordpress/wp-content/uploads/12.jpg",
+        "photo_source": "https://d.rt-c.co.jp/ikebukuro/"
+      },
+      {
+        "ja": "牛肉麺",
+        "en": "Braised beef noodle soup",
+        "price_yen": 1700,
+        "section": "Noodles & sides",
+        "photo": "https://d.rt-c.co.jp/wordpress/wp-content/uploads/2409_BeefNoodle.jpg",
+        "photo_source": "https://d.rt-c.co.jp/ikebukuro/"
+      },
+      {
+        "ja": "タンタン麺",
+        "en": "Dan dan noodles",
+        "price_yen": 1300,
+        "section": "Noodles & sides",
+        "photo": "https://d.rt-c.co.jp/wordpress/wp-content/uploads/17.jpg",
+        "photo_source": "https://d.rt-c.co.jp/ikebukuro/"
+      },
+      {
+        "ja": "えび入りチャーハン（スープ付）",
+        "en": "Shrimp fried rice with soup",
+        "price_yen": 1500,
+        "section": "Noodles & sides",
+        "photo": "https://d.rt-c.co.jp/wordpress/wp-content/uploads/14.jpg",
+        "photo_source": "https://d.rt-c.co.jp/ikebukuro/",
+        "elly": "ask",
+        "ellyReason": "Egg in the fried rice. Check how it’s cooked."
+      },
+      {
+        "ja": "季節の青菜炒めニンニク風味",
+        "en": "Garlic greens",
+        "price_yen": 1150,
+        "section": "Noodles & sides",
+        "photo": "https://d.rt-c.co.jp/wordpress/wp-content/uploads/13.jpg",
+        "photo_source": "https://d.rt-c.co.jp/ikebukuro/",
+        "elly": "no",
+        "ellyReason": "Garlic"
+      },
+      {
+        "ja": "マンゴピン（マンゴかき氷）",
+        "en": "Mango shaved ice",
+        "price_yen": 950,
+        "section": "Dessert",
+        "photo": "https://d.rt-c.co.jp/wordpress/wp-content/uploads/21.jpg",
+        "photo_source": "https://d.rt-c.co.jp/ikebukuro/"
+      },
+      {
+        "ja": "豐(YUTAKA)コース（当日注文OK）",
+        "en": "Yutaka · order on the day",
+        "price_yen": 3500,
+        "section": "Courses · per person",
+        "photo": "https://d.rt-c.co.jp/wordpress/wp-content/uploads/yutaka-300x169.jpg",
+        "photo_source": "https://d.rt-c.co.jp/ikebukuro/"
+      },
+      {
+        "ja": "華(HANA)コース（要事前予約：3日前）",
+        "en": "Hana · reserve 3 days ahead",
+        "price_yen": 5000,
+        "section": "Courses · per person",
+        "photo": "https://d.rt-c.co.jp/wordpress/wp-content/uploads/hana-300x169.jpg",
+        "photo_source": "https://d.rt-c.co.jp/ikebukuro/"
+      }
+    ]
+  },
+  "dtf-east": {
+    "name": "Din Tai Fung · East Exit",
+    "source": "https://d.rt-c.co.jp/wordpress/wp-content/uploads/S_gm_ikebu2605.pdf",
+    "checked": "2026-12-20",
+    "items": [
+      {
+        "ja": "黒豚小籠包（4個）",
+        "en": "Black pork soup dumplings (4)",
+        "price_yen": 1080,
+        "section": "Dumplings",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "黒豚小籠包３種盛り",
+        "en": "Black pork trio with crab roe & scallop (6)",
+        "price_yen": 2300,
+        "section": "Dumplings",
+        "photo": "https://d.rt-c.co.jp/wordpress/wp-content/uploads/01-2.jpg",
+        "photo_source": "https://d.rt-c.co.jp/ikebukuro-higashi/"
+      },
+      {
+        "ja": "トリュフ入り黒豚小籠包（2個）",
+        "en": "Truffle & black pork dumplings (2)",
+        "price_yen": 1330,
+        "section": "Dumplings",
+        "photo": "https://d.rt-c.co.jp/wordpress/wp-content/uploads/02-1.jpg",
+        "photo_source": "https://d.rt-c.co.jp/ikebukuro-higashi/"
+      },
+      {
+        "ja": "えびと豚肉入り焼売（4個）",
+        "en": "Shrimp & pork shumai (4)",
+        "price_yen": 980,
+        "section": "Dumplings",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "ピリ辛ゆでワンタン（えび入り）",
+        "en": "Spicy shrimp & pork wontons",
+        "price_yen": 1180,
+        "section": "Dumplings",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "野菜と豚肉入り蒸し餃子（4個）",
+        "en": "Steamed pork & vegetable dumplings (4)",
+        "price_yen": 940,
+        "section": "Dumplings",
+        "photo": "https://d.rt-c.co.jp/wordpress/wp-content/uploads/06-1.jpg",
+        "photo_source": "https://d.rt-c.co.jp/ikebukuro-higashi/"
+      },
+      {
+        "ja": "えびと豚肉入り焼き餃子（6個）",
+        "en": "Pan-fried shrimp & pork dumplings (6)",
+        "price_yen": 1380,
+        "section": "Dumplings",
+        "photo": "https://d.rt-c.co.jp/wordpress/wp-content/uploads/07-1.jpg",
+        "photo_source": "https://d.rt-c.co.jp/ikebukuro-higashi/"
+      },
+      {
+        "ja": "牛肉麺",
+        "en": "Braised beef noodle soup",
+        "price_yen": 1900,
+        "section": "Noodles & plates",
+        "photo": "https://d.rt-c.co.jp/wordpress/wp-content/uploads/21-1.jpg",
+        "photo_source": "https://d.rt-c.co.jp/ikebukuro-higashi/"
+      },
+      {
+        "ja": "黒豚 にんにくソース",
+        "en": "Black pork in garlic sauce",
+        "price_yen": 1700,
+        "section": "Noodles & plates",
+        "photo": "https://d.rt-c.co.jp/wordpress/wp-content/uploads/10-1.jpg",
+        "photo_source": "https://d.rt-c.co.jp/ikebukuro-higashi/",
+        "elly": "no",
+        "ellyReason": "Garlic"
+      },
+      {
+        "ja": "牛ヒレ肉の黒胡椒炒め",
+        "en": "Black pepper beef fillet",
+        "price_yen": 2700,
+        "section": "Noodles & plates",
+        "photo": "https://d.rt-c.co.jp/wordpress/wp-content/uploads/15-1.jpg",
+        "photo_source": "https://d.rt-c.co.jp/ikebukuro-higashi/"
+      },
+      {
+        "ja": "甘い小籠包3種盛り",
+        "en": "Sweet dumpling trio",
+        "price_yen": 620,
+        "section": "Dessert",
+        "photo": "https://d.rt-c.co.jp/wordpress/wp-content/uploads/24.jpg",
+        "photo_source": "https://d.rt-c.co.jp/ikebukuro-higashi/"
+      },
+      {
+        "ja": "果肉入りマンゴプリン",
+        "en": "Mango pudding with fruit",
+        "price_yen": 800,
+        "section": "Dessert",
+        "photo": "https://d.rt-c.co.jp/wordpress/wp-content/uploads/26.jpg",
+        "photo_source": "https://d.rt-c.co.jp/ikebukuro-higashi/"
+      }
+    ],
+    "note": "10% service charge from 5 pm"
+  },
+  "george-solamachi": {
+    "name": "Curious George Kitchen",
+    "source": "https://curiousgeorge-kitchen.jp/menu/?product_tag=food",
+    "checked": "2026-12-20",
+    "items": [
+      {
+        "ja": "にっこり笑顔の♪テリヤキチキンバーガープレート",
+        "en": "Teriyaki chicken burger plate",
+        "price_yen": 1570,
+        "section": "Dinner",
+        "photo": "https://curiousgeorge-kitchen.jp/wp-content/uploads/2026/09/%E3%81%AB%E3%81%A3%E3%81%93%E3%82%8A%E7%AC%91%E9%A1%94%E3%81%AE%E2%99%AA%E3%83%86%E3%83%AA%E3%83%A4%E3%82%AD%E3%83%81%E3%82%AD%E3%83%B3%E3%83%90%E3%83%BC%E3%82%AC%E3%83%BC%E3%83%97%E3%83%AC%E3%83%BC%E3%83%88-1200%C3%97900.jpg",
+        "photo_source": "https://curiousgeorge-kitchen.jp/menu/?product_tag=food"
+      },
+      {
+        "ja": "ナイトキャップですやすや☆「ジョージ」オムライス＆ハンバーグプレート",
+        "en": "George omelet rice & hamburger steak",
+        "price_yen": 1880,
+        "section": "Dinner",
+        "photo": "https://curiousgeorge-kitchen.jp/wp-content/uploads/2025/03/%E5%A4%9C_%E9%9D%92%E3%82%AA%E3%83%A0%E3%83%A9%E3%82%A4%E3%82%B9.jpg",
+        "photo_source": "https://curiousgeorge-kitchen.jp/menu/?product_tag=food",
+        "elly": "no",
+        "ellyReason": "Omelette"
+      },
+      {
+        "ja": "にっこり笑顔の♪目玉焼きバーガープレート",
+        "en": "Fried egg burger plate",
+        "price_yen": 1680,
+        "section": "Dinner",
+        "photo": "https://curiousgeorge-kitchen.jp/wp-content/uploads/2026/09/%E3%81%AB%E3%81%A3%E3%81%93%E3%82%8A%E7%AC%91%E9%A1%94%E3%81%AE%E2%99%AA%E7%9B%AE%E7%8E%89%E7%84%BC%E3%81%8D%E3%83%90%E3%83%BC%E3%82%AC%E3%83%BC%E3%83%97%E3%83%AC%E3%83%BC%E3%83%88-1200.jpg",
+        "photo_source": "https://curiousgeorge-kitchen.jp/menu/?product_tag=food",
+        "elly": "no",
+        "ellyReason": "Fried egg"
+      },
+      {
+        "ja": "ぶら～りバケツ♪バナナチップス＆ポテト ３種のソース添え",
+        "en": "Banana chips, fries & three dips",
+        "price_yen": 680,
+        "section": "Dinner",
+        "photo": "https://curiousgeorge-kitchen.jp/wp-content/uploads/2024/06/%E3%83%90%E3%83%8A%E3%83%8A%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%89.jpg",
+        "photo_source": "https://curiousgeorge-kitchen.jp/menu/?product_tag=food"
+      },
+      {
+        "ja": "やさしいお味の♪7段パンケーキ",
+        "en": "Seven pancakes with fruit",
+        "price_yen": 1480,
+        "section": "Sweets",
+        "photo": "https://curiousgeorge-kitchen.jp/wp-content/uploads/2026/09/%E3%82%84%E3%81%95%E3%81%97%E3%81%84%E3%81%8A%E5%91%B3%E3%81%AE%E2%99%AA7%E6%AE%B5%E3%83%91%E3%83%B3%E3%82%B1%E3%83%BC%E3%82%AD-1200%C3%97900.jpg",
+        "photo_source": "https://curiousgeorge-kitchen.jp/menu/?product_tag=food"
+      },
+      {
+        "ja": "おとどけ！いちごのショートケーキパフェ",
+        "en": "Strawberry shortcake parfait",
+        "price_yen": 1380,
+        "section": "Sweets",
+        "photo": "https://curiousgeorge-kitchen.jp/wp-content/uploads/2026/10/%E3%83%8F%E3%83%B3%E3%83%89%E3%83%AA%E3%83%BC1200%C3%97900-1.jpg",
+        "photo_source": "https://curiousgeorge-kitchen.jp/menu/?product_tag=food"
+      },
+      {
+        "ja": "にっこり「ジョージ」おかおのワッフル チョコバナナ",
+        "en": "Chocolate banana waffle",
+        "price_yen": 480,
+        "section": "Sweets",
+        "photo": "https://curiousgeorge-kitchen.jp/wp-content/uploads/2026/07/%E3%82%B0%E3%83%A9%E3%83%B3%E3%83%89%E3%83%A1%E3%83%8B%E3%83%A5%E3%83%BC%E3%83%86%E3%82%A4%E3%82%AF%EF%BC%93.jpg",
+        "photo_source": "https://curiousgeorge-kitchen.jp/menu/?product_tag=food"
+      },
+      {
+        "ja": "にっこり「ジョージ」おかおのワッフル いちご＆カスタード",
+        "en": "Strawberry custard waffle",
+        "price_yen": 480,
+        "section": "Sweets",
+        "photo": "https://curiousgeorge-kitchen.jp/wp-content/uploads/2026/07/%E3%82%B0%E3%83%A9%E3%83%B3%E3%83%89%E3%83%A1%E3%83%8B%E3%83%A5%E3%83%BC%E3%83%86%E3%82%A4%E3%82%AF%EF%BC%92.jpg",
+        "photo_source": "https://curiousgeorge-kitchen.jp/menu/?product_tag=food"
+      },
+      {
+        "ja": "にっこり「ジョージ」おかおのワッフル ホイップ＆カスタード",
+        "en": "Whipped cream & custard waffle",
+        "price_yen": 440,
+        "section": "Sweets",
+        "photo": "https://curiousgeorge-kitchen.jp/wp-content/uploads/2026/07/%E3%82%B0%E3%83%A9%E3%83%B3%E3%83%89%E3%83%A1%E3%83%8B%E3%83%A5%E3%83%BC%E3%83%86%E3%82%A4%E3%82%AF%EF%BC%91.jpg",
+        "photo_source": "https://curiousgeorge-kitchen.jp/menu/?product_tag=food"
+      },
+      {
+        "ja": "ショコラとパリパリ香ばしバナナのプチパフェ",
+        "en": "Chocolate banana mini parfait",
+        "price_yen": 1080,
+        "section": "Sweets",
+        "photo": "https://curiousgeorge-kitchen.jp/wp-content/uploads/2026/01/%E3%83%81%E3%83%A7%E3%82%B3%E3%83%90%E3%83%8A%E3%83%8A.jpg",
+        "photo_source": "https://curiousgeorge-kitchen.jp/menu/?product_tag=food"
+      },
+      {
+        "ja": "たっぷりまんぞく！プリンアラモード【スーベニアカップ付き】",
+        "en": "Custard pudding & fruit with souvenir cup",
+        "price_yen": 1880,
+        "section": "Sweets",
+        "photo": "https://curiousgeorge-kitchen.jp/wp-content/uploads/2024/06/202603%E3%83%97%E3%83%AA%E3%83%B3%E3%82%A2%E3%83%A9%E3%83%A2%E3%83%BC%E3%83%89.jpg",
+        "photo_source": "https://curiousgeorge-kitchen.jp/menu/?product_tag=food"
+      },
+      {
+        "ja": "うきわでぷかぷか！カラフルクリームソーダ",
+        "en": "Cream soda (melon pictured)",
+        "price_yen": 1280,
+        "section": "Drinks",
+        "photo": "https://curiousgeorge-kitchen.jp/wp-content/uploads/2025/05/%E3%83%A1%E3%83%AD%E3%83%B3%E3%82%BD%E3%83%BC%E3%83%80.jpg",
+        "photo_source": "https://curiousgeorge-kitchen.jp/menu/?product_tag=food"
+      }
+    ]
+  },
+  "shin-yoyogi": {
+    "name": "Udon Shin",
+    "source": "https://udonshin.com/index.php/menu/",
+    "checked": "2026-12-20",
+    "items": [
+      {
+        "ja": "かけうどん",
+        "en": "Plain udon in broth",
+        "price_yen": 950,
+        "section": "Hot udon",
+        "photo": "https://udonshin.com/wp-content/uploads/2023/05/dish-33.jpg",
+        "photo_source": "https://udonshin.com/index.php/menu/"
+      },
+      {
+        "ja": "かけ + 牛肉 + 海老天",
+        "en": "Beef & shrimp tempura",
+        "price_yen": 2380,
+        "section": "Hot udon",
+        "photo": "https://udonshin.com/wp-content/uploads/2024/01/dish-13.jpg",
+        "photo_source": "https://udonshin.com/index.php/menu/"
+      },
+      {
+        "ja": "海老と季節の野菜天かけ",
+        "en": "Shrimp & vegetable tempura",
+        "price_yen": 2980,
+        "section": "Hot udon",
+        "photo": "https://udonshin.com/wp-content/uploads/2023/02/dish-14.jpg",
+        "photo_source": "https://udonshin.com/index.php/menu/"
+      },
+      {
+        "ja": "釜たま + 十勝パルメザンチーズ + ベーコン天 + バター・ペッパー",
+        "en": "Raw egg, Parmesan, bacon tempura & pepper butter",
+        "price_yen": 2290,
+        "section": "Hot udon",
+        "photo": "https://udonshin.com/wp-content/uploads/2023/02/dish-20.jpg",
+        "photo_source": "https://udonshin.com/index.php/menu/",
+        "elly": "no",
+        "ellyReason": "Raw egg"
+      },
+      {
+        "ja": "肉釜たま",
+        "en": "Beef & raw egg",
+        "price_yen": 1780,
+        "section": "Hot udon",
+        "photo": "https://udonshin.com/wp-content/uploads/2023/02/dish-18.jpg",
+        "photo_source": "https://udonshin.com/index.php/menu/",
+        "elly": "no",
+        "ellyReason": "Raw egg"
+      },
+      {
+        "ja": "釜たま",
+        "en": "Raw egg udon",
+        "price_yen": 980,
+        "section": "Hot udon",
+        "photo": "https://udonshin.com/wp-content/uploads/2023/05/dish-32.jpg",
+        "photo_source": "https://udonshin.com/index.php/menu/",
+        "elly": "no",
+        "ellyReason": "Raw egg"
+      },
+      {
+        "ja": "しょう油うどん",
+        "en": "Soy sauce udon",
+        "price_yen": 950,
+        "section": "Cold udon",
+        "photo": "https://udonshin.com/wp-content/uploads/2023/05/dish-30.jpg",
+        "photo_source": "https://udonshin.com/index.php/menu/"
+      },
+      {
+        "ja": "ぶっかけ",
+        "en": "Udon with chilled broth",
+        "price_yen": 950,
+        "section": "Cold udon",
+        "photo": "https://udonshin.com/wp-content/uploads/2023/05/dish-31.jpg",
+        "photo_source": "https://udonshin.com/index.php/menu/"
+      },
+      {
+        "ja": "ぶっかけ + 鬼おろし + すだち + いそのり",
+        "en": "Grated daikon, sudachi & seaweed",
+        "price_yen": 1480,
+        "section": "Cold udon",
+        "photo": "https://udonshin.com/wp-content/uploads/2023/02/dish-02.jpg",
+        "photo_source": "https://udonshin.com/index.php/menu/"
+      },
+      {
+        "ja": "海老と季節の野菜天ざる",
+        "en": "Shrimp & vegetable tempura with dipping sauce",
+        "price_yen": 2980,
+        "section": "Cold udon",
+        "photo": "https://udonshin.com/wp-content/uploads/2023/02/dish-08.jpg",
+        "photo_source": "https://udonshin.com/index.php/menu/"
+      },
+      {
+        "ja": "海老天",
+        "en": "Shrimp tempura",
+        "price_yen": 590,
+        "section": "Extras",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "かき揚げ天",
+        "en": "Mixed tempura fritter",
+        "price_yen": 390,
+        "section": "Extras",
+        "photo": null,
+        "photo_source": null,
+        "elly": "no",
+        "ellyReason": "Onion"
+      }
+    ]
+  },
+  "sho-honten": {
+    "name": "Menya Sho Honten",
+    "source": "https://menya-sho.co.jp/menu/nishishinjyuku_menu/",
+    "checked": "2026-12-20",
+    "items": [
+      {
+        "ja": "軍鶏塩ラーメン",
+        "en": "Salt ramen",
+        "price_yen": 1000,
+        "section": "Shamo chicken ramen",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "軍鶏特製塩ラーメン",
+        "en": "Special salt ramen with egg & wontons",
+        "price_yen": 1500,
+        "section": "Shamo chicken ramen",
+        "photo": "https://menya-sho.co.jp/img/menu-s-6.png",
+        "photo_source": "https://menya-sho.co.jp/menu/nishishinjyuku_menu/",
+        "elly": "no",
+        "ellyReason": "Seasoned egg (味玉)"
+      },
+      {
+        "ja": "軍鶏ワンタン塩ラーメン",
+        "en": "Salt ramen with wontons",
+        "price_yen": 1350,
+        "section": "Shamo chicken ramen",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "軍鶏チャーシュー塩ラーメン",
+        "en": "Salt ramen with extra chashu",
+        "price_yen": 1400,
+        "section": "Shamo chicken ramen",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "軍鶏醤油ラーメン",
+        "en": "Soy sauce ramen",
+        "price_yen": 1000,
+        "section": "Shamo chicken ramen",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "軍鶏特製醤油ラーメン",
+        "en": "Special soy ramen with egg & wontons",
+        "price_yen": 1500,
+        "section": "Shamo chicken ramen",
+        "photo": "https://menya-sho.co.jp/img/menu-s-7.png",
+        "photo_source": "https://menya-sho.co.jp/menu/nishishinjyuku_menu/",
+        "elly": "no",
+        "ellyReason": "Seasoned egg (味玉)"
+      },
+      {
+        "ja": "濃厚鶏白湯つけ麺",
+        "en": "Rich chicken broth tsukemen",
+        "price_yen": 1250,
+        "section": "Dipping noodles",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "特製濃厚鶏白湯つけ麺",
+        "en": "Special chicken tsukemen with egg",
+        "price_yen": 1750,
+        "section": "Dipping noodles",
+        "photo": "https://menya-sho.co.jp/img/menu-s-8.png",
+        "photo_source": "https://menya-sho.co.jp/menu/nishishinjyuku_menu/",
+        "elly": "no",
+        "ellyReason": "Seasoned egg (味玉)"
+      },
+      {
+        "ja": "焼き鳥丼",
+        "en": "Grilled chicken rice bowl",
+        "price_yen": 350,
+        "section": "Rice",
+        "photo": "https://menya-sho.co.jp/img/menu-saide-2025_02.png",
+        "photo_source": "https://menya-sho.co.jp/menu/nishishinjyuku_menu/"
+      },
+      {
+        "ja": "豚丼",
+        "en": "Pork rice bowl",
+        "price_yen": 390,
+        "section": "Rice",
+        "photo": "https://menya-sho.co.jp/img/menu-saide-2025_01.png",
+        "photo_source": "https://menya-sho.co.jp/menu/nishishinjyuku_menu/"
+      },
+      {
+        "ja": "ライス",
+        "en": "Plain rice",
+        "price_yen": 150,
+        "section": "Rice",
+        "photo": null,
+        "photo_source": null
+      }
+    ]
+  },
+  "peanuts-museum": {
+    "name": "PEANUTS Cafe · Museum",
+    "source": "https://www.peanutscafe.jp/shoplist/snoopymuseum-tokyo/",
+    "checked": "2026-12-20",
+    "items": [
+      {
+        "ja": "スヌーピーのふかふかカルボナーラ",
+        "en": "Snoopy’s fluffy carbonara",
+        "price_yen": 2002,
+        "section": "Lunch",
+        "photo": "https://www.peanutscafe.jp/wpnew/wp-content/themes/pntsnew/img/menu/pntsc_new_menu_smt_96_v2.jpg",
+        "photo_source": "https://www.peanutscafe.jp/shoplist/snoopymuseum-tokyo/"
+      },
+      {
+        "ja": "エビとあさりのトマトクリームソースパスタ",
+        "en": "Shrimp & clam pasta in tomato cream",
+        "price_yen": 1804,
+        "section": "Lunch",
+        "photo": "https://www.peanutscafe.jp/wpnew/wp-content/themes/pntsnew/img/menu/pntsc_new_menu_smt_102.jpg",
+        "photo_source": "https://www.peanutscafe.jp/shoplist/snoopymuseum-tokyo/",
+        "elly": "no",
+        "ellyReason": "Tomato"
+      },
+      {
+        "ja": "チキンオーバーライス",
+        "en": "Spicy chicken & tomato over rice",
+        "price_yen": 1749,
+        "section": "Lunch",
+        "photo": "https://www.peanutscafe.jp/wpnew/wp-content/themes/pntsnew/img/menu/pntsc_new_menu_smt_103.jpg",
+        "photo_source": "https://www.peanutscafe.jp/shoplist/snoopymuseum-tokyo/",
+        "elly": "no",
+        "ellyReason": "Tomato"
+      },
+      {
+        "ja": "ウッドストックの巣",
+        "en": "Woodstock’s nest of corn dogs & fries",
+        "price_yen": 1210,
+        "section": "Lunch",
+        "photo": "https://www.peanutscafe.jp/wpnew/wp-content/themes/pntsnew/img/menu/pntsc_new_menu_smt_105.jpg",
+        "photo_source": "https://www.peanutscafe.jp/shoplist/snoopymuseum-tokyo/"
+      },
+      {
+        "ja": "ビーグル・スカウトのロッキーマウンテンパフェ",
+        "en": "Beagle Scout Rocky Mountain parfait",
+        "price_yen": 1606,
+        "section": "Sweets",
+        "photo": "https://www.peanutscafe.jp/wpnew/wp-content/themes/pntsnew/img/menu/pntsc_new_menu_smt_106.jpg",
+        "photo_source": "https://www.peanutscafe.jp/shoplist/snoopymuseum-tokyo/"
+      },
+      {
+        "ja": "チャーリー・ブラウンのミルクセーキ",
+        "en": "Charlie Brown’s mango shake",
+        "price_yen": 1100,
+        "section": "Sweets",
+        "photo": "https://www.peanutscafe.jp/wpnew/wp-content/themes/pntsnew/img/menu/pntsc_new_menu_smt_98.jpg",
+        "photo_source": "https://www.peanutscafe.jp/shoplist/snoopymuseum-tokyo/"
+      }
+    ]
+  },
+  "philo-omotesando": {
+    "name": "PHILOCOFFEA",
+    "source": "https://philocoffea.com/blogs/news/central-kitchen-gluten-free-baked-goods-2026",
+    "checked": "2026-12-20",
+    "items": [
+      {
+        "ja": "米粉のコーヒーフィナンシェ",
+        "en": "Decaf coffee rice flour financier",
+        "price_yen": 295,
+        "section": "Bakery",
+        "photo": "https://philocoffea.com/cdn/shop/files/blog-202606-rice-flour-coffee-financier.png",
+        "photo_source": "https://philocoffea.com/blogs/news/central-kitchen-gluten-free-baked-goods-2026"
+      },
+      {
+        "ja": "米粉のフィナンシェ",
+        "en": "Rice flour financier",
+        "price_yen": 275,
+        "section": "Bakery",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "バナナとオートミールのスコーン",
+        "en": "Banana oat scone",
+        "price_yen": 360,
+        "section": "Bakery",
+        "photo": null,
+        "photo_source": null
+      }
+    ]
+  },
+  "pokemon-tokyo": {
+    "name": "Pokémon Café · Tokyo",
+    "source": "https://www.pokemon-cafe.jp/ja/cafe/menu/",
+    "checked": "2026-12-20",
+    "items": [
+      {
+        "ja": "ポケモンカフェ特製かざり付き! ピカピカパフェ ～チョコ＆ベリー～",
+        "en": "Pika Pika chocolate & berry parfait",
+        "price_yen": 2090,
+        "section": "Dessert",
+        "photo": "https://www.pokemon-cafe.jp/ja/cafe_menu_26061704.jpg",
+        "photo_source": "https://www.pokemon-cafe.jp/ja/cafe/menu/"
+      },
+      {
+        "ja": "イーブイのカラフルフルーツパンケーキ",
+        "en": "Eevee fruit pancakes",
+        "price_yen": 2090,
+        "section": "Dessert",
+        "photo": "https://www.pokemon-cafe.jp/ja/cafe_menu_26061705.jpg",
+        "photo_source": "https://www.pokemon-cafe.jp/ja/cafe/menu/"
+      },
+      {
+        "ja": "ゲンガーのあやしいひかりスムージー",
+        "en": "Gengar grape smoothie",
+        "price_yen": 1265,
+        "section": "Drinks",
+        "photo": "https://www.pokemon-cafe.jp/ja/photo_drink06.jpg",
+        "photo_source": "https://www.pokemon-cafe.jp/ja/cafe/menu/"
+      },
+      {
+        "ja": "ゆけっ! ゲッコウガ! えんまく白桃ドリンク",
+        "en": "Greninja white peach drink",
+        "price_yen": 1375,
+        "section": "Drinks",
+        "photo": "https://www.pokemon-cafe.jp/ja/cafe_menu_26061706.jpg",
+        "photo_source": "https://www.pokemon-cafe.jp/ja/cafe/menu/"
+      },
+      {
+        "ja": "こんにちはイーブイ! ロイヤルミルクティー 〜ふんわりしっぽのフィナンシェ付き〜",
+        "en": "Eevee milk tea with financier",
+        "price_yen": 1375,
+        "section": "Drinks",
+        "photo": "https://www.pokemon-cafe.jp/ja/photo_drink01.jpg",
+        "photo_source": "https://www.pokemon-cafe.jp/ja/cafe/menu/"
+      },
+      {
+        "ja": "ニャオハのアイスクリームソーダ ～メロン～",
+        "en": "Sprigatito melon float",
+        "price_yen": 1265,
+        "section": "Drinks",
+        "photo": "https://www.pokemon-cafe.jp/ja/photo_special19.jpg",
+        "photo_source": "https://www.pokemon-cafe.jp/ja/cafe/menu/"
+      },
+      {
+        "ja": "ホゲータのアイスクリームソーダ ～アップル～",
+        "en": "Fuecoco apple float",
+        "price_yen": 1265,
+        "section": "Drinks",
+        "photo": "https://www.pokemon-cafe.jp/ja/photo_special20.jpg",
+        "photo_source": "https://www.pokemon-cafe.jp/ja/cafe/menu/"
+      },
+      {
+        "ja": "クワッスのアイスクリームソーダ ～ラムネ～",
+        "en": "Quaxly ramune float",
+        "price_yen": 1265,
+        "section": "Drinks",
+        "photo": "https://www.pokemon-cafe.jp/ja/photo_special21.jpg",
+        "photo_source": "https://www.pokemon-cafe.jp/ja/cafe/menu/"
+      },
+      {
+        "ja": "選べるポケモンラテ カフェラテ（HOT／ICE）",
+        "en": "Choose your Pokémon latte",
+        "price_yen": 935,
+        "section": "Drinks",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "ピカチュウとピチューのなかよしカレープレート",
+        "en": "Pikachu & Pichu curry plate",
+        "price_yen": 2530,
+        "section": "Plates",
+        "photo": "https://www.pokemon-cafe.jp/ja/cafe_menu_26061701.jpg",
+        "photo_source": "https://www.pokemon-cafe.jp/ja/cafe/menu/"
+      },
+      {
+        "ja": "カビゴンのおひるね てりやきバーガー",
+        "en": "Snorlax teriyaki chicken & scrambled egg burger",
+        "price_yen": 2530,
+        "section": "Plates",
+        "photo": "https://www.pokemon-cafe.jp/ja/cafe_menu_26061702.jpg",
+        "photo_source": "https://www.pokemon-cafe.jp/ja/cafe/menu/"
+      },
+      {
+        "ja": "ミミッキュのばけのかわオムレツとコーンシチュー",
+        "en": "Mimikyu omelet & corn stew",
+        "price_yen": 2530,
+        "section": "Plates",
+        "photo": "https://www.pokemon-cafe.jp/ja/cafe_menu_26061703.jpg",
+        "photo_source": "https://www.pokemon-cafe.jp/ja/cafe/menu/",
+        "elly": "no",
+        "ellyReason": "Omelette"
+      }
+    ]
+  },
+  "kinosuke-yumoto": {
+    "name": "Kinosuke",
+    "source": "https://www.kinosuke.co.jp/dinner.html",
+    "checked": "2026-12-20",
+    "items": [
+      {
+        "ja": "炭火焼き 精一杯のおもてなし喜之助定食",
+        "en": "Kinosuke charcoal grill set",
+        "price_yen": 1500,
+        "section": "Dinner sets",
+        "photo": "https://www.kinosuke.co.jp/assets/images/menu/set01.jpg",
+        "photo_source": "https://www.kinosuke.co.jp/dinner.html"
+      },
+      {
+        "ja": "炭火焼き 甘うま塩しゃけ定食",
+        "en": "Charcoal-grilled salted salmon",
+        "price_yen": 1300,
+        "section": "Dinner sets",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "炭火焼きステーキ \"さがみあやせポーク\"定食",
+        "en": "Grilled Sagami Ayase pork steak",
+        "price_yen": 1450,
+        "section": "Dinner sets",
+        "photo": "https://www.kinosuke.co.jp/assets/images/menu/set03.jpg",
+        "photo_source": "https://www.kinosuke.co.jp/dinner.html"
+      },
+      {
+        "ja": "炭火\"美味鳥\" 照り焼定食",
+        "en": "Teriyaki chicken",
+        "price_yen": 1450,
+        "section": "Dinner sets",
+        "photo": "https://www.kinosuke.co.jp/assets/images/menu/set04.jpg",
+        "photo_source": "https://www.kinosuke.co.jp/dinner.html"
+      },
+      {
+        "ja": "炭火 \"美味鳥\"塩焼き定食",
+        "en": "Salt-grilled chicken",
+        "price_yen": 1450,
+        "section": "Dinner sets",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "炭火焼き 秘伝のタレ さばみりん干物定食",
+        "en": "Mirin-cured grilled mackerel",
+        "price_yen": 1350,
+        "section": "Dinner sets",
+        "photo": "https://www.kinosuke.co.jp/assets/images/menu/set02.jpg",
+        "photo_source": "https://www.kinosuke.co.jp/dinner.html",
+        "elly": "ask",
+        "ellyReason": "Mirin. Check for alcohol."
+      },
+      {
+        "ja": "炭火焼き 厳選 あじ干物定食",
+        "en": "Grilled dried horse mackerel",
+        "price_yen": 1250,
+        "section": "Dinner sets",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "旬の地魚盛り 刺身定食",
+        "en": "Local sashimi selection",
+        "price_yen": 1500,
+        "section": "Dinner sets",
+        "photo": "https://www.kinosuke.co.jp/assets/images/menu/set05.jpg",
+        "photo_source": "https://www.kinosuke.co.jp/dinner.html",
+        "elly": "no",
+        "ellyReason": "Raw fish"
+      },
+      {
+        "ja": "喜之助まぜまぜポテトサラダ",
+        "en": "Kinosuke potato salad",
+        "price_yen": 600,
+        "section": "Sides",
+        "photo": "https://www.kinosuke.co.jp/assets/images/menu/salad01.jpg",
+        "photo_source": "https://www.kinosuke.co.jp/dinner.html"
+      },
+      {
+        "ja": "あおさ焼きおにぎり",
+        "en": "Grilled seaweed rice ball",
+        "price_yen": 650,
+        "section": "Sides",
+        "photo": "https://www.kinosuke.co.jp/assets/images/menu/rice01.jpg",
+        "photo_source": "https://www.kinosuke.co.jp/dinner.html"
+      },
+      {
+        "ja": "アジフライ",
+        "en": "Fried horse mackerel",
+        "price_yen": 850,
+        "section": "Sides",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "天ぷら 季節の野菜盛り",
+        "en": "Seasonal vegetable tempura",
+        "price_yen": 980,
+        "section": "Sides",
+        "photo": "https://www.kinosuke.co.jp/assets/images/menu/age02.jpg",
+        "photo_source": "https://www.kinosuke.co.jp/dinner.html"
+      }
+    ]
+  },
+  "renoir-yumoto": {
+    "name": "Renoir · Hakone-Yumoto",
+    "source": "https://www.ginza-renoir.co.jp/renoir/limited/",
+    "checked": "2026-12-20",
+    "items": [
+      {
+        "ja": "ベーコンダブルチーズトースト",
+        "en": "Bacon double cheese toast (add to drink, 30 available)",
+        "price_yen": 390,
+        "section": "Weekend breakfast · 8 am–noon",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "ルノアールブレンド",
+        "en": "Renoir blend · hot",
+        "price_yen": 870,
+        "section": "Coffee",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "アメリカンコーヒー",
+        "en": "American coffee · hot",
+        "price_yen": 870,
+        "section": "Coffee",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "ドリップアイスコーヒー",
+        "en": "Iced drip coffee",
+        "price_yen": 900,
+        "section": "Coffee",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "カフェ・オーレ（Hot）",
+        "en": "Hot café au lait",
+        "price_yen": 1000,
+        "section": "Coffee",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "カフェ・オーレ（Iced）",
+        "en": "Iced café au lait",
+        "price_yen": 1010,
+        "section": "Coffee",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "トースト",
+        "en": "Toast (add to drink)",
+        "price_yen": 650,
+        "section": "With a drink",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "ダブルチーズケーキ ～ブルーベリーソース添え～",
+        "en": "Double cheesecake with blueberry sauce",
+        "price_yen": 880,
+        "section": "With a drink",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "マンゴークリームあんみつパフェ",
+        "en": "Mango cream anmitsu parfait",
+        "price_yen": 1220,
+        "section": "Hakone specials",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "抹茶クリームあんみつパフェ",
+        "en": "Matcha cream anmitsu parfait",
+        "price_yen": 1220,
+        "section": "Hakone specials",
+        "photo": null,
+        "photo_source": null,
+        "elly": "no",
+        "ellyReason": "Matcha"
+      }
+    ]
+  },
+  "bakery-table-hakone": {
+    "name": "Bakery & Table · 2F café",
+    "source": "https://www.bthjapan.com/pdf/hakone/2f-cafe-menu261211.pdf",
+    "checked": "2026-12-20",
+    "items": [
+      {
+        "ja": "カニと野菜のビスクスープ",
+        "en": "Crab & vegetable bisque",
+        "price_yen": 840,
+        "section": "Soup & cake",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "トリュフ入りきのこのポタージュ",
+        "en": "Mushroom soup with truffle",
+        "price_yen": 840,
+        "section": "Soup & cake",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "季節のケーキ",
+        "en": "Seasonal cake",
+        "price_yen": 770,
+        "section": "Soup & cake",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "コーヒー",
+        "en": "Coffee",
+        "price_yen": 690,
+        "section": "Coffee",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "アメリカーノ",
+        "en": "Americano",
+        "price_yen": 690,
+        "section": "Coffee",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "カプチーノ",
+        "en": "Cappuccino",
+        "price_yen": 790,
+        "section": "Coffee",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "カフェラテ",
+        "en": "Café latte",
+        "price_yen": 790,
+        "section": "Coffee",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "エスプレッソ シングル",
+        "en": "Single espresso",
+        "price_yen": 490,
+        "section": "Coffee",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "芦ノ湖フロート",
+        "en": "Lake Ashi orange ginger ale float",
+        "price_yen": 890,
+        "section": "Other drinks",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "足柄茶",
+        "en": "Ashigara green tea",
+        "price_yen": 590,
+        "section": "Other drinks",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "抹茶ラテ",
+        "en": "Matcha latte",
+        "price_yen": 790,
+        "section": "Other drinks",
+        "photo": null,
+        "photo_source": null,
+        "elly": "no",
+        "ellyReason": "Matcha"
+      },
+      {
+        "ja": "アップル100％ジュース",
+        "en": "100% apple juice",
+        "price_yen": 590,
+        "section": "Other drinks",
+        "photo": null,
+        "photo_source": null
+      }
+    ]
+  },
+  "amasake-hakone": {
+    "name": "Amazake Chaya",
+    "source": "https://amasake-chaya.com/",
+    "checked": "2026-12-20",
+    "items": [
+      {
+        "ja": "甘酒",
+        "en": "Nonalcoholic rice koji drink",
+        "price_yen": 500,
+        "section": "Drinks",
+        "photo": "https://amasake-chaya.com/img/item_01.jpg",
+        "photo_source": "https://amasake-chaya.com/"
+      },
+      {
+        "ja": "しそジュース",
+        "en": "Red shiso juice",
+        "price_yen": 500,
+        "section": "Drinks",
+        "photo": "https://amasake-chaya.com/img/item_06.jpg",
+        "photo_source": "https://amasake-chaya.com/"
+      },
+      {
+        "ja": "冷たい抹茶",
+        "en": "Iced matcha with shiso jelly",
+        "price_yen": 500,
+        "section": "Drinks",
+        "photo": "https://amasake-chaya.com/img/item_05.jpg",
+        "photo_source": "https://amasake-chaya.com/",
+        "elly": "no",
+        "ellyReason": "Matcha"
+      },
+      {
+        "ja": "力餅",
+        "en": "Charcoal-grilled mochi (2)",
+        "price_yen": 600,
+        "section": "Snacks",
+        "photo": "https://amasake-chaya.com/img/item_02.jpg",
+        "photo_source": "https://amasake-chaya.com/"
+      },
+      {
+        "ja": "味噌おでん",
+        "en": "Konjac balls with miso & sesame (5)",
+        "price_yen": 500,
+        "section": "Snacks",
+        "photo": "https://amasake-chaya.com/img/item_03.jpg",
+        "photo_source": "https://amasake-chaya.com/"
+      },
+      {
+        "ja": "ところ天",
+        "en": "Agar jelly noodles with wasabi",
+        "price_yen": 600,
+        "section": "Snacks",
+        "photo": "https://amasake-chaya.com/img/item_04.jpg",
+        "photo_source": "https://amasake-chaya.com/"
+      }
+    ]
+  },
+  "owakudani-kurotamago": {
+    "name": "Owakudani · Kurotamago",
+    "source": "https://owakudani.com/",
+    "checked": "2026-12-20",
+    "items": [
+      {
+        "ja": "黒たまご（4個入り）",
+        "en": "Black boiled eggs (4)",
+        "price_yen": 500,
+        "section": "Hot spring snack",
+        "photo": "https://owakudani.com/wp/wp-content/themes/owakudani/images/top/slide_1.jpg",
+        "photo_source": "https://owakudani.com/",
+        "elly": "no",
+        "ellyReason": "Boiled egg"
+      }
+    ]
+  },
+  "kaboku-kyoto": {
+    "name": "Ippodo · Kaboku tearoom",
+    "source": "https://cdn.shopify.com/s/files/1/0525/9958/7002/files/kabokutearoom_menu_20261001.pdf?v=1790790032",
+    "checked": "2026-12-20",
+    "items": [
+      {
+        "ja": "濃茶 雲門の昔",
+        "en": "Ummon thick matcha",
+        "price_yen": 2860,
+        "section": "Matcha",
+        "photo": null,
+        "photo_source": null,
+        "elly": "no",
+        "ellyReason": "Matcha"
+      },
+      {
+        "ja": "濃茶 閑坐",
+        "en": "Kanza thick matcha",
+        "price_yen": 3960,
+        "section": "Matcha",
+        "photo": null,
+        "photo_source": null,
+        "elly": "no",
+        "ellyReason": "Matcha"
+      },
+      {
+        "ja": "薄茶 京極の昔",
+        "en": "Kyogoku thin matcha",
+        "price_yen": 1980,
+        "section": "Matcha",
+        "photo": null,
+        "photo_source": null,
+        "elly": "no",
+        "ellyReason": "Matcha"
+      },
+      {
+        "ja": "薄茶 幾世の昔",
+        "en": "Ikuyo thin matcha",
+        "price_yen": 1540,
+        "section": "Matcha",
+        "photo": null,
+        "photo_source": null,
+        "elly": "no",
+        "ellyReason": "Matcha"
+      },
+      {
+        "ja": "抹茶ソイラテ（幾世の昔）",
+        "en": "Ikuyo matcha soy latte",
+        "price_yen": 1650,
+        "section": "Matcha",
+        "photo": null,
+        "photo_source": null,
+        "elly": "no",
+        "ellyReason": "Matcha"
+      },
+      {
+        "ja": "玉露 天下一",
+        "en": "Tenka-ichi gyokuro",
+        "price_yen": 3190,
+        "section": "Teapot",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "玉露 甘露",
+        "en": "Kanro gyokuro",
+        "price_yen": 2530,
+        "section": "Teapot",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "特撰煎茶",
+        "en": "Premium sencha",
+        "price_yen": 2090,
+        "section": "Teapot",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "煎茶 芳泉",
+        "en": "Hosen sencha",
+        "price_yen": 1650,
+        "section": "Teapot",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "ほうじ茶",
+        "en": "Roasted green tea",
+        "price_yen": 1650,
+        "section": "Teapot",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "むぎ茶",
+        "en": "Barley tea",
+        "price_yen": 1430,
+        "section": "Teapot",
+        "photo": null,
+        "photo_source": null
+      },
+      {
+        "ja": "一華開五葉",
+        "en": "Five Petals tea course",
+        "price_yen": 8800,
+        "section": "Tasting",
+        "photo": null,
+        "photo_source": null,
+        "elly": "no",
+        "ellyReason": "Includes Ummon and Ikuyo matcha"
+      }
+    ],
+    "note": "Tea includes a sweet"
+  }
+}

@@ -29,7 +29,7 @@
     return seg('Optional stops in the days', 'optView', M.pref('optView'), [['fold', 'Folded'], ['show', 'Shown'], ['hide', 'Hidden']]) +
       seg('Stops I skipped', 'skipView', M.pref('skipView'), [['fold', 'Folded'], ['hide', 'Hidden']]) +
       seg('Optional pins on the map', 'mapOpt', LS.get('mapOpt', false) ? 'on' : 'off', [['off', 'Hidden'], ['on', 'Shown']]) +
-      seg('“Updated” tags', 'hideUpd', M.pref('hideUpd') ? 'hide' : 'show', [['show', 'Show'], ['hide', 'Hide']]) +
+      
       seg('On split days, show', 'party', N.partyPick(), [['all', 'Both'], ['elly', 'Elly + Madi'], ['nic', 'Nic']]) +
       seg('Appearance', 'theme', theme, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']]);
   };
@@ -47,7 +47,7 @@
       }).join('') + '</div>';
     }).join('') + '<button type="button" class="ctl-btn ctl-quiet" data-act="clearmarks">Clear all marks</button>';
     var nk = Object.keys(notes).sort(function (a, b) { return parseInt(a, 10) - parseInt(b, 10); });
-    if (nk.length) h += '<h3 class="ctl-sub">' + ic('📝') + 'My notes</h3>' + nk.map(function (k) {
+    if (nk.length) h += '<h3 class="ctl-sub">' + ic('note') + 'My notes</h3>' + nk.map(function (k) {
       var i = k.indexOf('|'), d = +k.slice(0, i), name = k.slice(i + 1), uid = stopRef(d, name);
       return '<a class="ctl-note" href="#d' + d + '"' + (uid ? ' data-jump="' + esc(uid) + '"' : '') + '><span class="ctl-nk">' + esc(dayLabelOf(d)) + ' · ' + esc(name) + '</span><span class="ctl-nv">' + esc(notes[k]) + '</span></a>';
     }).join('');
@@ -59,7 +59,7 @@
       var where = a.day ? dayLabelOf(a.day) + (a.stop ? ' · ' + a.stop : '') : 'General';
       return '<li><div><p class="ctl-ak">' + esc(where) + '</p><p class="ctl-av">' + esc(a.text) + '</p></div><button type="button" class="ctl-x" data-act="dropask" data-id="' + esc(a.id) + '" aria-label="Delete request">Delete</button></li>';
     }).join('') + '</ol>' : '<p class="ctl-empty">No requests yet. Use ••• on a stop, or write one here.</p>';
-    h += '<label class="ctl-lab" for="ask-new">New request</label><textarea id="ask-new" class="ctl-ta" rows="2" placeholder="e.g. Move Shibuya Sky to Tuesday evening"></textarea>' +
+    h += '<label class="ctl-lab" for="ask-new">New request</label><textarea id="ask-new" class="ctl-ta" rows="2" placeholder="Move a stop to Tuesday evening"></textarea>' +
       '<div class="ctl-btns"><button type="button" class="ctl-btn" data-act="addask">Save request</button>' +
       (list.length ? '<button type="button" class="ctl-btn ctl-go" data-act="copyasks">Copy all for Claude</button>' : '') + '</div>';
     if (list.length) h += '<p class="ctl-fine">Paste it to Claude. Once a change is in the plan, delete the request here.</p>';
@@ -67,25 +67,32 @@
   }
   K.mineHTML = function () {
     var nm = Object.keys(M.marks()).length, na = M.asks().length;
-    return '<header class="p-hero"><h1 class="p-title">My controls</h1><p class="p-sub">Everything here is saved on this phone only. The family’s plan changes only when Claude applies a request you approved.</p></header>' +
+    return '<header class="p-hero"><h1 class="p-title">Settings</h1></header>' +
       '<section class="ctl-sec" id="ctl-set"><h2 class="ctl-h">Display</h2>' + K.settingsHTML() + '</section>' +
       '<section class="ctl-sec" id="ctl-asks"><h2 class="ctl-h">Change requests' + (na ? ' <span class="ctl-n">' + na + '</span>' : '') + '</h2>' + asksHTML() + '</section>' +
       '<section class="ctl-sec" id="ctl-marks"><h2 class="ctl-h">Done and skipped' + (nm ? ' <span class="ctl-n">' + nm + '</span>' : '') + '</h2>' +
-      '<p class="ctl-fine">A skipped stop leaves Now and Next on this phone. Push alerts come from the server and still arrive.</p>' + marksHTML() + '</section>' +
-      '<section class="ctl-sec" id="ctl-bak"><h2 class="ctl-h">Backup</h2><p class="ctl-fine">Marks, notes, requests, settings, checklist ticks and food ratings. Copy it to Notes before you switch phones.</p>' +
+      marksHTML() + '</section>' +
+      '<section class="ctl-sec" id="ctl-legend"><h2 class="ctl-h">Legend</h2><ul class="legend">' + V.TYPES.map(function (t) {
+        return '<li><span class="lg-sw lg-' + t[0] + '" aria-hidden="true"></span><span class="lg-t"><b>' + esc(t[1]) + '</b><span>' + esc(t[2]) + '</span></span></li>';
+      }).join('') + '</ul></section>' +
+      '<section class="ctl-sec" id="ctl-bak"><h2 class="ctl-h">Backup</h2><p class="ctl-fine">Marks, notes, requests, settings, ticks and ratings on this phone.</p>' +
       '<div class="ctl-btns"><button type="button" class="ctl-btn" data-act="backup">Copy backup</button></div>' +
       '<label class="ctl-lab" for="bak-in">Restore from a backup</label><textarea id="bak-in" class="ctl-ta" rows="2" placeholder="Paste a backup here"></textarea>' +
-      '<div class="ctl-btns"><button type="button" class="ctl-btn" data-act="restore">Restore</button></div></section>';
+      '<div class="ctl-btns"><button type="button" class="ctl-btn" data-act="restore">Restore</button></div></section>' +
+      // What changed, Watch list and Sources live here now (docs/DESIGN-RULES.md rule 5), one row each
+      '<section class="ctl-sec" id="ctl-plan"><h2 class="ctl-h">The plan</h2><nav class="more-l" aria-label="Plan pages">' +
+      [['#changes', 'What changed'], ['#watch', 'Watch list'], ['#sources', 'Sources']].map(function (r) {
+        return '<a class="row-link more-r" href="' + r[0] + '"><span class="more-t">' + r[1] + '</span><span class="chev" aria-hidden="true">›</span></a>'; }).join('') + '</nav></section>';
   };
 
   /* ---------------- What changed (#changes) ---------------- */
   var KIND = { fix: 'Fixed', add: 'Added', cut: 'Cut', move: 'Moved', opt: 'Optional', meal: 'Meal' };
   K.changes = function () {
     var uidOf = {}; // override id → the stop it tagged (first one)
-    P.days.forEach(function (d) { (P.flat[d] || []).forEach(function (it) { (it._upd || []).forEach(function (u) { if (u.id && !uidOf[u.id]) uidOf[u.id] = { uid: it._uid, name: it.name || '' }; }); }); });
+    P.days.forEach(function (d) { (P.flat[d] || []).forEach(function (it) { (it._upd || []).forEach(function (u) { if (!it.moved && u.id && !uidOf[u.id]) uidOf[u.id] = { uid: it._uid, name: it.name || '' }; }); }); });
     var out = [], seen = {};
     function push(kind, x, title) {
-      var day = x.day, k = kind + '|' + x.date + '|' + day + '|' + String(x.reason || x.id).slice(0, 80); // one change = one reason, however many edits
+      var day = x.day, k = kind + '|' + x.date + '|' + day + '|' + (title || (uidOf[x.id] || {}).uid || x.stop || ''); // one row per destination, date and change type
       var hit = uidOf[x.id] || null, panel = typeof day === 'string' ? P.panel(day) : null;
       if (seen[k]) { var o = seen[k]; o.n++; if (!o.uid && hit) { o.uid = hit.uid; if (!title && hit.name && !o.titled) o.title = hit.name; } return; }
       var e = { kind: kind, date: x.date || '', day: day, title: title || (hit && hit.name) || x.stop || (panel ? panel.title : ''), titled: !!(title || (hit && hit.name) || x.stop), reason: x.reason || '', uid: hit ? hit.uid : (typeof day === 'number' && x.stop ? stopRef(day, x.stop) : ''), n: 1 };
@@ -108,7 +115,7 @@
     var dayOpts = '<button type="button" data-act="chgday" data-v="all" aria-pressed="' + (st.day === 'all') + '">All</button>' +
       P.days.map(function (d) { var n = all.filter(function (e) { return e.day === d; }).length; return n ? '<button type="button" data-act="chgday" data-v="' + d + '" aria-pressed="' + (String(st.day) === String(d)) + '">' + d + '</button>' : ''; }).join('') +
       '<button type="button" data-act="chgday" data-v="panels" aria-pressed="' + (st.day === 'panels') + '">Lists</button>';
-    var h = '<header class="p-hero"><h1 class="p-title">What changed</h1><p class="p-sub">' + all.length + ' changes to the planner since it was written. Tap one to see it in place.</p></header>' +
+    var h = '<header class="p-hero"><h1 class="p-title">What changed</h1><p class="p-sub">' + all.length + ' changes</p></header>' +
       '<div class="ctl-bar"><div class="seg" role="group" aria-label="Sort">' +
       [['new', 'Newest'], ['old', 'Oldest'], ['day', 'By day']].map(function (o) { return '<button type="button" data-act="chgsort" data-v="' + o[0] + '" aria-pressed="' + (st.sort === o[0]) + '">' + o[1] + '</button>'; }).join('') +
       '</div><div class="chips" role="group" aria-label="Which day">' + dayOpts + '</div></div>';
@@ -120,8 +127,8 @@
       var sub = st.sort === 'day' ? fmtDate(e.date) : where;
       return hh + '<li><a class="chg" href="' + esc(href) + '"' + (e.uid ? ' data-jump="' + esc(e.uid) + '"' : '') + '>' +
         '<span class="chg-top"><span class="chg-k chg-' + e.kind + '">' + KIND[e.kind] + '</span><span class="chg-w">' + esc(sub) + '</span>' + (e.n > 1 ? '<span class="chg-n">' + e.n + ' edits</span>' : '') + '</span>' +
-        (e.title ? '<span class="chg-t">' + esc(e.title) + '</span>' : '') +
-        (e.reason ? '<span class="chg-r">' + esc(e.reason) + '</span>' : '') + '</a></li>';
+        '<span class="chg-t">' + esc(e.title || (P.day(e.day) || {}).eyebrow || where) + '</span>' +
+        '</a></li>';
     }).join('') + '</ul>' + (list.length ? '' : '<p class="ctl-empty">No changes for this day.</p>');
     return h;
   };
@@ -131,7 +138,7 @@
     var day = s._day, mk = M.mark(day, s.name), note = M.note(day, s.name);
     var asks = M.asks().filter(function (a) { return a.day === day && a.stop === s.name; });
     var btn = function (v, label) { return '<button type="button" data-act="mark" data-v="' + v + '" aria-pressed="' + ((mk || '') === v) + '">' + label + '</button>'; };
-    return '<p class="ctl-where">' + esc(dayLabelOf(day)) + (s.time ? ' · ' + esc(s.time) : '') + (s.status ? ' · ' + esc(s.status.text) : '') + '</p>' +
+    return '<p class="ctl-where">' + esc(dayLabelOf(day)) + (s.time ? ' · ' + esc(s.time) : '') + (s.status ? ' · ' + esc([T.reading.status(s).word, T.reading.status(s).rest].filter(Boolean).join(' · ')) : '') + '</p>' +
       '<div class="seg seg-big" role="group" aria-label="Mark this stop">' + btn('', 'Planned') + btn('done', '✓ Done') + btn('skip', 'Skip') + '</div>' +
       (s.status && s.status.kind === 'booked' ? '<p class="ctl-fine">This one is booked. Skipping it here doesn’t cancel anything.</p>' : '') +
       '<label class="ctl-lab" for="note-in">My note</label><textarea id="note-in" class="ctl-ta" rows="3" placeholder="Only on this phone">' + esc(note) + '</textarea>' +
@@ -139,7 +146,7 @@
       '<label class="ctl-lab" for="ask-in">Ask Claude to change it</label><textarea id="ask-in" class="ctl-ta" rows="2" placeholder="e.g. Move it to the afternoon, or cut it"></textarea>' +
       '<div class="ctl-btns"><button type="button" class="ctl-btn" data-act="addask" data-day="' + day + '" data-name="' + esc(s.name) + '">Save request</button><a class="ctl-btn ctl-quiet" href="#mine" data-jump="ctl-asks">All requests</a></div>' +
       (asks.length ? '<ul class="ctl-mini">' + asks.map(function (a) { return '<li>' + esc(a.text) + '</li>'; }).join('') + '</ul>' : '') +
-      '<p class="ctl-fine">Marks and notes stay on this phone. Requests go to Claude when you copy them from My controls.</p>';
+      '<p class="ctl-fine">Marks and notes stay on this phone. Requests go to Claude when you copy them from Settings.</p>';
   };
 
   /* ---------------- search ---------------- */
@@ -170,7 +177,7 @@
     index().forEach(function (e) {
       var note = notes[e.day + '|' + e.name] || '', score = 0, where = '';
       if (e.name.toLowerCase().indexOf(q) >= 0) score = 3;
-      else if (note.toLowerCase().indexOf(q) >= 0) { score = 2; where = '📝 ' + snippet(note, q); }
+      else if (note.toLowerCase().indexOf(q) >= 0) { score = 2; where = ic('note') + snippet(note, q); }
       else if (e.body.toLowerCase().indexOf(q) >= 0) { score = 1; where = snippet(e.body, q); }
       if (score) hits.push({ e: e, score: score, where: where });
     });

@@ -97,10 +97,10 @@
   };
   /* p = {lat,lng} (verified coordinates) or {q} (name + address). Apple Maps (opens the Maps app from Safari and the
      home-screen app) on Apple devices, Google Maps elsewhere; transit directions from wherever you are. */
-  N.dirURL = function (p) {
+  N.dirURL = function (p, walking) {
     var dest = p.lat != null ? p.lat.toFixed(6) + ',' + p.lng.toFixed(6) : encodeURIComponent(p.q);
-    return T.IS_APPLE ? 'https://maps.apple.com/?daddr=' + dest + '&dirflg=r'
-      : 'https://www.google.com/maps/dir/?api=1&destination=' + dest + '&travelmode=transit';
+    return T.IS_APPLE ? 'https://maps.apple.com/?daddr=' + dest + (walking ? '&dirflg=w' : '&dirflg=r')
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + dest + (walking ? '&travelmode=walking' : '&travelmode=transit');
   };
   function km(a, b) {
     var R_ = 6371, r = Math.PI / 180, dLa = (b.lat - a.lat) * r, dLo = (b.lng - a.lng) * r;
@@ -125,13 +125,12 @@
     if (now() < leaveAt - 60 * 60000) return null;
     return { km: d, est: est, walk: walk, from: from, go: left < est + L.extraBufferMin && left > -5, soon: leaveAt - now() < 30 * 60000, leaveAt: leaveAt };
   };
-  /* Which stop Navigate points at: next (today), else the next one with a destination, else now, else later today. */
+  /* Which stop Navigate points at: next (today), else now, else later today. It never skips past the Next stop:
+     when Next has no map pin or address (a lunch still to be picked), a later stop would contradict the Next row. */
   N.navPick = function (st) {
     if (st.phase !== 'trip' || st.flying) return null;
     var today = N.nextToday(st);
     if (today && navTarget(st.next.stop)) return { s: st.next, k: 'Next · ' + T.until(st.next.t) };
-    var up = today ? timed(st.day).filter(function (x) { return x.t > st.next.t && navTarget(x.stop); })[0] : null;
-    if (up) return { s: up, k: 'Then · ' + T.until(up.t) };
     if (st.cur && navTarget(st.cur.stop)) return { s: st.cur, k: 'Now' };
     var l = (st.later || []).filter(function (x) { return navTarget(x.stop); })[0];
     return l ? { s: l, k: 'Later today' } : null;
@@ -139,12 +138,12 @@
 
   /* ---------------- booking windows from the planner (verbatim) ---------------- */
   N.deadlines = function (n) {
-    var bk = (P.panel('bookings') || { parts: [] }).parts.filter(function (p) { return p.kind === 'booking' && p.sortDate; });
+    var bk = (P.panel('bookings') || { parts: [] }).parts.filter(function (p) { return p.kind === 'booking' && p.sortDate && !/^(Booked\b|Cut\b|Optional walk-in\b)|\bbooked ·/i.test(p.when); });
     var t = now(), done = LS.get('bk', {});
     // Keep a window on screen for 24 h after it opens (that's exactly when it matters), marked "Open now".
     // Date-only entries start at local midnight of that date (JST if the planner says JST, else Pacific).
     return bk.map(function (b) {
-      var sd = b.sortDate, ms = Date.parse(sd.length === 10 ? sd + (/JST/.test(b.when || '') ? 'T00:00:00+09:00' : 'T00:00:00-08:00') : sd);
+      var sd = b.sortDate, ms = Date.parse(sd.length === 10 ? sd + (/JST|at check-in/i.test(b.when || '') ? 'T00:00:00+09:00' : 'T00:00:00-08:00') : sd);
       return { b: b, ms: ms, open: ms <= t };
     }).filter(function (x) { return x.ms + 864e5 > t && !done[x.b.key]; }).sort(function (a, b) { return a.ms - b.ms; }).slice(0, n);
   };

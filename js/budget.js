@@ -10,7 +10,7 @@
   function CFGB() { return (T.CFG && T.CFG.budget) || {}; }
   var key = B.key = function (day, name) { return day + '|' + name; };
 
-  /* ---------------- taps: jp27.visits = { "12|ASSORT Tokyo": {a: ms, l: ms} } ---------------- */
+  /* ---------------- taps: jp27.visits = { "day|stop": {a: ms, l: ms} } ---------------- */
   B.visits = function () { return LS.get('visits', {}); };
   B.checkIn = function (day, name, what) {
     var v = B.visits(), k = key(day, name), t = now();
