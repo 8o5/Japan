@@ -56,6 +56,7 @@ window.APP_CONFIG = {
       '10|Din Tai Fung Ikebukuro (Tobu 13F)': [29, 'train'] /* est.: the Nakano → Ikebukuro figure, was Animate's (optional since 15 Dec) */,
       '11|Sit-down lunch · Solamachi restaurant floors': [55, 'train'] /* the 7 Dec Harajuku → Solamachi figure, was SNOOPY TOWN's */,
       '11|SNOOPY TOWN Solamachi': [3, 'walk'] /* est.: planner's 3 min walk, now from CAPPINESS */,
+      '14|Elly’s pedicure · Hudson Studio': [20, 'walk'] /* est.: OSM foot route from Azabudai Hills, 1.5 km */,
       '12|Sit-down lunch · Aoyama (Elly + Madi)': [5, 'walk'] /* est.: a place near the salon */, '12|Brandy Melville': [10, 'walk'] /* est.: Aoyama → east Harajuku, ~0.5 km */,
       '12|HOUSEKIHIROBA': [11, 'train'], '12|LOOPWHEELER': [16, 'walk'], '12|Uniqlo Shinjuku West Exit': [17, 'train'],
       '13|Snoopy Museum Tokyo': [64, 'train'], '13|Shibuya Sky': [44, 'train'], '13|mipig cafe Harajuku': [9, 'train'],
