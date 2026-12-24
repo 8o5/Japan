@@ -71,7 +71,8 @@ for (const link of document.querySelectorAll('link[rel=preload][as=fetch]')) {
 <div class="layout">
   <aside class="rail" id="rail" aria-label="Trip days"></aside>
   <main id="main" tabindex="-1">
-    <div class="skel" id="loading-plan" aria-label="Loading the plan" role="status"><span></span><span></span><span></span><span></span></div>
+    <div class="skel" id="loading-plan" aria-label="Loading the plan" role="status"><span class="sk"></span><span class="sk"></span><span class="sk"></span><span class="sk"></span></div>
+    <script>if (/^#map(?:-|$)/.test(location.hash)) document.getElementById('loading-plan').className = 'sk sk-map'</script>
     <div class="now-m" id="now-m"></div>
     <div id="view" class="view"></div>
   </main>
@@ -121,14 +122,6 @@ for (const link of document.querySelectorAll('link[rel=preload][as=fetch]')) {
     <div class="grab" aria-hidden="true"></div>
     <div class="sheet-h"><h2 id="menu-h">Menu</h2><button type="button" class="iconbtn x" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
     <div id="menu-b"></div>
-  </div>
-</dialog>
-
-<dialog class="sheet" id="dishsheet" aria-labelledby="dish-h">
-  <div class="sheet-in">
-    <div class="grab" aria-hidden="true"></div>
-    <div class="sheet-h"><h2 id="dish-h">Photo</h2><button type="button" class="iconbtn x" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
-    <div id="dish-b"></div>
   </div>
 </dialog>
 

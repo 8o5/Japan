@@ -38,7 +38,7 @@
     Object.keys(all).forEach(function (k) { var i = k.indexOf('|'), d = +k.slice(0, i); (byDay[d] = byDay[d] || []).push({ name: k.slice(i + 1), s: all[k].s }); });
     var days = Object.keys(byDay).map(Number).sort(function (a, b) { return a - b; });
     var h = '';
-    if (!days.length) h += '<p class="ctl-empty">Nothing marked yet. Tap ••• on any stop to mark it done or skipped.</p>';
+    if (!days.length) h += '<p class="ctl-empty">No stops marked.</p>';
     else h += days.map(function (d) {
       return '<div class="ctl-grp"><p class="ctl-gk">' + esc(dayLabelOf(d)) + '</p>' + byDay[d].map(function (x) {
         var uid = stopRef(d, x.name);
@@ -58,7 +58,7 @@
     var h = list.length ? '<ol class="ctl-asks">' + list.map(function (a) {
       var where = a.day ? dayLabelOf(a.day) + (a.stop ? ' · ' + a.stop : '') : 'General';
       return '<li><div><p class="ctl-ak">' + esc(where) + '</p><p class="ctl-av">' + esc(a.text) + '</p></div><button type="button" class="ctl-x" data-act="dropask" data-id="' + esc(a.id) + '" aria-label="Delete request">Delete</button></li>';
-    }).join('') + '</ol>' : '<p class="ctl-empty">No requests yet. Use ••• on a stop, or write one here.</p>';
+    }).join('') + '</ol>' : '<p class="ctl-empty">No requests.</p>';
     h += '<label class="ctl-lab" for="ask-new">New request</label><textarea id="ask-new" class="ctl-ta" rows="2" placeholder="Move a stop to Tuesday evening"></textarea>' +
       '<div class="ctl-btns"><button type="button" class="ctl-btn" data-act="addask">Save request</button>' +
       (list.length ? '<button type="button" class="ctl-btn ctl-go" data-act="copyasks">Copy all for Claude</button>' : '') + '</div>';
@@ -73,7 +73,7 @@
       '<section class="ctl-sec" id="ctl-marks"><h2 class="ctl-h">Done and skipped' + (nm ? ' <span class="ctl-n">' + nm + '</span>' : '') + '</h2>' +
       marksHTML() + '</section>' +
       '<section class="ctl-sec" id="ctl-legend"><h2 class="ctl-h">Legend</h2><ul class="legend">' + V.TYPES.map(function (t) {
-        return '<li><span class="lg-sw lg-' + t[0] + '" aria-hidden="true"></span><span class="lg-t"><b>' + esc(t[1]) + '</b><span>' + esc(t[2]) + '</span></span></li>';
+        return '<li><span class="lg-sw lg-' + t[0] + '" aria-hidden="true">' + (t[0] === 'food' ? T.svgI('food') : '') + '</span><span class="lg-t"><b>' + esc(t[1]) + '</b><span>' + esc(t[2]) + '</span></span></li>';
       }).join('') + '</ul></section>' +
       '<section class="ctl-sec" id="ctl-bak"><h2 class="ctl-h">Backup</h2><p class="ctl-fine">Marks, notes, requests, settings, ticks and ratings on this phone.</p>' +
       '<div class="ctl-btns"><button type="button" class="ctl-btn" data-act="backup">Copy backup</button></div>' +
@@ -115,7 +115,7 @@
     var dayOpts = '<button type="button" data-act="chgday" data-v="all" aria-pressed="' + (st.day === 'all') + '">All</button>' +
       P.days.map(function (d) { var n = all.filter(function (e) { return e.day === d; }).length; return n ? '<button type="button" data-act="chgday" data-v="' + d + '" aria-pressed="' + (String(st.day) === String(d)) + '">' + d + '</button>' : ''; }).join('') +
       '<button type="button" data-act="chgday" data-v="panels" aria-pressed="' + (st.day === 'panels') + '">Lists</button>';
-    var h = '<header class="p-hero"><h1 class="p-title">What changed</h1><p class="p-sub">' + all.length + ' changes</p></header>' +
+    var h = '<header class="p-hero"><h1 class="p-title">What changed</h1></header>' +
       '<div class="ctl-bar"><div class="seg" role="group" aria-label="Sort">' +
       [['new', 'Newest'], ['old', 'Oldest'], ['day', 'By day']].map(function (o) { return '<button type="button" data-act="chgsort" data-v="' + o[0] + '" aria-pressed="' + (st.sort === o[0]) + '">' + o[1] + '</button>'; }).join('') +
       '</div><div class="chips" role="group" aria-label="Which day">' + dayOpts + '</div></div>';
@@ -140,7 +140,7 @@
     var btn = function (v, label) { return '<button type="button" data-act="mark" data-v="' + v + '" aria-pressed="' + ((mk || '') === v) + '">' + label + '</button>'; };
     return '<p class="ctl-where">' + esc(dayLabelOf(day)) + (s.time ? ' · ' + esc(s.time) : '') + (s.status ? ' · ' + esc([T.reading.status(s).word, T.reading.status(s).rest].filter(Boolean).join(' · ')) : '') + '</p>' +
       '<div class="seg seg-big" role="group" aria-label="Mark this stop">' + btn('', 'Planned') + btn('done', '✓ Done') + btn('skip', 'Skip') + '</div>' +
-      (s.status && s.status.kind === 'booked' ? '<p class="ctl-fine">This one is booked. Skipping it here doesn’t cancel anything.</p>' : '') +
+      (s.status && s.status.kind === 'booked' ? '<p class="ctl-fine">Skipping won’t cancel the booking.</p>' : '') +
       '<label class="ctl-lab" for="note-in">My note</label><textarea id="note-in" class="ctl-ta" rows="3" placeholder="Only on this phone">' + esc(note) + '</textarea>' +
       '<div class="ctl-btns"><button type="button" class="ctl-btn" data-act="savenote">Save note</button></div>' +
       '<label class="ctl-lab" for="ask-in">Ask Claude to change it</label><textarea id="ask-in" class="ctl-ta" rows="2" placeholder="e.g. Move it to the afternoon, or cut it"></textarea>' +
@@ -172,7 +172,7 @@
   }
   K.searchResults = function (raw) {
     var q = String(raw || '').trim().toLowerCase();
-    if (q.length < 2) return '<p class="ctl-fine">Search every day’s stops, your own notes and booking refs.</p>';
+    if (q.length < 2) return '<p class="ctl-fine">Enter at least two characters.</p>';
     var notes = M.notes(), hits = [];
     index().forEach(function (e) {
       var note = notes[e.day + '|' + e.name] || '', score = 0, where = '';

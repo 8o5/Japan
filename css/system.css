@@ -40,8 +40,7 @@ a.nc-row:active,.nc-bags:active,.ov-days a:active{transform:none}
 .w-h .live,.nc-clock .live{box-shadow:none;animation:pulse 2.4s var(--ease-in-out) infinite}
 
 /* --- skeleton shimmer: eased, not linear (video 2) --- */
-.skel span,.sk{animation:shimmer 1.6s var(--ease-in-out) infinite}
-.sk{display:block;border-radius:var(--r-xs);background:linear-gradient(90deg,var(--canvas-2) 0,var(--line) 50%,var(--canvas-2) 100%);background-size:200% 100%}
+.sk{animation:shimmer 1.6s var(--ease-in-out) infinite;display:block;border-radius:var(--r-xs);background:linear-gradient(90deg,var(--canvas-2) 0,var(--line) 50%,var(--canvas-2) 100%);background-size:200% 100%}
 .wx-sk .wx-row{gap:14px}
 .wx-sk .sk-ic{width:40px;height:40px;border-radius:50%}
 .wx-sk .sk-t{width:84px;height:30px}

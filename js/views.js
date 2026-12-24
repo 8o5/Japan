@@ -133,7 +133,7 @@
   V.planBFor = function (day, name) { return (P.planB || []).filter(function (x) { return x.day === day && (!name || x['for'] === name); }); };
   V.planBHTML = function (day) {
     var items = V.planBFor(day); if (!items.length) return '';
-    var h = '<details class="dnotes planb" id="planb-' + day + '"><summary>' + ic('help') + 'Plan B · if something goes wrong <span class="pb-n">' + items.length + '</span></summary><div class="more-b">';
+    var h = '<details class="dnotes planb" id="planb-' + day + '"><summary>' + ic('help') + 'Plan B <span class="pb-n">' + items.length + '</span></summary><div class="more-b">';
     ['transit', 'closure', 'meal', 'weather'].forEach(function (k) {
       var l = items.filter(function (x) { return x.kind === k; }); if (!l.length) return;
       h += '<h3 class="inf-s">' + ic(PB_KIND[k][0]) + esc(PB_KIND[k][1]) + '</h3><ul class="pb-l">' + l.map(function (x) { return pbItemHTML(x, false); }).join('') + '</ul>';
@@ -153,7 +153,7 @@
     var list = N.deadlines(n);
     if (!list.length) return '';
     return '<section class="w" aria-label="Upcoming deadlines"><h2 class="w-h">' + esc(title || 'Coming up · booking windows') + '</h2><ul class="dl-list">' +
-      list.map(dlItemHTML).join('') + '</ul><div class="w-act"><a class="btn" href="#bookings">All bookings</a></div><p class="fine">Times as written in the planner (Pacific unless marked JST).</p></section>';
+      list.map(dlItemHTML).join('') + '</ul><div class="w-act"><a class="btn" href="#bookings">All bookings</a></div><p class="fine">Pacific time unless marked JST.</p></section>';
   };
 
   /* ---------------- day view ---------------- */
@@ -329,12 +329,17 @@
     }).join('');
   }
 
+  V.foodIcon = function (face) {
+    return face.type === 'food' || (face.type === 'booked' && face.food) ? '<span class="food-icon">' + svgI('food') + '</span>' : '';
+  };
   function stopHTML(s) {
     var b = P.brief(s), mk = myMark(s), booked = s.status && s.status.kind === 'booked';
-    var cls = (V.face(s).type === 'optional' ? 'alternative' : 'stop') + (mk ? ' is-' + mk : '');
+    var face = V.face(s);
+    var cls = (face.type === 'optional' ? 'alternative' : 'stop') + (mk ? ' is-' + mk : '');
     var action = R.cardAction(s), seat = seatOf(b), refs = booked ? R.cardRefs(s) : [];
     var nav = navHTML(s);
-    var h = '<article class="' + cls + '" aria-label="' + V.label(s) + '"><div class="s-top"><h3 class="s-name">' + esc(b.name || s.name) + '</h3>' + ctlBtn(s) + '</div>';
+    var h = '<article class="' + cls + '" aria-label="' + V.label(s) + '"><div class="s-top"><h3 class="s-name">' +
+      V.foodIcon(face) + esc(b.name || s.name) + '</h3>' + ctlBtn(s) + '</div>';
     if (action) h += '<p class="s-act">' + esc(action) + '</p>';
     /* one chip row: the seat, and the first ref when both fit on one line. Other refs, the entry method and long
        seat lists are in Details (V.infoHTML) */
@@ -359,7 +364,7 @@
       '<button type="button" class="row-main" data-act="info" data-k="' + esc(s._uid) + '" aria-haspopup="dialog" aria-label="' + V.label(s, 'Details') + '">' +
       '<span class="row-n">' + (time ? '<span class="when">' + esc(time) + '</span>' : '') + '<span class="row-name">' + esc(b.name || s.name) + '</span>' +
       (mk ? markPill(mk) : f.booked ? '<span class="s-booked">Booked</span>' : '') + '</span>' +
-      (action ? '<span class="row-a">' + esc(action) + '</span>' : '') + '</button>' +
+      (action ? '<span class="row-a">' + esc(action) + '</span>' : '') + CHEV + '</button>' +
       (icon && t ? '<a class="row-nav" href="' + esc(N.dirURL(t)) + '" target="_blank" rel="noopener" aria-label="Navigate to ' + esc(t.label || s.name) + '">' + svgI('nav') + '</a>' : '') +
       V.dietChip(s) + ctlBtn(s) + '</div>';
   }
@@ -398,7 +403,7 @@
   function optFoldHTML(s) {
     var name = P.brief(s).name || s.name;
     return '<div class="opt-row"><button type="button" class="opt-row-t" aria-label="' + V.label(s, 'Details') + '" data-act="info" data-k="' + esc(s._uid) + '" aria-haspopup="dialog">' +
-      '<span class="opt-row-n">' + esc(name) + '</span><span class="opt-row-w">Optional · Details</span></button>' + V.dietChip(s) + ctlBtn(s) + '</div>';
+      '<span class="opt-row-n">' + esc(name) + '</span><span class="opt-row-w">Optional</span>' + CHEV + '</button>' + V.dietChip(s) + ctlBtn(s) + '</div>';
   }
   V.openOptFold = function (el) {
     if (!el) return;

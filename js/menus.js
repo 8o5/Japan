@@ -34,9 +34,9 @@
       var name = esc(item.en);
       h += '<li class="menu-row">';
       if (item.photo) {
-        h += '<button type="button" class="menu-thumb" data-act="dish" aria-haspopup="dialog" aria-label="Enlarge photo of ' + name +
-          '"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="' + esc(item.photo) +
-          '" alt="' + name + '" onerror="this.parentNode.remove()"></button>';
+        h += '<button type="button" class="menu-thumb" data-act="dish" aria-expanded="false" aria-label="Photo of ' + name +
+          '">' + T.svgI('food') + '<img width="76" height="76" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="' + esc(item.photo) +
+          '" alt="' + name + '" onerror="this.parentNode.disabled=true;this.remove()"></button>';
       }
       h += '<div class="menu-item"><strong>' + name + '</strong><div lang="ja">' + esc(item.ja) + '</div>' +
         '<div class="menu-order"><b>¥' + item.price_yen.toLocaleString('en-US') + '</b>' +

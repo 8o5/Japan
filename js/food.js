@@ -279,7 +279,7 @@
     if (p.ellyNever) s -= 10;
     p.rated = p.foods.some(function (id) { return F.get('elly', id) !== null || F.get('nic', id) !== null; });
     p.score = s;
-    p.verdict = p.ellyNever ? 'Elly said never' : !p.rated ? 'Not rated yet' : s >= 4 ? 'Great match' : s >= 2 ? 'Good match' : s > 0 ? 'Could work' : 'Probably skip';
+    p.verdict = p.ellyNever ? 'Elly said never' : !p.rated ? '' : s >= 4 ? 'Great match' : s >= 2 ? 'Good match' : s > 0 ? 'Could work' : 'Probably skip';
     p.tone = p.ellyNever || (p.rated && s <= 0) ? 'no' : s >= 4 ? 'great' : s >= 2 ? 'good' : 'meh';
     return p;
   }
@@ -321,11 +321,11 @@
       '<span class="fr-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="fr-thumb" aria-hidden="true"></span></div>' +
       '<div class="fr-lbls">' + F.STOPS.map(function (l, i) { return '<button type="button" tabindex="-1" data-act="foodset" data-food="' + f.id + '" data-v="' + i + '"' + (v === i ? ' class="on"' : '') + '>' + l + '</button>'; }).join('') + '</div></div>';
   }
-  /* the photo sits over the SVG tile: if it can't load (offline, blocked), the img is removed and the card keeps its small tile */
   function photoHTML(f) {
-    var p = F.photo(f.id); if (!p) return '';
-    return '<figure class="fd-ph"><img src="' + esc(p.src) + '" alt="' + esc(f.en) + '" loading="lazy" decoding="async" width="500" height="333" onerror="this.parentNode.remove()">' +
-      '</figure>';
+    var p = F.photo(f.id), icon = T.svgI(f.tint === 't' ? 'cup' : 'food');
+    if (!p) return '<div class="fd-pic t-' + f.tint + '" aria-hidden="true">' + icon + '</div>';
+    return '<button type="button" class="menu-thumb fd-ph" data-act="dish" aria-expanded="false" aria-label="Photo of ' + esc(f.en) + '">' + icon +
+      '<img src="' + esc(p.src) + '" alt="' + esc(f.en) + '" loading="lazy" decoding="async" width="500" height="333" onerror="this.parentNode.disabled=true;this.remove()"></button>';
   }
   /* the licence asks for a credit: one link inside Details, to the file page that names the author and licence */
   function creditHTML(f) {
@@ -345,8 +345,7 @@
   function cardHTML(f, who, uses) {
     var v = F.get(who, f.id);
     return '<article class="fd-card' + (v === null ? '' : ' is-rated') + '" id="food-' + f.id + '">' +
-      photoHTML(f) +
-      '<div class="fd-top"><div class="fd-pic t-' + f.tint + '" aria-hidden="true">' + T.svgI(f.tint === 't' ? 'cup' : 'food') + '</div>' +
+      '<div class="fd-top">' + photoHTML(f) +
       '<div class="fd-txt"><h3 class="fd-n">' + esc(f.en) + ' <span class="fd-ja" lang="ja">' + esc(f.ja) + '</span></h3><p class="fd-d">' + esc(f.d) + '</p>' + V.ellyMark(f.r === 2 ? 'no' : f.r === 1 ? 'ask' : '', f.en, f.note) + '</div></div>' +
       '<div class="fd-state"><span class="fd-v">' + (v === null ? 'Not rated' : F.STOPS[v]) + '</span><button type="button" class="fd-clear" data-act="foodclear" data-food="' + f.id + '"' + (v === null ? ' hidden' : '') + '>Clear</button></div>' +
       sliderHTML(f, who, v) + cardMoreHTML(f, uses) + '</article>';
@@ -412,7 +411,7 @@
     var v = F.view(), counts = {};
     F.CATALOG.forEach(function (f) { counts[f.cat] = (counts[f.cat] || 0) + 1; });
     return '<div class="fd-tools">' +
-      '<label class="fd-q"><span class="sr">Search foods</span><input type="search" data-foodq enterkeyhint="search" autocomplete="off" placeholder="Search ' + F.CATALOG.length + ' foods · English or 日本語" value="' + esc(F.q) + '"></label>' +
+      '<label class="fd-q"><span class="sr">Search foods</span><input type="search" data-foodq enterkeyhint="search" autocomplete="off" placeholder="Search in English or 日本語" value="' + esc(F.q) + '"></label>' +
       '<div class="fd-sels">' + selectHTML('sort', 'Sort', F.SORTS, v.sort) + selectHTML('show', 'Show', F.SHOWS, v.show) + '</div>' +
       '<div class="fd-cats" role="group" aria-label="Type of food"><button type="button" data-act="foodcat" data-cat="" aria-pressed="' + !v.cat + '">All</button>' +
       F.CATS.map(function (c) { return '<button type="button" data-act="foodcat" data-cat="' + c[0] + '" aria-pressed="' + (v.cat === c[0]) + '">' + esc(c[1]) + ' <span class="muted">' + counts[c[0]] + '</span></button>'; }).join('') +
@@ -422,9 +421,9 @@
   F.listHTML = function () {
     var who = F.rater(), L = F.listed(who), v = F.view();
     var filtered = L.n !== F.CATALOG.length;
-    var h = '<p class="fd-count fine" aria-live="polite">' + (filtered ? 'Showing ' + L.n + ' of ' + F.CATALOG.length + ' foods' : F.CATALOG.length + ' foods') +
-      (filtered ? ' · <button type="button" class="linkish" data-act="foodreset">Show all</button>' : '') + '</p>';
-    if (!L.n) return h + '<p class="fd-empty">' + (v.show === 'unrated' && !F.q && !v.cat ? 'All rated. Nice.' : 'No foods match.') + '</p>';
+    var h = filtered ? '<p class="fd-count fine" aria-live="polite">' + L.n + ' of ' + F.CATALOG.length +
+      ' foods · <button type="button" class="linkish" data-act="foodreset">Show all</button></p>' : '';
+    if (!L.n) return h + '<p class="fd-empty">' + (v.show === 'unrated' && !F.q && !v.cat ? 'All foods rated.' : 'No foods match.') + '</p>';
     L.groups.forEach(function (g) {
       if (g.cat) h += '<h2 class="p-h fd-gh">' + esc(g.cat[1]) + ' <span class="muted">' + g.foods.length + '</span></h2>';
       h += '<div class="fd-list">' + g.foods.map(function (f) { return cardHTML(f, who, L.uses[f.id]); }).join('') + '</div>';
@@ -447,6 +446,7 @@
   function rateLine(id) {
     var f = BY_ID[id], e = F.get('elly', id), n = F.get('nic', id);
     var lab = 'Elly: ' + (e === null ? 'not rated' : F.STOPS[e]) + ' · Nic: ' + (n === null ? 'not rated' : F.STOPS[n]);
+    if (e === null && n === null) return '<p class="fd-rl"><span class="fd-rf">' + esc(f.en) + '</span></p>';
     return '<p class="fd-rl"><span class="fd-rf">' + esc(f.en) + '</span><span class="fd-rg" role="img" aria-label="' + esc(lab) + '" title="' + esc(lab) + '">' +
       '<span class="who-e">E</span><b class="g' + (e === null ? 'x' : e) + '">' + (e === null ? '–' : GLYPH[e]) + '</b>' +
       '<span class="who-n">N</span><b class="g' + (n === null ? 'x' : n) + '">' + (n === null ? '–' : GLYPH[n]) + '</b></span></p>';
@@ -484,7 +484,7 @@
       sub = x.where + (meal ? ' · ' + meal : '');
     }
     if (withDay) sub = (p.day ? P.dayLabel(P.day(p.day)) : 'Any day') + (sub ? ' · ' + sub : '');
-    var badges = p.kind === 'idea' ? '<span class="fd-badges"><span class="fd-idea">Idea, not in plan</span>' + (x.bib ? '<span class="fd-bib">Bib Gourmand</span>' : '') + '</span>' : '';
+    var badges = p.kind === 'idea' ? '<span class="fd-badges"><span class="fd-idea">Not in plan</span>' + (x.bib ? '<span class="fd-bib">Bib Gourmand</span>' : '') + '</span>' : '';
     return '<div class="fd-pk tone-' + p.tone + '"><div class="fd-pk-h"><div class="fd-pk-m">' + badges + name + (sub ? '<p class="fd-pk-s">' + esc(sub) + '</p>' : '') + '</div>' +
       (p.verdict ? '<span class="fd-verdict">' + esc(p.verdict) + '</span>' : '') + '</div>' +
       (p.foods.length ? rateLine(p.foods[0]) + cautionLine(p) : V.dietChip(p.stop)) +
@@ -494,7 +494,8 @@
   function coveredHTML(d) {
     var c = (P.picks.covered || {})[d]; if (!c) return '';
     var s = (P.stops[d] || []).filter(function (x) { return x.stop.name === c.stop; })[0]; if (!s) return '';
-    return '<p class="fd-cov">' + (c.meal === 'dinner' ? 'Dinner' : 'Lunch') + ': <a href="#d' + d + '" data-jump="' + s.uid + '">' + esc(s.stop.name) + '</a>' + (s.stop.time ? ' <span class="muted">· ' + esc(s.stop.time) + '</span>' : '') + '</p>';
+    return '<a class="fd-cov" href="#d' + d + '" data-jump="' + s.uid + '"><span>' + (c.meal === 'dinner' ? 'Dinner' : 'Lunch') + ': ' +
+      esc(s.stop.name) + (s.stop.time ? ' · ' + esc(s.stop.time) : '') + '</span><span aria-hidden="true">›</span></a>';
   }
   function picksHTML() {
     var v = F.view(), all = F.picks(), rated = F.count('elly') + F.count('nic');
@@ -503,7 +504,7 @@
     h += rated ? '<p class="fine fd-legend">♥ love · ✓ would try · ? maybe · ✕ never' + (ps.length !== all.length ? ' · showing ' + ps.length + ' of ' + all.length : '') + '</p>' : '';
     var byScore = function (a, b) { return b.score - a.score; };
     if (v.psort === 'best') {
-      if (!ps.length) return h + '<p class="fd-empty">Nothing to show.</p>';
+      if (!ps.length) return h + '<p class="fd-empty">No matching picks.</p>';
       return h + '<section class="fd-day">' + ps.slice().sort(byScore).map(function (p) { return pickHTML(p, true); }).join('') + '</section>';
     }
     var best = ps.filter(function (p) { return p.rated && p.score > 0; }).sort(byScore).slice(0, 4);

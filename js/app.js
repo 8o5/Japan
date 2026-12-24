@@ -104,9 +104,9 @@
       document.title = 'Map · ' + P.dayLabel(P.day(ROUTE.day)) + ' · ' + title;
       if (T.mapview) showMap(ROUTE.day);
       else {
-        v.innerHTML = '<div class="skel" role="status" aria-label="Loading the map"><span></span><span></span><span></span></div>';
+        v.innerHTML = '<div class="sk sk-map" role="status" aria-label="Loading the map"></div>';
         mapReady().then(function () { if (RT.route.view === 'map') showMap(RT.route.day); },
-          function () { if (RT.route.view === 'map') $('#view').innerHTML = '<p class="loading" role="alert">Map did not load. Open it again when online.</p>'; });
+          function () { if (RT.route.view === 'map') $('#view').innerHTML = '<p class="empty" role="alert">Map unavailable. Try again online.</p>'; });
       }
     } else if (ROUTE.view === 'trip') {
       v.innerHTML = V.tripHTML();
@@ -198,6 +198,12 @@
 
   /* ---------------- sheets (diet, You & alerts, weather): bottom sheets on phone, centred on desktop ---------------- */
   function showSheet(d) {
+    $$('dialog.sheet[open]').forEach(function (other) {
+      if (other === d) return;
+      if (other.id === 'mesheet') T.sheet.open = null;
+      other.close();
+    });
+    clearTimeout(d.closeTimer);
     d.classList.remove('closing');
     if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
   }
@@ -207,7 +213,7 @@
     if (reduceMotion) { d.close(); return; }
     d.classList.add('closing');
     d.style.animation = ''; d.style.transition = ''; // hand over from a drag to the close animation (starts where the finger left it)
-    setTimeout(function () { d.classList.remove('closing'); d.style.transform = ''; if (d.open) d.close(); }, 240);
+    d.closeTimer = setTimeout(function () { d.classList.remove('closing'); d.style.transform = ''; if (d.open) d.close(); }, 240);
   }
   /* #mesheet shows either "You & alerts" (kind 'me') or the weather list (kind 'wx') */
   function openInfo(kind) {
@@ -341,7 +347,8 @@
       var stop = V.stopByKey(a.dataset.k), sheet = $('#menusheet'), body = $('#menu-b');
       if (!T.menus.id(stop)) return;
       $('#menu-h').textContent = stop.name;
-      body.textContent = 'Loading menu…';
+      body.innerHTML = '<div role="status" aria-label="Loading menu">' +
+        '<div class="sk-dish"><span class="sk sk-thumb"></span><span class="menu-item"><span class="sk"></span><span class="sk"></span></span></div>'.repeat(4) + '</div>';
       showSheet(sheet);
       sheet.querySelector('.sheet-in').scrollTop = 0;
       T.menus.load().then(function () {
@@ -352,10 +359,9 @@
       }, function () { body.textContent = 'Menu unavailable'; });
     },
     dish: function (a) {
-      var img = a.querySelector('img');
-      $('#dish-h').textContent = img.alt;
-      $('#dish-b').innerHTML = '<img alt="' + esc(img.alt) + '" referrerpolicy="no-referrer" src="' + esc(img.src) + '">';
-      showSheet($('#dishsheet'));
+      var expanded = a.getAttribute('aria-expanded') !== 'true';
+      a.setAttribute('aria-expanded', expanded);
+      a.closest('.menu-row,.fd-top').classList.toggle('expanded', expanded);
     },
     wxsheet: function () { openInfo('wx'); },
     info: function (a, e) { e.preventDefault(); e.stopPropagation(); openStopInfo(a.getAttribute('data-k')); },
@@ -512,6 +518,7 @@
     if (t.hasAttribute('data-bk')) { toggleKey('bk', t.getAttribute('data-bk'), t.checked); t.closest('.bk').classList.toggle('is-done', t.checked); C.renderLive(); }
   }
   function onKey(e) {
+    if ($('dialog[open]:not(#cmdk)')) return;
     if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && (e.key === 'k' || e.key === 'K') && cmdOK()) { e.preventDefault(); var c = $('#cmdk'); if (c && c.open) c.close(); else openCmd(); return; }
     if (e.target.closest('input,textarea,select,[contenteditable]') || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1);
@@ -574,7 +581,7 @@
   }
   function cmdOK() { return matchMedia('(min-width: 760px) and (hover: hover) and (pointer: fine)').matches; }
   function openCmd() {
-    if (!P.trip || !cmdOK()) return;
+    if (!P.trip || !cmdOK() || $('dialog[open]')) return;
     var dlg = $('#cmdk');
     if (!dlg) {
       dlg = document.createElement('dialog'); dlg.id = 'cmdk'; dlg.className = 'cmdk'; dlg.setAttribute('aria-label', 'Jump to');
@@ -744,8 +751,7 @@
     if (JP27._pending) return Promise.resolve(fromPayload(JP27._pending.d));
     var saved = savedPlan();
     if (saved) return Promise.resolve(saved);
-    endLoading();
-    $('#view').innerHTML = '<div class="shell-wait"><span class="sun big" aria-hidden="true"></span><h1>Japan 2027</h1><p class="shell-sub">Nic &amp; Elly · 9–21 January</p><div class="live-slot" id="shell-slot"></div></div>';
+    $('#view').innerHTML = '<div class="shell-wait" hidden><span class="sun big" aria-hidden="true"></span><h1>Japan 2027</h1><p class="shell-sub">Nic &amp; Elly · 9–21 January</p><div class="live-slot" id="shell-slot"></div></div>';
     document.body.classList.add('v-shell');
     return new Promise(function (res) {
       waiter = res;

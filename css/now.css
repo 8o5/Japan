@@ -28,8 +28,10 @@
 .wx-chip .wx-city{font-weight:500;color:var(--ink-3);font-size:var(--fs-caption);margin-left:2px}
 .nc-row{position:relative;display:grid;column-gap:10px;padding:12px 14px;margin:8px -6px 0;border-radius:16px;text-decoration:none;color:inherit;grid-template-columns:minmax(0,1fr) auto;transition:background-color var(--dur-fast) var(--ease-out),transform var(--press-ms) var(--ease-out)}
 .nc-row .nc-k,.nc-row .nc-n,.nc-row .nc-m{grid-column:1}
-.nc-badge{grid-column:2;grid-row:1 / span 2;align-self:start;justify-self:end;font-size:var(--fs-caption);font-weight:700;color:var(--on-accent);background:var(--accent);padding:5px 10px;border-radius:999px;max-width:9em;white-space:normal;text-align:center;margin-top:-1px}
-.nc-badge-q{background:var(--indigo-wash);color:var(--indigo)}
+a.nc-row .nc-m::after{content:"›";position:absolute;right:14px;bottom:12px}
+a.nc-row .nc-m{grid-column:1/-1;padding-right:16px}
+.nc-badge{grid-column:2;grid-row:1 / span 2;align-self:start;justify-self:end;font-size:var(--fs-caption);font-weight:700;color:var(--ink-2);max-width:9em;white-space:normal;text-align:center;margin-top:-1px}
+.nc-badge-q{color:var(--indigo)}
 .nc-k{display:block;margin:0;font-size:var(--fs-caption);font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-3)}
 .nc-n{display:block;margin-top:2px;font-size:var(--fs-title);line-height:1.22;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
 .nc-m{display:block;margin-top:3px;font-size:var(--fs-body);line-height:1.35;color:var(--ink-2)}
@@ -120,7 +122,11 @@ body.v-shell{padding-bottom:40px}
 .empty h2{margin:20px 0 6px;font-size:var(--fs-head);letter-spacing:-.02em}
 .empty p{color:var(--ink-2);margin:0 0 18px}
 .skel{display:grid;gap:14px;padding-top:34px}
-.skel span{display:block;height:22px;border-radius:12px;background:linear-gradient(90deg,var(--canvas-2) 0,var(--line) 50%,var(--canvas-2) 100%);background-size:200% 100%}
+#loading-plan[hidden],#loading-plan.sk-map span{display:none}
+.sk-map{height:65dvh}
+.sk-thumb{flex:none;width:76px;height:76px}
+.menu-item .sk{height:18px;margin:8px 0}
+.menu-item .sk:last-child{width:65%}
 .skel span:nth-child(1){width:40%;height:16px}
 .skel span:nth-child(2){width:85%;height:44px}
 .skel span:nth-child(3){height:120px;border-radius:22px}
@@ -173,7 +179,7 @@ html.ios body{font-family:var(--font)}
 .nc-other{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;margin:8px 2px 0;font-size:var(--fs-body);color:var(--ink-2);text-decoration:none;line-height:1.35;padding:12px 0;margin-top:0}
 .nc-way{border:1px solid var(--line);margin:12px 2px 0;padding:10px 12px;border-radius:14px;background:var(--indigo-wash);color:var(--ink)}
 .nc-way li{color:var(--ink);position:relative;padding-left:14px;font-size:var(--fs-body);line-height:1.4}
-html.is-offline .nc-way{border-color:var(--amber);box-shadow:inset 3px 0 0 var(--amber)}
+html.is-offline .nc-way{border-color:var(--amber)}
 .nc-net{white-space:nowrap;flex:none;font-size:var(--fs-caption);font-weight:700;color:var(--amber);background:var(--amber-bg);padding:3px 8px;border-radius:999px}
 .nb-gt{max-width:9.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Elly diet chip: one line, tap for the full card */

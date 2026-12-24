@@ -39,8 +39,8 @@
 .ticket-day .i{width:20px;height:20px}
 .ticket.vt-booked .ticket-body{grid-column:2 / -1}
 
-/* ---------- Food: the food edge on the card, and Elly's mark ---------- */
-#view .it.vt-food .stop,#view .it.vt-booked.has-food .stop{border-left:4px solid var(--food)}
+.food-icon,.lg-food{color:var(--food)}
+.food-icon .i{vertical-align:-.12em;margin-right:.3em}
 .elly-mark{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 13px 0 10px;border:1.5px solid var(--food);border-radius:999px;
   background:var(--food-bg);color:var(--food);font:inherit;font-weight:600;font-size:var(--fs-body);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .elly-mark .i{width:18px;height:18px}
@@ -59,6 +59,8 @@
 #view .it>.type-row{grid-column:1 / -1}
 .type-row{display:flex;align-items:center;gap:8px;min-height:44px;min-width:0}
 .row-main{flex:1 1 auto;min-width:0;min-height:44px;display:grid;align-content:center;gap:1px;padding:6px 0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.row-main,.opt-row>button.opt-row-t{position:relative;padding-right:16px}
+.row-main .chev,.opt-row-t .chev{position:absolute;right:0;top:50%;transform:translateY(-50%);color:var(--ink-2)}
 .row-main:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
 .row-n{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:var(--fs-body);line-height:1.3;font-weight:600}
 .row-n .when{font-size:var(--fs-caption);font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums}
@@ -81,7 +83,6 @@
 
 /* ---------- Apart: lane tag, indent, one fixed colour per person ---------- */
 .p-nic{--lane:var(--nic)} .p-elly{--lane:var(--elly)} .p-family{--lane:var(--family)} .p-both{--lane:var(--ink-3)}
-.party.vt-lane{border-left:3px solid var(--lane);padding-left:14px}
 .vt-lane .party-h .who{display:inline-block;margin-right:8px;padding:2px 10px;border-radius:999px;background:var(--lane);color:var(--card);font-size:var(--fs-caption);font-weight:700;line-height:1.5}
 .w-family{color:var(--family)}
 
@@ -128,11 +129,11 @@
 .lg-stop{background:var(--card);border:1px solid var(--line-2)}
 .lg-transit{border-radius:0;background:linear-gradient(#0077C8,#0077C8) center / 3px 100% no-repeat}
 .lg-booked{border:1px solid var(--ok);border-top-left-radius:0;background:linear-gradient(var(--ok),var(--ok)) left top / 26px 10px no-repeat,var(--card)}
-.lg-food{background:var(--card);border:1px solid var(--line-2);border-left:4px solid var(--food)}
+.lg-food{display:grid;place-items:center}
 .lg-optional{border:1.5px dashed var(--ink-3)}
 .lg-loose{border-radius:0;background:linear-gradient(var(--ink-2),var(--ink-2)) left 9px / 30px 2px no-repeat,linear-gradient(var(--ink-3),var(--ink-3)) left 17px / 20px 2px no-repeat}
 .lg-anchor{border-radius:0;border-block:1px solid var(--line-2);background:var(--canvas-2)}
-.lg-lane{border-radius:0;background:linear-gradient(90deg,var(--nic) 0 3px,transparent 3px 22px,var(--elly) 22px 25px,transparent 25px)}
+.lg-lane{border-radius:999px;background:linear-gradient(90deg,var(--nic) 48%,transparent 48% 52%,var(--elly) 52%)}
 .lg-warning{border:1.5px solid var(--alert);background:var(--alert-bg)}
 
 /* Elly's mark in a row sits under the name, so the name keeps its width */
@@ -150,14 +151,18 @@
 #view .s-links.has-menu .elly-mark{padding:0 8px;gap:4px}
 .fd-pk .menu-btn{margin:6px 0 6px 6px}
 .menu-list{list-style:none;margin:0;padding:0}
-.menu-row{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.menu-row,.sk-dish{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
 .menu-item{min-width:0;flex:1;overflow-wrap:anywhere}
 .menu-item [lang]{font-size:var(--fs-body);line-height:1.5;margin:3px 0 6px;color:var(--ink-2)}
 .menu-order{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .menu-order b{font-variant-numeric:tabular-nums}
-.menu-thumb{flex:none;width:76px;height:76px;border:0;border-radius:12px;padding:0;cursor:zoom-in;background:var(--canvas-2)}
-.menu-thumb img{width:100%;height:100%;display:block;object-fit:cover;border-radius:inherit}
-#dish-b img{display:block;width:100%;max-height:65dvh;object-fit:contain}
+.menu-thumb{position:relative;display:grid;place-items:center;color:var(--food);flex:none;width:76px;height:76px;border:0;border-radius:12px;padding:0;cursor:zoom-in;background:var(--canvas-2)}
+.menu-thumb img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;border-radius:inherit}
+.menu-thumb:disabled{cursor:default}
+.menu-row.expanded{flex-direction:column}
+.menu-row.expanded .menu-thumb{width:100%;height:min(65dvh,420px);cursor:zoom-out}
+.menu-row.expanded img{object-fit:contain}
+.menu-thumb:has(img) .i{visibility:hidden}
 #menu-b .fd-lk{display:flex;align-items:center;min-height:44px;justify-content:center}
 #menu-b .p-h{margin:16px 0 6px;color:var(--food)}
 #menu-b .p-h:first-child{margin-top:0}

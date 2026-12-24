@@ -56,7 +56,14 @@ const inTrip = () => { const t = nowMs(); return t >= Date.parse('2027-01-08T00:
 
 function rerender() {
   if (window.JP27 && window.JP27.renderLive) window.JP27.renderLive();
-  const slot = document.getElementById('shell-slot'); if (slot) slot.innerHTML = welcomeHTML();
+  const slot = document.getElementById('shell-slot');
+  if (slot) {
+    const loading = S.who && S.online && !S.loadErr && !S.revoked && !S.alertMsg && !(IOS && !STANDALONE);
+    const plan = document.getElementById('loading-plan');
+    if (plan) plan.hidden = !loading;
+    slot.parentNode.hidden = !!loading;
+    slot.innerHTML = loading ? '' : welcomeHTML();
+  }
 }
 function withTimeout(p, ms, code) { return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error(code), { code })), ms))]); }
 
@@ -236,7 +243,6 @@ async function doLink(text, person) {
   } finally { S.busy = false; rerender(); }
 }
 async function unlink() {
-  if (!confirm('Unlink this phone? Location sharing and alerts stop on it. You can link again with your setup link.')) return;
   try { if (S.live) await S.live.leave(); } catch (e) {}
   watching = false; S.push = null; LSs('pushOn', null); LSs('tripCache', null);
   tripUnsub(); tripUnsub = () => {}; tripFp = null; rerender();
@@ -329,13 +335,13 @@ export function summary() {
 }
 function welcomeHTML() {
   // First run on the public site: nothing to see until this phone is linked.
-  if (S.revoked) return `<div class="wel"><p class="wel-t">This phone was unlinked or the code changed.</p><p class="fine">Paste the new setup link.</p><div class="w-act"><button class="btn btn-p btn-wide" data-live="link">Paste setup link</button></div></div>`;
+  if (S.revoked) return `<div class="wel"><p class="wel-t">This phone was unlinked or the code changed.</p><div class="w-act"><button class="btn btn-p btn-wide" data-live="link">Paste setup link</button></div></div>`;
   if (IOS && !STANDALONE) return `<div class="wel"><p class="wel-t">Add it to your Home Screen first</p>
     <ol class="wel-steps"><li><span class="n">1</span><span>Tap <b>Share</b> <svg class="i" viewBox="0 0 24 24" aria-label="Share icon"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10.5H6.5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2H16"/></svg> below</span></li>
     <li><span class="n">2</span><span>Choose <b>Add to Home Screen</b></span></li><li><span class="n">3</span><span>Open <b>Japan 2027</b> there and paste your setup link</span></li></ol>
     <p class="fine">Alerts and the offline plan only work in the Home Screen app.</p>${pendingLink ? '<div class="w-act"><button class="btn btn-p btn-wide" data-live="copy">Copy my setup link</button></div>' : ''}<p class="fine"><button class="linkbtn" data-live="link">Link this Safari tab instead</button></p></div>`;
-  if (S.who) return `<div class="wel"><p class="wel-t">Linked as ${NAME[S.who]}</p><p class="fine">${S.online ? 'Downloading the plan…' : 'Connect to the internet once to download the plan. After that it works offline.'}</p>${S.alertMsg ? `<p class="fine warn">${esc(S.alertMsg)}</p>` : ''}</div>`;
-  return `<div class="wel"><p class="wel-t">Private trip planner</p><p class="fine">Paste the setup link Nic sent you to open the plan on this device.</p><div class="w-act"><button class="btn btn-p btn-wide" data-live="link">Paste setup link</button></div></div>`;
+  if (S.who) return `<div class="wel"><p class="wel-t">Linked as ${NAME[S.who]}</p><p class="fine">${S.online ? (S.loadErr ? 'Can’t reach the server.' : '') : 'Connect once to save the plan offline.'}</p>${S.alertMsg ? `<p class="fine warn">${esc(S.alertMsg)}</p>` : ''}</div>`;
+  return `<div class="wel"><p class="wel-t">Link this phone</p><div class="w-act"><button class="btn btn-p btn-wide" data-live="link">Paste setup link</button></div></div>`;
 }
 export function html() {
   let h = '<div class="lv">';
@@ -352,7 +358,7 @@ export function html() {
     h += '<p class="fine">Updates only while the app is open. For live tracking use Find My.</p>';
   }
   if (!SHELL_MODE || S.who) h += alertsHTML();
-  if (S.who) h += '<p class="fine"><button class="linkbtn" data-live="unlink">Unlink this phone</button></p>';
+  if (S.who) h += '<details><summary class="linkbtn">Unlink this phone</summary><p class="fine">Location sharing and alerts will stop. You’ll need your setup link to reconnect.</p><button class="btn" data-live="unlink">Confirm unlink</button></details>';
   return h + '</div>';
 }
 
@@ -391,7 +397,15 @@ function fillSheet(o) {
 }
 function openSheet(o) {
   const d = sheet(); sheetState = {}; fillSheet(o || {});
-  const me = document.getElementById('mesheet'); if (me && me.open) me.close();   // one sheet at a time
+  const open = document.querySelector('dialog[open]');
+  if (open && open !== d) {
+    if (open.id === 'msgpop') {
+      open.addEventListener('close', () => openSheet(o), { once: true });
+      return;
+    }
+    open.close();
+  }
+  clearTimeout(d.closeTimer);
   d.classList.remove('closing');
   if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
 }
@@ -438,13 +452,18 @@ async function showPendingMsg() {
     showNext();
   } catch (e) { pendingMsg = null; }
 }
+document.addEventListener('close', showNext, true);
 function showNext() {
-  if (currentMsg || inflight) return;
+  if (currentMsg || inflight || document.querySelector('dialog[open]')) return;
   const m = queue.shift();
   if (!m) return;
   present(m);
 }
 function present(m) {
+  if (document.querySelector('dialog[open]:not(#msgpop)')) {
+    if (!queue.some(x => x.id === m.id)) queue.unshift(m);
+    return;
+  }
   currentMsg = m; seen.add(m.id);
   const d = msgEl();
   document.getElementById('msg-from').textContent = m.from || 'Jarvis';

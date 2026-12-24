@@ -54,10 +54,11 @@
 .fd-best li{margin:4px 0}
 .fd-best a,.fd-day h2 a{color:var(--ink)}
 .fd-day h2 .muted{font-size:var(--fs-caption);font-weight:600;letter-spacing:0}
-.fd-pk{min-width:0;margin:0 0 12px;padding:14px;border-radius:var(--r-md);background:var(--card);box-shadow:var(--shadow);border-left:5px solid var(--line-2)}
-.fd-pk.tone-great{border-left-color:var(--ok)} .fd-pk.tone-good{border-left-color:var(--amber)} .fd-pk.tone-no{border-left-color:var(--alert);opacity:.82}
-.fd-pk-h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.fd-pk-m{min-width:0}
+.fd-pk{min-width:0;margin:0 0 12px;padding:14px;border-radius:var(--r-md);background:var(--card);box-shadow:var(--shadow)}
+.fd-pk-h{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.fd-pk-m{min-width:0;flex:1}
+a.fd-pk-n::before{content:"";position:absolute;inset:0}
+a.fd-pk-n::after{content:"›";margin-left:auto;padding-left:8px}
 .fd-pk-n{display:flex;align-items:center;min-height:44px;margin:0;font-weight:700;font-size:var(--fs-title);color:var(--ink);overflow-wrap:anywhere}
 .fd-pk-s{margin:2px 0 0;font-size:var(--fs-body);color:var(--ink-2);line-height:1.4}
 .fd-verdict{flex:none;font-size:var(--fs-caption);font-weight:700;padding:4px 9px;border-radius:999px;background:var(--canvas-2);color:var(--ink-2);white-space:nowrap}
@@ -81,8 +82,7 @@
 .fd-more-b .fd-pk-s{margin:0}
 .fd-kv{margin:4px 0 0;font-size:var(--fs-body);line-height:1.4;color:var(--ink-2);overflow-wrap:anywhere}
 .fd-kv b{color:var(--ink);font-weight:600;margin-right:4px}
-.fd-cov{margin:0 0 12px;padding:10px 14px;border-radius:var(--r-md);background:var(--ok-bg);font-size:var(--fs-body);font-weight:600;color:var(--ok)}
-.fd-cov a{color:var(--ink)}
+.fd-cov{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin:0 0 12px;padding:10px 14px;border-radius:var(--r-md);background:var(--ok-bg);font-size:var(--fs-body);font-weight:600;color:var(--ok)}
 .fd-dn{margin:0 0 10px}
 .fd-legend{margin:10px 0 0}
 .fd-chips{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
@@ -91,11 +91,9 @@
 .fd-cr{color:var(--ink-2)}
 .who-e{color:var(--elly);font-weight:700} .who-n{color:var(--nic);font-weight:700}
 .fd-notes{margin:8px 0 0;padding-left:1.1em;font-size:var(--fs-caption);color:var(--amber);line-height:1.4}
-/* photo: full card width, cropped; when it loads the small emoji tile hides */
-.fd-ph{position:relative;margin:-14px -14px 12px;border-radius:var(--r-md) var(--r-md) 0 0;overflow:hidden;background:var(--canvas-2);height:200px}
-.fd-ph img{display:block;width:100%;height:100%;object-fit:cover}
-.fd-ph + .fd-top{grid-template-columns:minmax(0,1fr)}
-.fd-ph + .fd-top .fd-pic{display:none}
+.fd-ph .i{width:44px;height:44px}
+.fd-top.expanded{grid-template-columns:minmax(0,1fr)}
+.fd-top.expanded .fd-ph{width:100%;height:200px;cursor:zoom-out}
 /* Rate list controls (12 Dec 2026): search, Sort / Show selects, type chips that scroll sideways, the count line */
 .fd-tools{margin:16px 0 0;display:grid;gap:10px;min-width:0}
 .fd-q input{display:block;width:100%;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line-2);background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-title)}
@@ -112,11 +110,11 @@
 .fd-cats button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--card)}
 .fd-cats button[aria-pressed="true"] .muted{color:inherit;opacity:.75}
 .fd-count{margin:12px 0 0}
-.fd-count .linkish{font:inherit;font-weight:700;color:var(--accent);background:none;border:0;padding:0;min-height:0;cursor:pointer;text-decoration:underline}
+.fd-count .linkish{font:inherit;font-weight:700;color:var(--accent);background:none;border:0;padding:0;min-height:44px;cursor:pointer;text-decoration:underline}
 .fd-empty{margin:18px 0;padding:18px;border-radius:var(--r-md);background:var(--canvas-2);color:var(--ink-2);text-align:center;font-weight:600}
 .fd-gh{margin:22px 0 0}
 
 
 /* every link in Picks is a 44 px target */
-.fd-best a,.fd-day h2 a,.fd-cov a,.fd-kv a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+.fd-best a,.fd-day h2 a,.fd-kv a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 p.fd-pk-n{min-height:0}

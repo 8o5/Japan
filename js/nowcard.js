@@ -56,7 +56,7 @@
     var f = V.face(s.stop);
     return '<a class="nc-row nc-' + kind.toLowerCase() + ' ' + f.cls + '" href="#d' + day + '" data-jump="' + s.uid + '">' +
       '<span class="nc-k">' + kind + '</span>' + badge +
-      '<span class="nc-n">' + partyTag(s) + esc(P.brief(s.stop).name || s.stop.name) + '</span>' +
+      '<span class="nc-n">' + V.foodIcon(f) + partyTag(s) + esc(P.brief(s.stop).name || s.stop.name) + '</span>' +
       '<span class="nc-m">' + esc(P.brief(s.stop).time || s.stop.time) + (f.booked ? ' <span class="s-booked">Booked</span>' : '') + '</span></a>';
   }
   /* untimed stops still ahead today (max 2 shown), without the bag move (it has its own row) */
@@ -82,7 +82,7 @@
   function wayHTML(s) {
     var w = R.wayLines(s); if (!w.length) return '';
     return '<div class="nc-way"><p class="nc-k">' + (R.isTrain(s.stop) ? 'Boarding' : 'Getting there') + ' · ' + esc(R.shortName(s.stop.name)) + '</p><ul>' +
-      w.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' + (navigator.onLine ? '' : '<p class="nc-off">Offline — Maps can’t plan a route; use these.</p>') + '</div>';
+      w.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' + (navigator.onLine ? '' : '<p class="nc-off">Offline · Maps unavailable</p>') + '</div>';
   }
   /* today's bag move, unless it is over, already the Now/Next row, or the Now stop already says it */
   function bagHTML(st) {
@@ -123,7 +123,7 @@
     return h + liveNudge();
   }
   function postHTML() {
-    return '<div class="nc-top"><p class="nc-clock">Trip complete</p></div><p class="now-big">おかえり</p><p class="now-sub">Japan 9–21 Jan 2027 is done. Everything stays here to look back on.</p>';
+    return '<div class="nc-top"><p class="nc-clock">Trip complete</p></div><p class="now-big">9–21 Jan 2027</p>';
   }
   /* Live time budget (js/budget.js): time left at this stop, time in hand, the next optional stop, and the Here/Leaving taps. */
   function hm(m) { m = Math.abs(m); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) : ''); }
@@ -185,17 +185,17 @@
     var h = clockHead(st);
     if (st.flying) h += '<div class="nc-row nc-now"><span class="nc-k">Now</span><span class="nc-n">' + ic('plane') + 'In the air</span><span class="nc-m">' + esc(CFG.departure.label) + '</span></div>';
     if (st.cur) h += ncRow('Now', st.cur, st.day, st);
-    h += budgetHTML(bud, st);
     h += bagHTML(st) + otherLaneHTML(st);
     if (tomorrow) h += laterHTML(st);
     if (st.next) h += ncRow('Next', st.next, st.nextDay, st);
     else if (st.home) h += '<div class="nc-row nc-next"><span class="nc-k">Next</span><span class="nc-badge">' + esc(until(st.home)) + '</span><span class="nc-n">' + ic('plane') + 'Flight home</span><span class="nc-m">' + esc(fmtJST(st.home)) + '</span></div>';
     if (!st.cur && !st.next && !st.home && !st.flying) h += '<p class="now-sub">Nothing timed left today.</p>';
+    if (!tomorrow) h += laterHTML(st);
+    h += budgetHTML(bud, st);
     if (lb) {
       if (!budLeave) h += leaveHTML(lb); // the budget's leave-by replaces the straight-line one
       if (lb.go && st.next) notify('lb-' + st.next.uid, 'Start heading out', st.next.stop.name + ' at ' + st.next.stop.time);
     }
-    if (!tomorrow) h += laterHTML(st);
     if (today && st.next.t - now() <= LS.get('leadMin', CFG.notifyLeadMin || 30) * 60000 && st.next.t > now()) notify('nx-' + st.next.uid, 'Next: ' + st.next.stop.name, st.next.stop.time + ' · ' + until(st.next.t));
     var showGeo = lb || (today && N.placeOf(st.next.stop) && st.next.t - now() <= 90 * 60000);
     var acts = (st.flying ? '' : navBtn(tgt, st)) + (tgt && !st.flying ? V.infoBtn(tgt) : '') + budgetBtn(bud) + (showGeo ? geoBtn() : '');
