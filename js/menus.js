@@ -23,6 +23,11 @@
     return M.id(s) ? '<button type="button" class="s-q menu-btn" data-act="menu" data-k="' + esc(s._uid) +
       '" aria-haspopup="dialog" aria-label="Show menu for ' + esc(s.name) + '">Menu</button>' : '';
   };
+  // A site's error page is cached like a photo (cross-site, so sw.js can't tell). Drop it: the next open asks again.
+  M.badPhoto = function (img) {
+    img.parentNode.disabled = true; img.remove();
+    if (window.caches) caches.open('jp27-menu-photos').then(function (c) { return c.delete(img.src); }).catch(function () {});
+  };
   M.html = function (menu) {
     var section, h = menu.note ? '<div class="fine">' + esc(menu.note) + '</div>' : '';
     menu.items.forEach(function (item) {
@@ -36,7 +41,7 @@
       if (item.photo) {
         h += '<button type="button" class="menu-thumb" data-act="dish" aria-expanded="false" aria-label="Photo of ' + name +
           '">' + T.svgI('food') + '<img width="76" height="76" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="' + esc(item.photo) +
-          '" alt="' + name + '" onerror="this.parentNode.disabled=true;this.remove()"></button>';
+          '" alt="' + name + '" onerror="TripApp.menus.badPhoto(this)"></button>';
       }
       h += '<div class="menu-item"><strong>' + name + '</strong><div lang="ja">' + esc(item.ja) + '</div>' +
         '<div class="menu-order"><b>¥' + item.price_yen.toLocaleString('en-US') + '</b>' +

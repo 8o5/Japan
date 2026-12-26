@@ -1,6 +1,6 @@
 /* now: where are we in the trip. All maths in Japan time (fixed +09:00), never the device zone.
    Interface: Now.state() · Now.nextToday(st) · Now.timed(day) · Now.sortTimed(list) · Now.mine(day) · Now.curNext(list, t) · Now.over(s, t)
-   · Now.partyPick() / partyMe() · Now.bagInfo(day) · Now.leaveBy(st) · Now.navPick(st) · Now.navTarget(stop)
+   · Now.partyPick() / partyMe() · Now.bagInfo(day) · Now.leaveBy(st) · Now.leavePlan(s) · Now.navPick(st) · Now.navTarget(stop)
    · Now.placeOf(stop) · Now.isPlannerMapLink(l) · Now.dirURL(p) · Now.deadlines(n) · Now.geo (last location fix) · Now.geoDenied(). */
 (function (T) {
   'use strict';
@@ -107,8 +107,13 @@
     var x = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
     return 2 * R_ * Math.asin(Math.sqrt(x));
   }
+  /* The planned departure for a stop (display.items leaveBy, "HH:MM"), or null. */
+  N.leavePlan = function (s) {
+    var m = /^(\d\d):(\d\d)$/.exec(P.brief(s.stop).leaveBy || '');
+    return m ? jstAt(s.day, m[1] * 60 + +m[2]) : null;
+  };
   /* Leave-by for the next stop: only later today and within 4 h — never for tomorrow's first stop.
-     Origin = a fresh location fix, else the current stop (not a train). Shown from 60 min before leave-by. */
+     Origin = a fresh location fix, else the current stop (not a train). The planned departure wins when it is earlier. Shown from 60 min before leave-by. */
   N.leaveBy = function (st) {
     if (!N.nextToday(st) || st.next.t - now() > 4 * 3600e3) return null;
     var dest = placeOf(st.next.stop); if (!dest) return null;
@@ -121,9 +126,10 @@
     var walk = d < L.walkMaxKm, est = Math.ceil(walk ? d / L.walkKmh * 60 : d / L.transitKmh * 60 + L.transitBufferMin);
     var left = (st.next.t - now()) / 60000;
     if (est > 120) return null;
-    var leaveAt = st.next.t - (est + L.extraBufferMin) * 60000;
+    var leaveAt = st.next.t - (est + L.extraBufferMin) * 60000, plan = N.leavePlan(st.next);
+    if (plan != null) leaveAt = Math.min(leaveAt, plan);
     if (now() < leaveAt - 60 * 60000) return null;
-    return { km: d, est: est, walk: walk, from: from, go: left < est + L.extraBufferMin && left > -5, soon: leaveAt - now() < 30 * 60000, leaveAt: leaveAt };
+    return { km: d, est: est, walk: walk, from: from, go: now() > leaveAt && left > -5, soon: leaveAt - now() < 30 * 60000, leaveAt: leaveAt };
   };
   /* Which stop Navigate points at: next (today), else now, else later today. It never skips past the Next stop:
      when Next has no map pin or address (a lunch still to be picked), a later stop would contradict the Next row. */

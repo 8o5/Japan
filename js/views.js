@@ -262,6 +262,18 @@
     return { key: key, name: name, mode: mode, when: when, color: color,
       platform: platform ? 'Plat ' + platform[1] : '' };
   }
+  /* Where a route's own Navigate goes: the stop after it. display.routeTargets names another one when the route skips
+     that stop (no match: no button, never a wrong one). A transit backup sends you to the leg it backs up. */
+  function routeTarget(day, next) {
+    if (!next || next.kind !== 'stop') return null;
+    var fix = ((P.display.routeTargets || {}).items || []).find(function (x) { return x.day === day && x.before === next.name; });
+    if (fix) {
+      var found = P.flat[day].filter(function (it) { return it.kind === 'stop' && it.name === fix.target; });
+      return found.length === 1 ? found[0] : null;
+    }
+    var parent = P.parent[next._uid];
+    return parent && P.brief(parent).transit ? parent : next;
+  }
   V.prepareLegs = function () {
     legs = new WeakMap();
     directions = Object.create(null);
@@ -296,7 +308,7 @@
           directions[key] = { kind: 'directions', mode: rows[0].mode, name: it.head || (rows[0].mode === 'walk' ? 'Walk' : rows[0].name),
             parts: parts, walking: rows.length === 1 && rows[0].mode === 'walk',
             backups: P.transitBackups[key] || [],
-            target: next && next.kind === 'stop' ? next : null };
+            target: routeTarget(day.day, next) };
           legs.set(it, rows);
         }
       }
@@ -811,7 +823,7 @@
   }
   var CHEV = '<span class="chev" aria-hidden="true">›</span>';
   /* A to-do: my tick box, what, when. Its notes live in the Details of the stops that own it (one stop: the row opens
-     it); a to-do no stop owns shows its notes right here. */
+     it); a to-do no stop owns, or several share, shows its notes right here. */
   function checklistHTML(x, done) {
     var on = !!done[x.key], owners = stopsForTask(x.key), s = owners.length === 1 ? owners[0] : null;
     var h = '<div id="bk-' + esc(x.key) + '" class="bk vt-todo' + (x.urgent ? ' urgent' : '') + (on ? ' is-done' : '') + '">' +
@@ -821,7 +833,7 @@
     if (s) return h + '<button type="button" class="bk-main" data-act="info" data-k="' + esc(s.uid) + '" aria-haspopup="dialog">' + head +
       '<span class="bk-when' + due + '>' + esc(R.splitDots(x.when)[0]) + '</span>' + CHEV + '</button></div>';
     return h + '<div class="bk-main">' + head + R.splitLines(esc(x.when)).map(function (l) { return '<span class="bk-when' + due + '>' + l + '</span>'; }).join('') + '</div>' +
-      (owners.length ? '' : '<div class="bk-notes">' + x.notes.map(linesHTML).join('') + x.more.map(linesHTML).join('') + '</div>') + '</div>';
+      '<div class="bk-notes">' + x.notes.map(linesHTML).join('') + x.more.map(linesHTML).join('') + '</div></div>';
   }
 
   /* One flat row per booking (Nic, Dec 19 2026): name, when, seat and the refs. Nothing folds. A row with a stop opens

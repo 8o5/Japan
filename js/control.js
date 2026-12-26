@@ -153,40 +153,66 @@
   var IDX = null;
   function plain(h) { return String(h || '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim(); }
   K.reindex = function () { IDX = null; };
+  /* Text as typed on a phone keyboard: lower case, no Latin accents, straight quotes. at[i] is where folded letter i
+     stands in the original, so a highlight marks the right letters. Only U+0300–036F goes: か and が stay different. */
+  function fold(text) {
+    var s = '', at = [], i = 0;
+    Array.from(text).forEach(function (c) {
+      var f = c.toLowerCase();
+      if (f > '\x7f') f = f.normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+      for (var j = 0; j < f.length; j++) at.push(i);
+      s += f; i += c.length;
+    });
+    return { text: text, s: s, at: at };
+  }
   function index() {
     if (IDX) return IDX;
     IDX = [];
     P.days.forEach(function (d) {
       (P.stops[d] || []).forEach(function (x) {
-        var s = x.stop, refs = R.refsOf(s).map(function (r) { return r.label + ' ' + r.code; }).join(' ');
+        var s = x.stop, card = P.brief(s).name, refs = refText(R.refsOf(s).concat(R.cardRefs(s)));
         var body = [s.typeLabel, s.action, (s.meta || []).map(function (m) { return m.text; }).join(' '), (s.details || []).map(function (r) { return r.key + ' ' + plain(r.html); }).join(' '), s.getThere ? plain(s.getThere.html) : '', refs].join(' · ');
-        IDX.push({ day: d, uid: x.uid, name: s.name, time: s.time || '', what: s.typeLabel || '', body: plain(body) });
+        IDX.push({ day: d, jump: x.uid, href: '#d' + d, key: M.key(d, s.name), name: s.name, names: [fold(s.name)].concat(card && card !== s.name ? fold(card) : []),
+          k: dayLabelOf(d) + (s.time ? ' · ' + s.time : ''), what: s.typeLabel || '', body: fold(plain(body)) });
       });
     });
+    // bookings no stop carries (flights, hotel rooms, the family's trains): the result opens Bookings
+    var C = P.confs || {}, items = C.items || [], used = {};
+    function booking(row, tickets) {
+      IDX.push({ day: row.day || 99, jump: '', href: '#bookings', key: '', name: row.name, names: [fold(row.name)], k: 'Bookings' + (row.when ? ' · ' + row.when : ''), what: row.unverified ? 'Unverified' : '',
+        body: fold(tickets.map(function (c) { return c.name + ' · ' + refText(c.refs || []); }).join(' · ')) });
+    }
+    (C.rows || []).forEach(function (row) {
+      var ids = row.ids || []; ids.forEach(function (id) { used[id] = 1; });
+      if (!row.stop || !stopRef(row.day, row.stop)) booking(row, items.filter(function (c) { return ids.indexOf(c.id) >= 0; }));
+    });
+    items.forEach(function (c) { if (!used[c.id]) booking({ name: c.name, when: c.dates }, [c]); });
     return IDX;
   }
-  function snippet(text, q) {
-    var i = text.toLowerCase().indexOf(q); if (i < 0) return '';
-    var a = Math.max(0, i - 40), b = Math.min(text.length, i + q.length + 60);
-    return (a ? '…' : '') + esc(text.slice(a, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>' + esc(text.slice(i + q.length, b)) + (b < text.length ? '…' : '');
+  function refText(refs) { var seen = {}; return refs.filter(function (r) { return !seen[r.code] && (seen[r.code] = 1); }).map(function (r) { return r.label + ' ' + r.code; }).join(' '); }
+  function snippet(f, q) {
+    var n = f.s.indexOf(q); if (n < 0) return '';
+    var text = f.text, i = f.at[n], e = n + q.length < f.at.length ? f.at[n + q.length] : text.length;
+    var a = Math.max(0, i - 40), b = Math.min(text.length, e + 60);
+    return (a ? '…' : '') + esc(text.slice(a, i)) + '<mark>' + esc(text.slice(i, e)) + '</mark>' + esc(text.slice(e, b)) + (b < text.length ? '…' : '');
   }
   K.searchResults = function (raw) {
-    var q = String(raw || '').trim().toLowerCase();
+    var q = fold(String(raw || '').trim()).s;
     if (q.length < 2) return '<p class="ctl-fine">Enter at least two characters.</p>';
     var notes = M.notes(), hits = [];
     index().forEach(function (e) {
-      var note = notes[e.day + '|' + e.name] || '', score = 0, where = '';
-      if (e.name.toLowerCase().indexOf(q) >= 0) score = 3;
-      else if (note.toLowerCase().indexOf(q) >= 0) { score = 2; where = ic('note') + snippet(note, q); }
-      else if (e.body.toLowerCase().indexOf(q) >= 0) { score = 1; where = snippet(e.body, q); }
-      if (score) hits.push({ e: e, score: score, where: where });
+      var note = fold(notes[e.key] || ''), score = 0, where = '', name = e.names.filter(function (f) { return f.s.indexOf(q) >= 0; })[0];
+      if (name) score = 3;
+      else if (note.s.indexOf(q) >= 0) { score = 2; where = ic('note') + snippet(note, q); }
+      else if (e.body.s.indexOf(q) >= 0) { score = 1; where = snippet(e.body, q); }
+      if (score) hits.push({ e: e, score: score, where: where, name: name ? snippet(name, q) : esc(e.name) });
     });
     hits.sort(function (a, b) { return b.score - a.score || a.e.day - b.e.day; });
     if (!hits.length) return '<p class="ctl-empty">Nothing matches “' + esc(raw.trim()) + '”.</p>';
-    return '<p class="ctl-fine">' + hits.length + (hits.length === 1 ? ' stop' : ' stops') + '</p><ul class="srch-l">' + hits.slice(0, 40).map(function (h) {
+    return '<p class="ctl-fine">' + hits.length + (hits.length === 1 ? ' result' : ' results') + '</p><ul class="srch-l">' + hits.slice(0, 40).map(function (h) {
       var e = h.e;
-      return '<li><a class="srch" href="#d' + e.day + '" data-jump="' + esc(e.uid) + '"><span class="srch-k">' + esc(dayLabelOf(e.day)) + (e.time ? ' · ' + esc(e.time) : '') + '</span>' +
-        '<span class="srch-n">' + (h.score === 3 ? snippet(e.name, q) : esc(e.name)) + '</span>' + (h.where ? '<span class="srch-s">' + h.where + '</span>' : (e.what ? '<span class="srch-s">' + esc(e.what) + '</span>' : '')) + '</a></li>';
+      return '<li><a class="srch" href="' + e.href + '"' + (e.jump ? ' data-jump="' + esc(e.jump) + '"' : ' data-close') + '><span class="srch-k">' + esc(e.k) + '</span>' +
+        '<span class="srch-n">' + h.name + '</span>' + (h.where ? '<span class="srch-s">' + h.where + '</span>' : (e.what ? '<span class="srch-s">' + esc(e.what) + '</span>' : '')) + '</a></li>';
     }).join('') + '</ul>';
   };
 })(window.TripApp);

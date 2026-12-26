@@ -51,7 +51,7 @@ html[data-theme="dark"] .rmap {
 }
 .rmap-canvas .maplibregl-ctrl-attrib a { color: inherit; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
 .rmap-canvas .maplibregl-ctrl-attrib.maplibregl-compact { min-height: 44px; min-width: 44px; }
-.rmap-canvas .maplibregl-ctrl-attrib-button { width: 44px; height: 44px; background-position: center; }
+.rmap-canvas .maplibregl-ctrl-attrib-button { width: 44px; height: 44px; background-position: center; background-repeat: no-repeat; }
 
 .glass {
   background: var(--glass); color: var(--glass-ink);
@@ -96,7 +96,8 @@ html[data-theme="dark"] .rmap {
 .rm-h .opt-pill { flex: none; }
 .rmap-miss { position: absolute; z-index: 4; left: max(10px, env(safe-area-inset-left)); bottom: calc(var(--tab, 0px) + 46px); margin: 0; max-width: min(420px, 70%); padding: 8px 12px; border-radius: 14px; font-size: var(--fs-caption); }
 .rmap-miss:empty { display: none; }
-.rmap-off, .rmap-fail { position: absolute; z-index: 5; left: 50%; top: calc(var(--chrome, 60px) + 78px); transform: translateX(-50%); margin: 0; padding: 8px 14px; border-radius: 999px; font-size: var(--fs-caption); white-space: nowrap; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; }
+/* last in .rmap-top, so they sit under the title card however tall it is */
+.rmap-off, .rmap-fail { align-self: center; margin: 0; padding: 8px 14px; border-radius: 999px; font-size: var(--fs-caption); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .rmap-fail { background: rgba(255,59,48,.16); color: var(--alert); }
 
 @media (max-width: 759px) {

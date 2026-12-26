@@ -84,11 +84,13 @@
     return '<div class="nc-way"><p class="nc-k">' + (R.isTrain(s.stop) ? 'Boarding' : 'Getting there') + ' · ' + esc(R.shortName(s.stop.name)) + '</p><ul>' +
       w.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' + (navigator.onLine ? '' : '<p class="nc-off">Offline · Maps unavailable</p>') + '</div>';
   }
-  /* today's bag move, unless it is over, already the Now/Next row, or the Now stop already says it */
+  /* today's bag move, unless it is over, past its cutoff, marked done, already the Now/Next row, or the Now stop already says it */
   function bagHTML(st) {
     var b = N.bagInfo(st.day); if (!b) return '';
     if (b.s.t != null && N.over(b.s, now())) return '';
     if (st.cur && /\bbags?\b|luggage/i.test(st.cur.stop.action || '')) return '';
+    var by = /\bby (\d{1,2}:\d{2} [AP]M)/.exec(b.action); // the counter's cutoff: "by 2:00 PM"
+    if (N.markOf(b.s) === 'done' || (by && now() >= T.jstAt(st.day, T.parseClock(by[1])))) return '';
     if ((st.cur && st.cur.uid === b.s.uid) || (st.next && st.next.uid === b.s.uid)) return '';
     return '<a class="nc-bags" href="#d' + st.day + '" data-jump="' + b.s.uid + '"><span class="nc-bi" aria-hidden="true">' + T.svgI('bag') + '</span><span><b>' + esc(b.action) + '</b>' + (b.key ? '<span class="nc-bk">' + esc(b.key) + '</span>' : '') + '</span></a>';
   }
@@ -98,7 +100,7 @@
     var other = me === 'nic' ? 'elly' : 'nic', theirs = (P.stops[st.day] || []).filter(function (x) { return x.party === other && V.nextEligible(x); });
     if (!theirs.length) return '';
     var cn = N.curNext(N.sortTimed(theirs), st.t);
-    var x = cn.cur || cn.next || theirs[0], nm = partyName(other);
+    var x = cn.cur || cn.next || (cn.last ? null : theirs[0]), nm = partyName(other); if (!x) return ''; // their day is over
     return '<a class="nc-other" href="#d' + st.day + '" data-jump="' + x.uid + '"><span class="who w-' + other + '">' + nm + '</span> ' + (cn.cur ? 'now' : 'next') + ' · ' + esc(x.stop.name) + ' <span class="nc-ot">' + esc(x.stop.time) + '</span></a>';
   }
   /* js/live.js (Firebase add-on) fills this: link status, Nic/Elly locations, trip alerts. */
@@ -128,13 +130,13 @@
   /* Live time budget (js/budget.js): time left at this stop, time in hand, the next optional stop, and the Here/Leaving taps. */
   function hm(m) { m = Math.abs(m); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) : ''); }
   function budgetHTML(b, st) {
-    var r = b && b.here; if (!r) return '';
+    var r = b && b.here; if (!r || r.riding) return '';
     var nm = function (s) { return esc(R.shortName(s.stop.name)); }, ml = r.minLeft, h, meal = !!r.stop.stop._meal;
     if (r.anchor) {
       var ih = r.inHand, late = ml < 0 || ih < 0;
       h = '<div class="leave bud' + (late ? ' go vt-warning" data-risk="late' : ml < 10 ? ' soon' : '') + '">' +
         (ml < 0 ? ic('walk') + 'Leave now · ' + hm(ml) + ' late' : ic('clock') + 'Leave by ' + esc(fmtJST(r.leaveBy)) + ' · ' + hm(ml) + ' left') +
-        '<small>' + (st && st.next && st.next.uid === r.anchor.uid ? '' : (r.anchor === r.next ? '' : nm(r.anchor) + ' ') + esc(fmtJST(r.anchor.t)) + ' · ') + (ih >= 5 ? '<b>+' + hm(ih) + ' spare</b>' : ih < 0 ? '<b>' + hm(ih) + ' behind</b>' : 'on time') +
+        '<small>' + (st && st.next && st.next.uid === r.anchor.uid ? '' : nm(r.anchor) + ' ' + esc(fmtJST(r.anchor.t)) + ' · ') + (ih >= 5 ? '<b>+' + hm(ih) + ' spare</b>' : ih < 0 ? '<b>' + hm(ih) + ' behind</b>' : 'on time') +
         (r.nextTravel && r.nextTravel.min && r.nextTravel.mode ? ' · next leg ' + (r.nextTravel.src === 'est' ? '~' + r.nextTravel.min + ' min' : r.nextTravel.min + ' min ' + esc(r.nextTravel.mode === 'transit' ? 'train' : r.nextTravel.mode)) : '') +
         (meal ? ' · protected meal ~' + hm(r.dwellMin) : '') + '</small></div>';
     } else {
@@ -166,18 +168,21 @@
     return '<button class="btn btn-ic" data-act="geo" aria-label="' + (denied ? 'Location is off — try again' : 'Use my location for the leave-by time') + '">' + svgI('loc') + '<span>' + (denied ? 'Location off' : N.geoFresh() ? 'Update' : 'My location') + '</span></button>';
   }
   /* Navigate follows the budget: the next stop in this phone's chain (optional stops skipped) when it comes
-     before the timed stop N.navPick would choose. Falls back to N.navPick (N.state() itself is unchanged). */
+     before the timed stop N.navPick would choose, or that timed stop itself once it is time to set off for it.
+     A ride with no reservation is never the Next row, but Navigate may open its station.
+     Falls back to N.navPick (N.state() itself is unchanged). */
   function navPickB(st, bud) {
     var pick = N.navPick(st);
     if (pick && !V.nextEligible(pick.s)) pick = null;
     if (!bud || st.flying) return pick;
     var h = bud.here, s = h ? h.next : bud.cand;
-    if (!s || !V.nextEligible(s) || (h && s === h.stop) || !N.navTarget(s.stop)) return pick;
+    if (bud.due) s = bud.due;
+    if (!s || !(V.nextEligible(s) || (s.t > now() && V.face(s.stop).type !== 'optional')) || (h && s === h.stop) || !N.navTarget(s.stop)) return pick;
     if (pick && pick.s === s) return pick;
     var mine = N.mine(bud.day), si = mine.indexOf(s), pi = pick ? mine.indexOf(pick.s) : -1;
     if (si < 0) return pick;
     if (pick && pick.k !== 'Now' && pi >= 0 && pi < si) return pick;
-    return { s: s, k: s.t != null && s.t > now() ? 'Next · ' + T.until(s.t) : h && h.nextTravel ? 'Next · ~' + h.nextTravel.min + ' min' : 'Next stop' };
+    return { s: s, k: s.t != null && s.t > now() ? 'Next · ' + T.until(s.t) : h && s === h.next && h.nextTravel && !h.riding ? 'Next · ~' + h.nextTravel.min + ' min' : 'Next stop' };
   }
   function tripHTML(st, bud) {
     var budLeave = !!(bud && bud.here && bud.here.anchor);
@@ -242,7 +247,11 @@
     var td = st.phase === 'trip' ? st.day : null;
     if (lastToday !== null && td !== lastToday) {
       T.app.buildNav();
-      if (route.view === 'day' && route.day === lastToday && td) { lastToday = td; T.router.lastDay = td; location.hash = '#d' + td; return; }
+      // the Map tab opens lastDay, so it moves on too, whichever view was left open; a day picked on purpose stays
+      if (td && T.router.lastDay === lastToday) T.router.lastDay = td;
+      if ((route.view === 'day' || route.view === 'map') && route.day === lastToday && td) {
+        lastToday = td; T.router.lastDay = td; location.hash = (route.view === 'map' ? '#map-' : '#d') + td; return;
+      }
     }
     lastToday = td;
   };

@@ -68,7 +68,7 @@ function rerender() {
 function withTimeout(p, ms, code) { return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error(code), { code })), ms))]); }
 
 /* ---------------- start-up ---------------- */
-let watching = false;
+let watching = false, watched = false;
 // An unlinked static copy can run entirely without signing in to Firebase.
 // Shell mode, existing links, messages and incoming setup links still start it.
 const needsBackend = () => SHELL_MODE || S.who || pendingLink || pendingMsg || S.live;
@@ -86,17 +86,26 @@ async function connect() {
     if (cached) { tripFp = tripFingerprint(cached); giveTrip(cached, false); }
   }
   try {
-    S.live = S.live || await withTimeout(import('../backend/backend.js'), 12000, 'timeout');
-    S.live.onState(st => {
-      if (st.who || st.whoVerified || st.revoked) S.who = st.who;   // before init() finishes, keep the cached who (offline launch)
-      S.whoVerified = !!st.whoVerified; S.revoked = !!st.revoked; S.sharing = !!st.sharing;
-      if (typeof st.push === 'boolean') LSs('pushOn', st.push);
-      rerender();
-    });
+    if (!S.live) {   // retries keep the first listener
+      S.live = await withTimeout(import('../backend/backend.js'), 12000, 'timeout');
+      S.live.onState(st => {
+        if (st.who || st.whoVerified || st.revoked) S.who = st.who;   // before init() finishes, keep the cached who (offline launch)
+        S.whoVerified = !!st.whoVerified; S.revoked = !!st.revoked; S.sharing = !!st.sharing;
+        if (typeof st.push === 'boolean') LSs('pushOn', st.push);
+        rerender();
+      });
+    }
     await withTimeout(S.live.init(), 15000, 'timeout');   // offline-safe; keeps the cached who
     S.loadErr = null;
-  } catch (e) { S.loadErr = navigator.onLine ? 'unreachable' : 'offline'; if (SHELL_MODE) provideTrip(); rerender(); return; }
-  if (pendingLink) handlePendingLink();
+  } catch (e) {
+    S.loadErr = navigator.onLine ? 'unreachable' : 'offline';
+    // only slow: init() is still running (same promise, no second sign-in), so pick up from here when it finishes
+    if (S.live && e.code === 'timeout') S.live.init().then(() => load(), () => {});
+    if (pendingLink && !S.busy) handlePendingLink();
+    if (SHELL_MODE) provideTrip();
+    rerender(); return;
+  }
+  if (pendingLink && !S.busy) handlePendingLink();   // busy: Link was tapped by hand meanwhile
   if (!S.who) LSs('foodSync', null);   // not linked: Food says ratings stay on this phone
   startWatches();
   if (SHELL_MODE) provideTrip();
@@ -104,10 +113,10 @@ async function connect() {
 }
 function startWatches() {
   if (!S.who || watching || !S.live) return;
-  watching = true;
+  watching = watched = true;
   S.live.refreshPush({ registration: S.reg || undefined }).catch(() => {});
   S.live.resumeIfOptedIn({ onError: onShareError }).catch(onShareError);
-  S.live.watchPeople(p => { S.people = p; rerender(); });
+  S.live.watchPeople(p => { if (S.sharing && gotFix(S.people[S.who], p[S.who])) S.shareHint = ''; S.people = p; rerender(); });
   S.live.watchPush(p => { S.push = p; LSs('pushOn', !!p.on); if (p.on) LSs('notify', null); rerender(); });
   S.live.watchSenderStatus(s => { S.sender = s; rerender(); });
   S.live.watchMessages(onMessages, { includeTest: includeTestMsgs });
@@ -131,18 +140,21 @@ function startFoodSync() {
     const [fa, fs] = await Promise.all([import(`${SDK}/firebase-app.js`), import(`${SDK}/firebase-firestore.js`)]);
     const db = fs.getFirestore(fa.getApp());
     const ref = who => fs.doc(db, 'foodRatings', who);
-    const pending = { nic: {}, elly: {} }, seen = { nic: false, elly: false }, timers = {};
+    const pending = { nic: {}, elly: {} }, seen = { nic: false, elly: false }, timers = {}, busy = {};
     const schedule = who => { clearTimeout(timers[who]); timers[who] = setTimeout(() => flush(who), 700); };
     async function flush(who) {
       const p = pending[who], ids = Object.keys(p);
-      if (!ids.length || !seen[who]) return;
+      if (!ids.length || !seen[who] || busy[who]) return;   // offline, a send stays open until reconnect: one at a time
       const sent = {}, ratings = {};
       ids.forEach(id => { sent[id] = p[id]; ratings[id] = p[id] === null ? fs.deleteField() : p[id]; });
+      busy[who] = true;
       try {
         await fs.setDoc(ref(who), { ratings, updatedAt: fs.serverTimestamp() }, { merge: true });
         ids.forEach(id => { if (id in p && p[id] === sent[id]) delete p[id]; });
         if (J.clean) J.clean(who, sent);   // confirmed by the server: no longer needs re-sending after a relaunch
-      } catch (e) { console.warn('food sync', e && e.code); setTimeout(() => flush(who), 15000); }
+        busy[who] = false;
+        if (Object.keys(p).length) schedule(who);   // rated while that send was open
+      } catch (e) { busy[who] = false; console.warn('food sync', e && e.code); setTimeout(() => flush(who), 15000); }
     }
     J.onLocal = (who, id, v) => { if (!pending[who]) return; pending[who][id] = v; schedule(who); };
     ['nic', 'elly'].forEach(who => fs.onSnapshot(ref(who), s => {
@@ -220,12 +232,18 @@ const JOIN_ERR = {
   'offline': 'Linking needs internet once. Connect and try again.',
   'timeout': 'The server didn’t answer. Check the connection and try again.',
 };
+const noServer = () => JOIN_ERR[navigator.onLine ? 'timeout' : 'offline'];
+let toldLink = null;   // the tapped link we already said couldn't be used yet
 function tryParse(text, person) { try { return S.live ? S.live.parseCode(text, person) : null; } catch (e) { return { error: e.code || 'bad-code' }; } }
 function handlePendingLink() {
   const p = tryParse(pendingLink);
   if (p && p.error) { setPendingLink(null); openSheet({ error: JOIN_ERR[p.error] || JOIN_ERR['bad-code'] }); return; }
   if (p && S.who && p.who === S.who && S.whoVerified) { setPendingLink(null); return; }   // already linked: nothing to do
   if (IOS && !STANDALONE) { openSheet({ code: pendingLink }); return; }                  // never join inside an iPhone Safari tab
+  if (S.loadErr) {   // sign-in failed: the link stays parked and is used once a retry gets through
+    if ((p && p.who && p.who === S.who) || toldLink === pendingLink) return;
+    toldLink = pendingLink; openSheet({ code: pendingLink, error: noServer() }); return;
+  }
   doLink(pendingLink);
 }
 async function doLink(text, person) {
@@ -234,12 +252,15 @@ async function doLink(text, person) {
   S.busy = true; openSheet({ code: text, note: 'Linking…' });
   try {
     await withTimeout(S.live.joinFromText(text, person), 20000, 'timeout');
-    S.busy = false; setPendingLink(null); startWatches(); if (SHELL_MODE) provideTrip();
+    S.busy = false; S.loadErr = null; setPendingLink(null);
+    // Linked before in this session: the old listeners are dead or belong to the old link, so start clean.
+    if (watched) { location.reload(); return; }
+    startWatches(); if (SHELL_MODE) provideTrip();
     fillSheet({ done: true });
   } catch (e) {
     S.busy = false;
     if ((e.code === 'bad-code' || e.code === 'code-cut-off') && text === pendingLink) setPendingLink(null);
-    fillSheet({ code: text, error: JOIN_ERR[e.code] || JOIN_ERR['bad-code'], needPerson: e.code === 'need-person' });
+    fillSheet({ code: text, error: JOIN_ERR[e.code] || noServer(), needPerson: e.code === 'need-person' });
   } finally { S.busy = false; rerender(); }
 }
 async function unlink() {
@@ -254,6 +275,14 @@ function onShareError(e) {
   else if (e && e.code === 'not-joined') S.shareHint = 'This phone isn’t linked on the server any more. Paste your setup link again.';
   else S.shareHint = S.online ? 'Couldn’t get a location fix yet — it keeps trying while the app is open.' : 'Offline — sharing resumes when you’re back online.';
   rerender();
+}
+/* Did this phone get a new fix, so the "no fix" hint can go? backend.js also re-sends the old fix after 4 quiet
+   minutes; that one has the same position and a longer gap, and says nothing about GPS. */
+function gotFix(was, is) {
+  if (!is) return false;
+  if (!was) return is.ageMin < 1;
+  const gap = is.updatedAt - was.updatedAt;
+  return is.lat !== was.lat || is.lng !== was.lng || is.acc !== was.acc || (gap > 30e3 && gap < 4 * 60e3);
 }
 async function toggleShare() {
   if (!S.live) return;
@@ -489,7 +518,13 @@ async function answer(m, value) {
   inflight = true;
   const err = document.getElementById('msg-err');
   try {
-    if (S.live && m.id && !String(m.id).startsWith('qa-')) await S.live.replyToMessage(m.id, value);
+    if (S.live && m.id && !String(m.id).startsWith('qa-')) {
+      // Without a connection Firestore keeps the reply on the phone and sends it later, but only answers once it is sent.
+      // Don't hold the popup for that; a reply the server turns down in time still shows the error.
+      const sent = S.live.replyToMessage(m.id, value);
+      sent.catch(() => {});
+      await Promise.race([sent, new Promise(done => setTimeout(done, S.online ? 3000 : 0))]);
+    }
     answered.add(m.id);
     inflight = false; hideMsg(); showNext();
   } catch (e) {
@@ -528,6 +563,7 @@ window.addEventListener('jp27:msg', e => takeMsgId(e.detail && e.detail.id));
 // Safety net: whenever the app comes back to the foreground, re-read unanswered messages from the server.
 let recheckAt = 0;
 async function recheckMessages() {
+  if (S.loadErr && S.online && needsBackend()) { load(); return; }   // start-up failed: try again
   if (!S.live || !S.who || !S.live.listMessages) return;
   const t = Date.now(); if (t - recheckAt < 1500) return; recheckAt = t;
   try { const list = await S.live.listMessages({ includeTest: includeTestMsgs }); if (list) onMessages(list, { fresh: true }); } catch (e) {}

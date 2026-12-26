@@ -1,7 +1,7 @@
 /* mine: what Nic or Elly set on this phone, never the shared plan. Stop marks (done / skipped), my notes, change
    requests to send to Claude, display settings, and a backup of every personal jp27.* key. No DOM.
    Interface: Mine.mark(day, name) · setMark(day, name, 'done'|'skip'|null) · note(day, name) · setNote(day, name, text)
-   · asks() · addAsk(day, name, text) · dropAsk(id) · asksText() · pref(k) · setPref(k, v) · backup() · restore(json)
+   · asks() · addAsk(day, name, text) · dropAsk(id) · asksText() · pref(k) · setPref(k, v) · backup() · readBackup(json) · restore(json)
    · marks() · notes() · clearMarks(). Keys: jp27.marks, jp27.notes, jp27.asks, jp27.prefs (all new, all local). */
 (function (T) {
   'use strict';
@@ -59,12 +59,27 @@
     PERSONAL.forEach(function (k) { var v = LS.get(k, undefined); if (v !== undefined) out.keys[k] = v; });
     return JSON.stringify(out);
   };
+  /* What each key must look like. One wrong value (a null list, a mark with no state) can stop the app from opening. */
+  function plain(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+  function text(v) { return typeof v === 'string'; }
+  function mapOf(ok) { return function (v) { return plain(v) && Object.keys(v).every(function (k) { return ok(v[k]); }); }; }
+  function oneOf() { var l = Array.prototype.slice.call(arguments); return function (v) { return l.indexOf(v) >= 0; }; }
+  var SHAPE = {
+    marks: mapOf(function (m) { return plain(m) && (m.s === 'done' || m.s === 'skip'); }), notes: mapOf(text),
+    asks: function (v) { return Array.isArray(v) && v.every(function (a) { return plain(a) && text(a.id) && text(a.text); }); },
+    prefs: plain, qc: plain, bk: plain, visits: mapOf(plain), foodRatings: mapOf(plain),
+    party: oneOf('all', 'elly', 'nic'), theme: oneOf('auto', 'light', 'dark'), mapOpt: oneOf(true, false), foodRater: oneOf('elly', 'nic')
+  };
+  /* the backup's keys, or null when it isn't a whole, sound backup */
+  M.readBackup = function (json) {
+    var o; try { o = JSON.parse(json); } catch (e) { return null; }
+    if (!o || o.app !== 'jp27' || !plain(o.keys)) return null;
+    return PERSONAL.every(function (k) { return !Object.prototype.hasOwnProperty.call(o.keys, k) || SHAPE[k](o.keys[k]); }) ? o.keys : null;
+  };
   M.restore = function (json) {
-    var o; try { o = JSON.parse(json); } catch (e) { return -1; }
-    if (!o || o.app !== 'jp27' || !o.keys || typeof o.keys !== 'object') return -1;
-    var n = 0;
-    PERSONAL.forEach(function (k) { if (Object.prototype.hasOwnProperty.call(o.keys, k)) { LS.set(k, o.keys[k]); n++; } });
-    if (Object.prototype.hasOwnProperty.call(o.keys, 'foodRatings') && T.food && T.food.markRestored) T.food.markRestored(); // restored ratings go to the linked phones too
+    var keys = M.readBackup(json), n = 0; if (!keys) return -1;
+    PERSONAL.forEach(function (k) { if (Object.prototype.hasOwnProperty.call(keys, k)) { LS.set(k, keys[k]); n++; } });
+    if (Object.prototype.hasOwnProperty.call(keys, 'foodRatings') && T.food && T.food.markRestored) T.food.markRestored(); // restored ratings go to the linked phones too
     return n;
   };
 })(window.TripApp);

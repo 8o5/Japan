@@ -45,7 +45,7 @@
   var hasVT = typeof document.startViewTransition === 'function';
   function slideDir(prev, next) { return (prev.view === 'day' && next.view === 'day' && prev.day !== next.day) ? (next.day > prev.day ? 'r' : 'l') : ''; }
   function render() {
-    var prev = RT.route; RT.route = parseHash();
+    var prev = RT.route; RT.route = parseHash(); noteStale = false;
     var animate = !reduceMotion && RT.rendered && !RT.quiet && prev.view !== 'map' && RT.route.view !== 'map';
     if (curVT) { try { curVT.skipTransition(); } catch (e) {} curVT = null; }
     /* Only use a View Transition when the page is at the top and nothing will scroll during it. iOS WebKit
@@ -119,7 +119,10 @@
       v.innerHTML = V.moreHTML();
       document.title = 'More · ' + title;
     } else if (ROUTE.view === 'mine') {
-      v.innerHTML = K.mineHTML();
+      // a plan update can land while a request is being typed: keep the text, the focus and the caret
+      var ta = document.activeElement, from = ta && ta.selectionStart, to = ta && ta.selectionEnd, typing = ta && ta.tagName === 'TEXTAREA' && v.contains(ta);
+      v.innerHTML = K.mineHTML(); fillDrafts();
+      if (typing && (ta = document.getElementById(ta.id))) { ta.focus({ preventScroll: true }); ta.setSelectionRange(from, to); }
       document.title = 'My controls · ' + title;
     } else if (ROUTE.view === 'changes') {
       v.innerHTML = K.changesHTML();
@@ -384,7 +387,7 @@
     search: function () { openSearch(); },
     stopctl: function (a, e) { e.preventDefault(); e.stopPropagation(); openStopCtl(a.getAttribute('data-k')); },
     mark: function (a) {
-      var s = V.stopByKey(ctlKey); if (!s) return;
+      var s = ctlStop; if (!s) return;
       var v = a.getAttribute('data-v') || null;
       M.setMark(s._day, s.name, v); closeSheet($('#ctlsheet')); repaintInPlace();
       T.toast((v === 'done' ? 'Done' : v === 'skip' ? 'Skipped on this phone' : 'Back to planned') + ' · ' + R.shortName(s.name));
@@ -395,24 +398,25 @@
       M.clearMarks(); repaintInPlace(); T.toast('Marks cleared');
     },
     savenote: function () {
-      var s = V.stopByKey(ctlKey), t = $('#note-in'); if (!s || !t) return;
-      M.setNote(s._day, s.name, t.value); K.reindex(); closeSheet($('#ctlsheet')); repaintInPlace();
+      var s = ctlStop, t = $('#note-in'); if (!s || !t) return;
+      M.setNote(s._day, s.name, t.value); closeSheet($('#ctlsheet')); repaintInPlace();
       T.toast(t.value.trim() ? 'Note saved on this phone' : 'Note removed');
     },
     addask: function (a) {
       var inSheet = !!a.closest('#ctlsheet'), t = $(inSheet ? '#ask-in' : '#ask-new'); if (!t || !t.value.trim()) { if (t) t.focus(); return; }
       var day = a.hasAttribute('data-day') ? +a.getAttribute('data-day') : null;
-      M.addAsk(day, a.getAttribute('data-name') || '', t.value);
+      M.addAsk(day, a.getAttribute('data-name') || '', t.value); delete drafts[draftKey(t)]; t.value = '';
       T.toast('Request saved · ' + M.asks().length + ' to send');
-      if (inSheet) { var s = V.stopByKey(ctlKey); if (s) $('#ctl-b').innerHTML = K.stopSheetHTML(s); } else repaintInPlace();
+      if (inSheet) { if (ctlStop) $('#ctl-b').innerHTML = K.stopSheetHTML(ctlStop); } else repaintInPlace();
     },
     dropask: function (a) { M.dropAsk(a.getAttribute('data-id')); repaintInPlace(); },
     copyasks: function (a) { copyText(M.asksText(), a, 'Copied. Paste it to Claude'); },
     backup: function (a) { copyText(M.backup(), a, 'Backup copied. Keep it in Notes'); },
-    restore: function () {
+    restore: function (a) {
       var t = $('#bak-in'); if (!t || !t.value.trim()) return;
-      var n = M.restore(t.value.trim());
-      if (n < 0) { T.toast('That isn’t a planner backup'); return; }
+      if (!M.readBackup(t.value)) { T.toast('That isn’t a planner backup'); return; }
+      if (a.getAttribute('data-armed') !== '1') { a.setAttribute('data-armed', '1'); a.textContent = 'Tap again to replace current data'; return; }
+      var n = M.restore(t.value); delete drafts[draftKey(t)];
       applyPrefs(); A.setTheme(LS.get('theme', 'auto')); K.reindex(); repaintInPlace(); T.toast('Restored ' + n + (n === 1 ? ' item' : ' items'));
     },
     pref: function (a) {
@@ -430,21 +434,50 @@
     foodreset: function () { T.food.setView('cat', ''); T.food.setView('show', 'all'); T.food.q = ''; repaintFood(); },
     foodclear: function (a) { rateFood(a.getAttribute('data-food'), null); var t = $('#food-' + a.getAttribute('data-food') + ' .fr-track'); if (t) t.focus(); }
   };
-  /* Re-draw the view on screen after a change on this phone. Same route, so paint() keeps the scroll position. */
-  function repaintInPlace() { var y = window.scrollY; RT.quiet = true; render(); RT.quiet = false; window.scrollTo(0, y); }
+  /* Re-draw the view on screen after a change on this phone. Same route: the scroll position, the open Details and
+     the place of the stop whose ••• sheet was used all stay. A Details is known by its nearest id and its order there. */
+  function eachDetails(fn) {
+    var n = {};
+    $$('#view details').forEach(function (d) { var id = d.closest('[id]').id; n[id] = (n[id] || 0) + 1; fn(d, id + '|' + n[id]); });
+  }
+  function ctlTop() { // offsets, not a rect: the reveal animation's transform doesn't count
+    var el = ctlStop && document.getElementById(ctlStop._uid), y = 0; if (!el || !el.offsetParent) return null;
+    for (; el; el = el.offsetParent) y += el.offsetTop;
+    return y;
+  }
+  function repaintInPlace() {
+    var y = window.scrollY, top = ctlTop(), open = {}, after;
+    eachDetails(function (d, k) { if (d.open) open[k] = 1; });
+    RT.quiet = true; render(); RT.quiet = false;
+    eachDetails(function (d, k) { if (open[k]) d.open = true; });
+    after = ctlTop();
+    window.scrollTo(0, top !== null && after !== null ? y + after - top : y);
+  }
   function applyPrefs() { document.documentElement.classList.toggle('hide-upd', !!M.pref('hideUpd')); }
-  var ctlKey = null;
+  var ctlStop = null; // the stop the ••• sheet is open on
+  /* Typed text survives a redraw or a closed sheet. My note is saved as it is typed; a request or a pasted backup
+     waits here, under its own box and stop, until its button is tapped. */
+  var drafts = {}, noteStale = false; // noteStale: the page behind the sheet doesn't show the typed note yet
+  function draftKey(t) { return t.id === 'ask-in' ? (ctlStop ? 'ask-in|' + M.key(ctlStop._day, ctlStop.name) : '') : t.id === 'ask-new' || t.id === 'bak-in' ? t.id : ''; }
+  function keepTyped(e) {
+    var t = e.target, k = draftKey(t);
+    if (k) drafts[k] = t.value;
+    if (t.id === 'note-in' && ctlStop) { M.setNote(ctlStop._day, ctlStop.name, t.value); noteStale = true; }
+  }
+  function fillDrafts() {
+    ['ask-in', 'ask-new', 'bak-in'].forEach(function (id) { var t = document.getElementById(id), v = t && drafts[draftKey(t)]; if (v && t.value !== v) t.value = v; });
+  }
   function openStopCtl(k) {
     var d = $('#ctlsheet'), s = V.stopByKey(k); if (!d || !s) return;
-    ctlKey = k; d.classList.remove('is-srch');
+    ctlStop = s; d.classList.remove('is-srch');
     V.sheetTitle($('#ctl-h'), s);
-    $('#ctl-b').innerHTML = K.stopSheetHTML(s);
+    $('#ctl-b').innerHTML = K.stopSheetHTML(s); fillDrafts();
     d.querySelector('.sheet-in').scrollTop = 0;
     showSheet(d);
   }
   function openSearch() {
     var d = $('#ctlsheet'); if (!d) return;
-    ctlKey = null; d.classList.add('is-srch');
+    ctlStop = null; d.classList.add('is-srch');
     $('#ctl-h').textContent = 'Search';
     $('#ctl-b').innerHTML = '<input type="search" id="srch-in" class="ctl-in" placeholder="Stop, place, note or booking ref" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search the plan" aria-controls="srch-r"><div id="srch-r" aria-live="polite">' + K.searchResults('') + '</div>';
     var inp = $('#srch-in');
@@ -545,6 +578,9 @@
     document.addEventListener('click', onClick);
     document.addEventListener('change', onChange);
     document.addEventListener('input', foodSearch);
+    document.addEventListener('input', keepTyped);
+    // closed without Save note: show the typed note on its card (a jump to another stop is about to draw the page anyway)
+    $('#ctlsheet').addEventListener('close', function () { if (noteStale && !RT.pendingJump) repaintInPlace(); });
     document.addEventListener('keydown', onKey);
     daySwipe();
     foodSliders();
@@ -557,6 +593,8 @@
     document.addEventListener('cancel', function (e) { if (e.target.matches && e.target.matches('dialog.sheet')) { e.preventDefault(); closeSheet(e.target); } }, true);
     sheetDrag();
     themeButton();
+    // "#main" is not a route: move the focus, leave the page and its address alone
+    $('.skip').addEventListener('click', function (e) { e.preventDefault(); $('#main').focus(); });
     $('#brand').addEventListener('click', function (e) { e.preventDefault(); goToday(); });
     // tab bar: tapping "Today" again while on a day jumps back to today (like re-tapping an iOS tab)
     $$('[data-view="today"]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); goToday(); }); });
@@ -677,8 +715,13 @@
     opts = opts || {};
     P.set(r[0], r[1], r[2]);
     V.prepareLegs();
+    K.reindex();
     if (!window.JP27.ready) return;
+    // the open ••• sheet stays on its stop: uids are positions, so find the stop again by day and name
+    if (ctlStop) ctlStop = ((P.stops[ctlStop._day] || []).filter(function (x) { return x.stop.name === ctlStop.name; })[0] || { stop: ctlStop }).stop;
     RT.quiet = true; A.buildNav(); render(); RT.quiet = false;
+    var srch = $('#srch-in');
+    if (srch && $('#ctlsheet').open) $('#srch-r').innerHTML = K.searchResults(srch.value);
     var sheet = $('#dietsheet');
     if (sheet && (sheet.open || sheet.hasAttribute('open'))) $('#diet-b').innerHTML = V.dietHTML();
     if (opts.updated) T.toast('Plan updated');

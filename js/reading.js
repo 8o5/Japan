@@ -123,8 +123,6 @@
   R.navName = function (stop) { var n = R.shortName(stop.name); return TRAIN_RX.test(stop.typeLabel || '') && /→/.test(n) ? n.split('→')[0].trim() : n; };
 
   /* ---------------- Elly's diet on food stops ---------------- */
-  /* the stop's own diet line, else the app's standing summary of the diet card */
-  var DIET_GENERIC = 'Elly: garlic and onion allergy (green onion OK) · check sauces and broth · no tomato, matcha or alcohol · fully cooked meat · eggs scrambled only · no raw fish except spicy tuna rolls · cooked salmon and cooked shrimp OK · avoids celery, cilantro and pickles · prefers no cabbage'; // app summary of the diet card (generated — flagged for Nic)
   var FOOD_RX = /restaurant|ramen|noodle|tsukemen|katsudon|yakitori|skewer|taco|steak|wagyu|food|dinner|lunch|breakfast|kaiseki|okonomiyaki|pancake|café|cafe|bakery|crêpe|ekiben|konbini|counter|izakaya|sushi|tonkatsu/i;
   function ownDiet(stop) { return (stop.flags || []).filter(function (x) { return x.kind === 'diet'; })[0]; }
   R.isFood = function (stop) {
@@ -134,7 +132,7 @@
     return FOOD_RX.test([stop.typeLabel, stop.action, stop.time].join(' ')) && !/shopping|store|mall floors/i.test(stop.typeLabel || '') || /restaurant floors|food hall/i.test(stop.typeLabel || '');
   };
   R.hasOwnDiet = function (stop) { return !!ownDiet(stop); };
-  R.dietText = function (stop) { var f = ownDiet(stop); return f ? plain(f.html) : DIET_GENERIC; };
+  R.dietText = function (stop) { var f = ownDiet(stop); return f ? plain(f.html) : ''; };
 
   /* ---------------- booking references the planner already holds (teamLab, Daruma …) ---------------- */
   var REF_RX = /\b(Reference|Viator ref|Viator|itinerary|Confirmation(?: no\.?| number)?|Booking (?:no\.?|number|ID))\s+([A-Z0-9][A-Z0-9-]{5,}\d[A-Z0-9-]*)/g;

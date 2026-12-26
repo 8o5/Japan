@@ -125,7 +125,9 @@
         "price_yen": 2300,
         "section": "Dumplings",
         "photo": "https://d.rt-c.co.jp/wordpress/wp-content/uploads/01-2.jpg",
-        "photo_source": "https://d.rt-c.co.jp/ikebukuro-higashi/"
+        "photo_source": "https://d.rt-c.co.jp/ikebukuro-higashi/",
+        "elly": "no",
+        "ellyReason": "Crab and scallop"
       },
       {
         "ja": "トリュフ入り黒豚小籠包（2個）",
@@ -704,7 +706,9 @@
         "price_yen": 2530,
         "section": "Plates",
         "photo": "https://www.pokemon-cafe.jp/ja/cafe_menu_26061701.jpg",
-        "photo_source": "https://www.pokemon-cafe.jp/ja/cafe/menu/"
+        "photo_source": "https://www.pokemon-cafe.jp/ja/cafe/menu/",
+        "elly": "ask",
+        "ellyReason": "Curry often has garlic and onion"
       },
       {
         "ja": "カビゴンのおひるね てりやきバーガー",
@@ -778,8 +782,8 @@
         "section": "Dinner sets",
         "photo": "https://www.kinosuke.co.jp/assets/images/menu/set02.jpg",
         "photo_source": "https://www.kinosuke.co.jp/dinner.html",
-        "elly": "ask",
-        "ellyReason": "Mirin. Check for alcohol."
+        "elly": "no",
+        "ellyReason": "Fish other than salmon"
       },
       {
         "ja": "炭火焼き 厳選 あじ干物定食",
@@ -787,7 +791,9 @@
         "price_yen": 1250,
         "section": "Dinner sets",
         "photo": null,
-        "photo_source": null
+        "photo_source": null,
+        "elly": "no",
+        "ellyReason": "Fish other than salmon"
       },
       {
         "ja": "旬の地魚盛り 刺身定食",
@@ -821,7 +827,9 @@
         "price_yen": 850,
         "section": "Sides",
         "photo": null,
-        "photo_source": null
+        "photo_source": null,
+        "elly": "no",
+        "ellyReason": "Fish other than salmon"
       },
       {
         "ja": "天ぷら 季節の野菜盛り",
@@ -933,7 +941,9 @@
         "price_yen": 840,
         "section": "Soup & cake",
         "photo": null,
-        "photo_source": null
+        "photo_source": null,
+        "elly": "no",
+        "ellyReason": "Crab"
       },
       {
         "ja": "トリュフ入りきのこのポタージュ",

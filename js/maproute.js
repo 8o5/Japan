@@ -97,7 +97,7 @@
   function hasTravel(b) { return !!(b && (b.texts.length || b.rails.length)); }
   function absorb(bucket, item) {
     if (!item) return;
-    if (item.kind === 'walk') { if (item.text) bucket.texts.push(String(item.text)); return; }
+    if (item.kind === 'walk') { if (item.text) { bucket.texts.push(String(item.text)); bucket.own = !!item.own; } return; }
     if (item.kind === 'route') (item.legs || []).forEach(function (l) {
       var tx = R.plain(l.html);
       if (tx) bucket.texts.push(tx);
@@ -267,7 +267,8 @@
           return;
         }
         if (node.lat == null) {
-          /* No pin: don't swallow the travel that belongs to the next place. */
+          /* No pin: don't swallow the travel that belongs to the next place, only the line that is this stop's own. */
+          if (pend.own) { pend.texts.pop(); pend.own = false; }
           (laneStops[lane] = laneStops[lane] || []).push(node);
           return;
         }

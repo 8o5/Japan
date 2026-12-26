@@ -342,7 +342,7 @@
         var st = addedStop(a, a.status); // status?: {text, kind} for a stop that isn't a walk-in (e.g. requested, not confirmed)
         var arr = h[0].arr, at = h[0].i + 1;
         if (!a.after) { at = h[0].i; if (at > 0 && arr[at - 1].kind === 'walk') at--; } // before: in front of the anchor and its walk line
-        arr.splice.apply(arr, [at, 0].concat(a.walk ? [{ kind: 'walk', time: '', text: a.walk }, st] : [st]));
+        arr.splice.apply(arr, [at, 0].concat(a.walk ? [{ kind: 'walk', time: '', text: a.walk, own: true }, st] : [st])); // own: this line leads to the new stop only (maproute)
         if (a.lat != null && a.lng != null && !P.places[a.name]) {
           if (!places) { places = {}; for (var k in P.places) places[k] = P.places[k]; }
           places[a.name] = [a.lat, a.lng, a.placeLabel || a.name, (a.placeLabel || a.name) + (a.address ? ', ' + a.address : ''), a.placeSource || 'addStops'];

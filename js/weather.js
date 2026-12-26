@@ -20,24 +20,28 @@
     var st = N.state(), route = T.router.route, d = st.phase === 'trip' ? P.day(st.day) : (route.view === 'day' ? P.day(route.day) : P.day(P.days[0]));
     return N.cityOf(d);
   };
-  var requestedAt = 0, request = 0;
+  var requestedAt = 0, request = 0, HOUR = 3600000;
+  /* A failed or offline try is due again in 2 minutes, not an hour (the tick calls refresh). */
+  function retrySoon() { requestedAt = Date.now() - HOUR + 120000; }
+  /* A reading saved over 3 hours ago is not "now". */
+  function old() { return !!WX.at && Date.now() - WX.at > 3 * HOUR; }
   W.refresh = function () {
-    if (W.wanted() && (WX.city !== W.city() || Date.now() - requestedAt >= 3600000)) W.load();
+    if (W.wanted() && (WX.city !== W.city() || Date.now() - requestedAt >= HOUR)) W.load();
   };
   W.load = function (force) {
     var city = W.city(), c = P.cities[city]; if (!c) return;
     var sequence = ++request;
     requestedAt = Date.now();
     var key = 'wx.' + city, cached = LS.get(key, null);
-    if (cached && Date.now() - cached.at < 60 * 60e3 && !force) { requestedAt = cached.at; WX = { city: city, data: cached.data }; W.render(); return; }
-    if (!navigator.onLine) { WX = { city: city, data: cached && cached.data, err: 'Offline' + (cached ? ' — showing last forecast' : ''), stale: !!cached }; W.render(); return; }
-    WX = { city: city, loading: true, data: cached && cached.data, stale: !!cached }; W.render();
+    if (cached && Date.now() - cached.at < 60 * 60e3 && !force) { requestedAt = cached.at; WX = { city: city, data: cached.data, at: cached.at }; W.render(); return; }
+    if (!navigator.onLine) { retrySoon(); WX = { city: city, data: cached && cached.data, at: cached && cached.at, err: 'Offline' + (cached ? ' — showing last forecast' : ''), stale: !!cached }; W.render(); return; }
+    WX = { city: city, loading: true, data: cached && cached.data, at: cached && cached.at, stale: !!cached }; W.render();
     var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + c[0] + '&longitude=' + c[1] +
       '&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=7';
     T.getJSON(url).then(function (j) {
       if (sequence !== request) return;
-      LS.set(key, { at: Date.now(), data: j }); WX = { city: city, data: j }; W.render();
-    }).catch(function () { if (sequence !== request) return; WX = { city: city, data: cached && cached.data, err: 'Weather unavailable right now', stale: !!cached }; W.render(); });
+      LS.set(key, { at: Date.now(), data: j }); WX = { city: city, data: j, at: Date.now() }; W.render();
+    }).catch(function () { if (sequence !== request) return; retrySoon(); WX = { city: city, data: cached && cached.data, at: cached && cached.at, err: 'Weather unavailable right now', stale: !!cached }; W.render(); });
   };
   /* compact = the chip in the Now card; full = the side card / weather sheet */
   W.html = function (compact) {
@@ -52,6 +56,8 @@
     var d = WX.data;
     if (!d) return compact ? '' : '<section class="w"><h2 class="w-h">Weather · ' + esc(WX.city) + '</h2><p class="now-sub">' + esc(WX.err || 'No forecast yet') + '</p><div class="w-act"><button class="btn" data-act="wx">Try again</button></div></section>';
     var cur = d.current || {}, w = WMO[cur.weather_code] || ['temp', ''];
+    // an old reading: no number, but the chip stays, as it is the phone's only way to the saved forecast
+    if (compact && old()) return '<button type="button" class="wx-chip" data-act="wxsheet" aria-label="Weather in ' + esc(WX.city) + ', last saved forecast. Show forecast"><span class="wx-ci" aria-hidden="true">' + T.svgI('temp') + '</span><span class="wx-city">' + esc(WX.city) + '</span></button>';
     if (compact) return '<button type="button" class="wx-chip" data-act="wxsheet" aria-label="Weather in ' + esc(WX.city) + ': ' + Math.round(cur.temperature_2m) + ' degrees, ' + esc(w[1]) + (WX.stale ? ', last saved forecast' : '') + '. Show forecast"><span class="wx-ci" aria-hidden="true">' + T.svgI(w[0]) + '</span>' + Math.round(cur.temperature_2m) + '°<span class="wx-city">' + esc(WX.city) + '</span></button>';
     var days = (d.daily && d.daily.time || []).slice(0, 7).map(function (t, i) {
       var c = WMO[d.daily.weather_code[i]] || ['', ''], dt = new Date(t + 'T00:00:00Z');
@@ -60,7 +66,7 @@
         (d.daily.precipitation_probability_max ? '<span class="wd-p">' + (d.daily.precipitation_probability_max[i] || 0) + '% rain</span>' : '') + '</div>';
     }).join('');
     return '<section class="w" aria-label="Weather"><h2 class="w-h">Weather · ' + esc(WX.city) + '</h2><div class="wx-row"><span class="wx-ic" aria-hidden="true">' + T.svgI(w[0]) + '</span><div><div class="wx-t">' +
-      Math.round(cur.temperature_2m) + '°C</div><div class="now-sub">' + esc(w[1]) + ' now</div></div></div><div class="wx-d">' + days + '</div>' +
+      Math.round(cur.temperature_2m) + '°C</div><div class="now-sub">' + esc(w[1]) + (old() ? ' · ' + esc(T.fmtDayJST(WX.at) + ' ' + T.fmtJST(WX.at)) : ' now') + '</div></div></div><div class="wx-d">' + days + '</div>' +
       '<p class="fine">' + (WX.err ? esc(WX.err) + ' · ' : '') + 'Open-Meteo · Japan time · not from the planner.</p></section>';
   };
   /* every place weather shows: side card, Now-card chips, the open weather sheet */

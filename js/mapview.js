@@ -8,7 +8,7 @@
   var LIGHT = 'https://tiles.openfreemap.org/styles/liberty';
   var DARK = 'https://tiles.openfreemap.org/styles/dark';
   var map = null, markers = [], pinEls = [], model = null, GEOM = null, geomP = null, libP = null;
-  var wired = false, booting = false, styled = '', restyling = false, away = 0, resize = null;
+  var wired = false, booting = false, styled = '', restyling = false, away = 0, resize = null, slow = 0;
 
   function isDark() {
     var t = document.documentElement.getAttribute('data-theme');
@@ -35,7 +35,11 @@
        stop before it. A run still open when the day ends is dropped. */
     var lanes = [], byLane = {}, out = [];
     m.legs.forEach(function (l) { if (!byLane[l.lane]) { byLane[l.lane] = []; lanes.push(l.lane); } byLane[l.lane].push(l); });
+    /* MR.build adds the hotel leg and the gap-filling legs after the planner's own: put each lane back in day order first */
+    var at = {};
+    m.stops.forEach(function (s, i) { at[s.id] = i; });
     lanes.forEach(function (ln) {
+      byLane[ln].sort(function (x, y) { return at[x.from] - at[y.from] || at[x.to] - at[y.to]; });
       var anchor = null, from = null, parts = [];
       byLane[ln].forEach(function (l) {
         var of = !!opt[l.from], ot = !!opt[l.to];
@@ -82,14 +86,14 @@
       '<div class="rmap-top">' +
         '<nav class="rmap-days glass" aria-label="Days on the map">' + chips + '</nav>' +
         '<div class="rmap-sub glass"><h1 data-title></h1><p data-meta></p><button type="button" class="rmap-opt" data-opt hidden></button><div data-party></div></div>' +
+        '<p class="rmap-off glass" data-off hidden>You’re offline. Streets load when you’re back online.</p>' +
+        '<p class="rmap-fail glass" data-fail hidden></p>' +
       '</div>' +
       '<div class="rmap-controls">' +
         '<div class="rmap-zoom glass"><button type="button" data-act="mapzin" aria-label="Zoom in">+</button><button type="button" data-act="mapzout" aria-label="Zoom out">−</button></div>' +
         '<button type="button" class="rmap-fit glass" data-act="mapfit" aria-label="Fit day: show the whole day on the map">Fit day</button>' +
       '</div>' +
       '<button type="button" class="rmap-away glass" data-act="mapfit" data-away hidden></button>' +
-      '<p class="rmap-off glass" data-off hidden>You’re offline. Streets load when you’re back online.</p>' +
-      '<p class="rmap-fail glass" data-fail hidden></p>' +
       '<p class="rmap-miss glass" data-miss></p>' +
       '<div class="rmap-card glass" data-card hidden></div>' +
     '</div>';
@@ -195,8 +199,7 @@
       if (window.ResizeObserver) { resize = new ResizeObserver(onResize); resize.observe(canvas); }
       map.on('error', function (e) {
         if (!map || !map.getStyle()) {
-          if (map) setBaseStyle(null);
-          fail('Street map unavailable. Showing saved routes.');
+          if (map) noStreets();
         } else if (!e.sourceId && !e.tile) fail('Some map details are unavailable.');
       });
       setBaseStyle(styled);
@@ -222,8 +225,17 @@
   }
   function setBaseStyle(url) {
     // The saved route and pins can render without a network style or tiles.
-    var base = url && navigator.onLine ? url : { version: 8, sources: {}, layers: [] };
+    var live = url && navigator.onLine, base = live ? url : { version: 8, sources: {}, layers: [] };
+    clearTimeout(slow);
+    /* With transformStyle, MapLibre waits for the current style to load before it takes the next one. A style that failed
+       or hangs never does, so drop it first (this also cancels its request: it can't arrive late). */
+    if (map.style && !map.style._loaded) map.setStyle(null);
     map.setStyle(base, { diff: false, transformStyle: guardShields });
+    if (live) slow = setTimeout(function () { if (map) noStreets(); }, 6000);
+  }
+  function noStreets() {
+    fail('Street map unavailable. Showing saved routes.');
+    setBaseStyle(null);
   }
   function applyStyle(force) {
     if (!map) return;
@@ -237,9 +249,11 @@
     setBaseStyle(u);
   }
   function onStyleReady() {
-    if (!map) return;
+    if (!map || map.getSource('route')) return; /* both events fire for one style: a second, full draw would close the open card */
+    clearTimeout(slow);
     tuneStyle(); ensureLayers();
-    if (restyling && model) { restyling = false; draw(M._day, true); }
+    /* no pins yet = the first style never arrived, so there is nothing to keep */
+    if (restyling && model && pinEls.length) { restyling = false; draw(M._day, true); }
     else { restyling = false; draw(M._day); }
   }
   function tuneStyle() {
@@ -781,7 +795,7 @@
     model = build(day);
     paintChrome();
     if (!map) { boot(); return; }
-    if (map.isStyleLoaded() && map.getSource('route')) draw(day);
+    if (map.getSource('route')) draw(day); /* not isStyleLoaded(): that stays false until every tile is in */
     else restyling = false; /* a style swap is still loading: its style.load will draw this day in full */
   };
   M._map = function () { return map; }; /* read-only handle for QA scripts (Playwright) */
@@ -790,6 +804,7 @@
   M.hide = function () {
     closeCard(true);
     clearMarkers();
+    clearTimeout(slow);
     if (resize) { resize.disconnect(); resize = null; }
     if (map) { map.remove(); map = null; }
     booting = false;

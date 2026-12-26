@@ -127,6 +127,7 @@ main{min-width:0;outline:none;overflow-x:clip}
   .tabbar{display:none}
   body{padding-bottom:40px}
 }
+@media (min-width:760px) and (max-width:899px){ .views a{padding:0 10px} } /* a phone in landscape: room for the trip name beside the notch */
 @media (max-width:759px){ .brand-s{display:none} }
 @media (max-width:359px){ .brand-t{font-size:var(--fs-body)} .pill{padding:0 12px} }
 
