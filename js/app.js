@@ -211,9 +211,12 @@
     if (!d || !d.open || d.classList.contains('closing')) return;
     if (d.id === 'mesheet') T.sheet.open = null;
     if (reduceMotion) { d.close(); return; }
+    // The close animation has no first frame, so it starts from these inline values: where the sheet is now, even mid-open or mid-drag.
+    var cs = getComputedStyle(d), at = cs.transform, op = cs.opacity;
+    d.style.transition = 'none'; d.style.transform = at; d.style.opacity = op;
     d.classList.add('closing');
-    d.style.animation = ''; d.style.transition = ''; // hand over from a drag to the close animation (starts where the finger left it)
-    d.closeTimer = setTimeout(function () { d.classList.remove('closing'); d.style.transform = ''; if (d.open) d.close(); }, 240);
+    d.style.animation = '';
+    d.closeTimer = setTimeout(function () { if (d.open) d.close(); }, 240);
   }
   /* #mesheet shows either "You & alerts" (kind 'me') or the weather list (kind 'wx') */
   function openInfo(kind) {
@@ -282,7 +285,7 @@
     document.addEventListener('touchend', end, { passive: true });
     document.addEventListener('touchcancel', end, { passive: true });
     // whichever way a sheet closes, the next open starts clean
-    document.addEventListener('close', function (e) { var t = e.target; if (t && t.matches && t.matches('dialog.sheet')) { t.style.animation = ''; t.style.transition = ''; t.style.transform = ''; t.classList.remove('closing', 'is-mid'); } }, true);
+    document.addEventListener('close', function (e) { var t = e.target; if (t && t.matches && t.matches('dialog.sheet')) { t.style.animation = ''; t.style.transition = ''; t.style.transform = ''; t.style.opacity = ''; t.classList.remove('closing', 'is-mid'); } }, true);
     // medium detent -> full as soon as the card's content is scrolled (Apple Maps)
     $$('dialog.sheet .sheet-in').forEach(function (sc) { sc.addEventListener('scroll', function () { var dl = sc.closest('dialog'); if (sc.scrollTop > 4 && dl.classList.contains('is-mid')) dl.classList.remove('is-mid'); }, { passive: true }); });
   }
