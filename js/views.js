@@ -909,7 +909,7 @@
       case 'heading': return '<h2 class="p-h vt-section">' + esc(x.text) + '</h2>';
       case 'para': return '<p class="p-para' + (x.muted ? ' muted' : '') + '">' + x.html + '</p>';
       case 'confirmed':
-        return '<details class="dnotes cf-fold"><summary>' + esc(x.heading) + '</summary><div class="more-b">' + x.facts.map(function (f) {
+        return '<details class="dnotes cf-fold"><summary>' + esc(x.heading) + '</summary><div class="more-b">' + x.facts.filter(function (f) { return f.paras.some(Boolean); }).map(function (f) { // a fact an override emptied was cancelled
           return '<div class="cf"><span class="cf-k">' + esc(f.key) + '</span><div class="cf-m">' + f.paras.map(linesHTML).join('') + f.more.map(linesHTML).join('') + '</div></div>';
         }).join('') + '</div></details>';
       case 'booking': return checklistHTML(x, done);
